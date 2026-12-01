@@ -101,7 +101,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (before.syncIntervalMinutes != after.syncIntervalMinutes) {
             SyncScheduler.schedulePeriodic(getApplication(), after.syncIntervalMinutes)
         }
-        if (before.notifications != after.notifications || before.dueNotifications != after.dueNotifications) {
+        if (before.notifications != after.notifications || before.dueNotifications != after.dueNotifications ||
+            before.dynamicColor != after.dynamicColor
+        ) {
             c.refreshDerivedState()
         }
     }

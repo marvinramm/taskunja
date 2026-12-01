@@ -28,24 +28,36 @@ object SyncScheduler {
 
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
+    /** WorkManager may be unavailable (e.g. in tests or during early process start); syncing then waits for the next trigger. */
+    private inline fun withWorkManager(context: Context, block: (WorkManager) -> Unit) {
+        val wm = try {
+            WorkManager.getInstance(context)
+        } catch (e: IllegalStateException) {
+            return
+        }
+        block(wm)
+    }
+
     /** Pushes local changes soon; queued behind a running sync so no change is lost. */
     fun requestSync(context: Context) {
         val request = OneTimeWorkRequestBuilder<SyncWorker>()
             .setConstraints(constraints)
             .setInitialDelay(1, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        withWorkManager(context) { it.enqueueUniqueWork(NOW, ExistingWorkPolicy.APPEND_OR_REPLACE, request) }
     }
 
     fun schedulePeriodic(context: Context, minutes: Int) {
         val request = PeriodicWorkRequestBuilder<SyncWorker>(minutes.coerceAtLeast(15).toLong(), TimeUnit.MINUTES)
             .setConstraints(constraints)
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
+        withWorkManager(context) { it.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request) }
     }
 
     fun cancel(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork(PERIODIC)
-        WorkManager.getInstance(context).cancelUniqueWork(NOW)
+        withWorkManager(context) {
+            it.cancelUniqueWork(PERIODIC)
+            it.cancelUniqueWork(NOW)
+        }
     }
 }

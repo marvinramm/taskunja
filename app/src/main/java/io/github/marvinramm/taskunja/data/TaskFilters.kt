@@ -11,10 +11,33 @@ enum class TaskListMode(val key: String) {
     ALL("all"),
     FAVORITES("favorites"),
     NO_DATE("nodate"),
-    PROJECT("project");
+    PROJECT("project"),
+    LABEL("label");
 
     companion object {
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: TODAY
+    }
+}
+
+enum class ListSort(val key: String) {
+    DUE("due"), PRIORITY("priority"), TITLE("title");
+
+    companion object {
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: DUE
+    }
+}
+
+data class ListOptions(
+    val mode: TaskListMode = TaskListMode.TODAY,
+    val projectId: Long = 0,
+    val labelId: Long = 0,
+    val includeNoDate: Boolean = true,
+    val sort: ListSort = ListSort.DUE,
+    val minPriority: Int = 0,
+) {
+    companion object {
+        /** Date based lists hide undated tasks unless the user opts in; all other lists show them. */
+        fun defaultIncludeNoDate(mode: TaskListMode) = mode != TaskListMode.TODAY && mode != TaskListMode.UPCOMING
     }
 }
 
@@ -42,22 +65,44 @@ object TaskFilters {
         return open(tasks).filter { it.dueDate != null && it.dueDate in start..end }.sortedWith(defaultOrder)
     }
 
-    fun apply(mode: TaskListMode, tasks: List<TaskEntity>, projectId: Long = 0): List<TaskEntity> {
-        val open = open(tasks)
-        return when (mode) {
+    val titleOrder: Comparator<TaskEntity> = compareBy<TaskEntity> { it.title.lowercase() }.then(defaultOrder)
+
+    fun apply(mode: TaskListMode, tasks: List<TaskEntity>, projectId: Long = 0): List<TaskEntity> =
+        apply(ListOptions(mode = mode, projectId = projectId, includeNoDate = ListOptions.defaultIncludeNoDate(mode)), tasks)
+
+    /**
+     * Applies a configurable list definition (used by widgets).
+     * [ListOptions.includeNoDate] adds tasks without a due date to the date based lists.
+     */
+    fun apply(o: ListOptions, tasks: List<TaskEntity>): List<TaskEntity> {
+        val open = open(tasks).filter { it.priority >= o.minPriority }
+        val list = when (o.mode) {
             TaskListMode.TODAY -> {
                 val end = DateUtil.endOfDay()
-                open.filter { it.dueDate != null && it.dueDate <= end }
+                open.filter { (it.dueDate != null && it.dueDate <= end) || (o.includeNoDate && it.dueDate == null) }
             }
             TaskListMode.UPCOMING -> {
                 val end = DateUtil.endOfDay(LocalDate.now().plusDays(7))
-                open.filter { it.dueDate != null && it.dueDate <= end }
+                open.filter { (it.dueDate != null && it.dueDate <= end) || (o.includeNoDate && it.dueDate == null) }
             }
             TaskListMode.ALL -> open
             TaskListMode.FAVORITES -> open.filter { it.isFavorite }
             TaskListMode.NO_DATE -> open.filter { it.dueDate == null }
-            TaskListMode.PROJECT -> open.filter { it.projectId == projectId }
-        }.sortedWith(defaultOrder)
+            TaskListMode.PROJECT -> open.filter { it.projectId == o.projectId }
+            TaskListMode.LABEL -> open.filter { t -> t.labels.any { it.id == o.labelId } }
+        }.let { l ->
+            // "Without date" switched off also hides undated tasks in project / label / favorite lists.
+            if (!o.includeNoDate && o.mode in setOf(TaskListMode.PROJECT, TaskListMode.LABEL, TaskListMode.FAVORITES, TaskListMode.ALL)) {
+                l.filter { it.dueDate != null }
+            } else l
+        }
+        return list.sortedWith(
+            when (o.sort) {
+                ListSort.PRIORITY -> priorityOrder
+                ListSort.TITLE -> titleOrder
+                ListSort.DUE -> defaultOrder
+            }
+        )
     }
 
     /** Groups open tasks with a due date by day for the "Upcoming" screen. */

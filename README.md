@@ -1,73 +1,144 @@
-# Taskunja
+<p align="center">
+  <img src="docs/logo.svg" width="112" alt="Taskunja logo">
+</p>
 
-A modern, native Android client for the self-hosted task manager [Vikunja](https://vikunja.io).
-Built with Kotlin, Jetpack Compose and Material 3 (Material You), works offline and brings
-home screen widgets, a quick settings tile and a share target.
+<h1 align="center">Taskunja</h1>
 
-> 🇩🇪 **Kurz auf Deutsch:** Taskunja ist eine native Android-App für deinen Vikunja-Server – mit
-> Offline-Modus, Widgets zum Abhaken, Schnelleingabe („morgen 18 Uhr *label !3“),
-> Kanban, Erinnerungen mit Schlummern und Material-You-Design. Open Source unter Apache 2.0.
+<p align="center">
+  <b>A fast, beautiful, offline-first Android app for your <a href="https://vikunja.io">Vikunja</a> tasks.</b><br>
+  Native Kotlin · Jetpack Compose · Material You · Home screen widgets
+</p>
 
-[![Build](https://github.com/marvinramm/Taskunja/actions/workflows/build.yml/badge.svg)](https://github.com/marvinramm/Taskunja/actions/workflows/build.yml)
-![License](https://img.shields.io/badge/license-Apache%202.0-blue)
-![minSdk](https://img.shields.io/badge/Android-8.0%2B-green)
+<p align="center">
+  <a href="https://github.com/marvinramm/taskunja/releases/latest"><img src="https://img.shields.io/github/v/release/marvinramm/taskunja?label=download&color=7c3aed" alt="Latest release"></a>
+  <a href="https://github.com/marvinramm/taskunja/actions/workflows/build.yml"><img src="https://github.com/marvinramm/taskunja/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white" alt="Android 8.0+">
+  <img src="https://img.shields.io/badge/Vikunja-0.24%2B-4f46e5" alt="Vikunja 0.24+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
+</p>
 
-## Features
+<p align="center">
+  <img src="docs/hero.png" alt="Taskunja screenshots" width="100%">
+</p>
 
-**Tasks & views**
-- **Today** dashboard with greeting, overdue section ("move all to today") and favorites
-- **Upcoming**: 14-day week strip, grouped by day, plus "later" and "no due date"
-- **Projects** as a tree (sub-projects), favorites, open-task counters, create projects with color
-- **List and Kanban view** per project: move cards between columns, add columns
-- **Saved filters** from Vikunja
-- Sort by due date, priority, title or creation date; show/hide done tasks
-- Instant local **search** (title, description, labels, identifiers)
+---
 
-**Editing**
-- **Quick Add Magic** in German and English with a live preview:
-  `Call Anna tomorrow 6pm *work +Office !3`, `Pflanzen gießen jede Woche`, `Steuer 15.03.`
-- Due / start / end date, **reminders** (relative or absolute), **repeat** (daily, weekly, every n days,
-  monthly, yearly, "from completion date"), priority, labels (create on the fly), progress, color, favorite
-- Description, **comments**, **attachments** (upload, open, delete)
-- **Swipe** right = done, swipe left = tomorrow, with **undo**
+## ✨ Highlights
 
-**Android integration**
-- **Widgets**: task list with checkboxes (today / next 7 days / all / favorites / no date / any project),
-  counter widget, "New task" button – all following your wallpaper colors
-- **Notifications** for reminders and due dates with *Done* and *Snooze 15 min / 1 h* actions
-- **Quick settings tile** and **app shortcuts** for a new task
-- **Share target**: share text or links from any app to create a task
-- Offline first: every change is stored locally and synced in the background (WorkManager)
-- Material You dynamic colors, light/dark/system theme, optional pure black (AMOLED)
+| | |
+|---|---|
+| ⚡ **Offline first** | Every change is saved instantly on your phone and synced in the background. No spinner, no waiting. |
+| 🧩 **Real widgets** | Check off tasks right from your home screen. Pick any list, project or label, show tasks without a due date, sort, filter by priority, go compact or translucent. |
+| 🪄 **Quick Add Magic** | Type `Call Anna tomorrow 6pm *errands +Home !3` and Taskunja sets date, time, labels, project and priority for you – with a live preview. |
+| 🎨 **Material You** | Dynamic colors from your wallpaper, light/dark/system theme and a pure-black AMOLED mode. |
+| 🔔 **Smart reminders** | Notifications with **Done** and **Snooze** buttons, relative reminders ("1 hour before") and due-date alerts. |
+| 🌍 **8 languages** | English, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil), Polski – your system language by default. |
 
-**Sign-in**
-- Username + password (with 2FA) – Taskunja can create its **own API token** for the device so you stay
-  signed in permanently (revoked on sign-out)
-- Or paste an existing **API token** (recommended for SSO/OIDC users)
+## 📱 Screenshots
 
-## Requirements
+| Today | Upcoming | Task details | Quick add |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/today.png" width="200"> | <img src="docs/screenshots/upcoming.png" width="200"> | <img src="docs/screenshots/task_detail.png" width="200"> | <img src="docs/screenshots/quick_add.png" width="200"> |
 
-- Android 8.0 (API 26) or newer
-- Vikunja server **0.24 or newer** (project views). Tested against the current API (v2.x).
+| Projects | Dark mode | Settings | Widgets |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/projects.png" width="200"> | <img src="docs/screenshots/today_dark.png" width="200"> | <img src="docs/screenshots/settings_dark.png" width="200"> | <img src="docs/screenshots/widgets.png" width="200"> |
 
-## Install
+<sub>Rendered from the real app UI with demo data (see <a href="#regenerating-the-screenshots">regenerating the screenshots</a>).</sub>
 
-Download the APK from the [Releases](https://github.com/marvinramm/Taskunja/releases)
-page, or grab the latest debug build from the *Actions* tab.
+## 🚀 Features
 
-## Build
+**Plan your day**
+- **Today** dashboard with greeting, summary, an *Overdue* section with "move all to today" and your favorites
+- **Upcoming**: 14-day week strip, tasks grouped by day, plus *Later* and *No due date*
+- **Projects** as a tree with sub-projects, favorites, open-task counters and colors
+- **List and Kanban** per project – move cards between columns, add new columns
+- **Saved filters** from your Vikunja server
+- Instant local **search** across titles, descriptions, labels and identifiers
+
+**Get things done**
+- **Swipe right** to complete, **swipe left** to move to tomorrow – always with **undo**
+- Due, start and end dates · reminders (relative or absolute) · repeating tasks (daily, weekly, every *n* days, monthly, yearly, *from completion date*)
+- Priorities, labels (create them on the fly), progress, colors, favorites
+- Description, **comments** and **attachments** (upload, open, delete)
+
+**Feels at home on Android**
+- **Widgets**: task list with checkboxes, task counter and a *New task* button
+- **Quick settings tile**, **app shortcuts** and **share target** (share any text or link to Taskunja to create a task)
+- Per-app language (Android 13+), edge-to-edge UI
+
+**Sign-in that just works**
+- Username + password (with 2FA). Taskunja can create a **dedicated API token** for your device so you stay signed in – it is revoked when you sign out
+- Or paste an existing **API token** (recommended for SSO / OpenID Connect users)
+
+## 🧩 Widgets
+
+<img src="docs/screenshots/widget_list.png" width="280" align="right" alt="Task list widget">
+
+Long-press your home screen → **Widgets** → **Taskunja**.
+
+The **task list widget** is fully configurable (long-press it → *Reconfigure*):
+
+- **List:** Today · Next 7 days · All tasks · Favorites · Without date · any **project** · any **label**
+- **Show tasks without due date** in date-based lists
+- **Minimum priority** (all, medium+, high+, urgent only)
+- **Sort** by due date, priority or title
+- Show/hide due date, project and labels
+- **Compact** mode (one line per task) and **background opacity** (100 % → fully transparent)
+- Custom title
+
+There is also a **counter widget** (tasks due today + overdue) and a one-tap **New task** button.
+
+<br clear="right">
+
+## 🪄 Quick Add Magic
+
+| You type | Taskunja understands |
+|---|---|
+| `today`, `tomorrow`, `monday`, `next week`, `in 3 days` | due date |
+| `24.12.`, `24.12.2026`, `2026-12-24` | exact date |
+| `at 6pm`, `18:30`, `um 18 Uhr` | time |
+| `daily`, `every week`, `every 3 days`, `monthly`, `yearly` | repeat |
+| `*errands`, `*"two words"` | labels (created if missing) |
+| `+Home` | project |
+| `!1` … `!5` | priority |
+
+German keywords (`heute`, `morgen`, `übermorgen`, `jede Woche`, …) work too, plus *today / tomorrow* in every supported language.
+
+## 📦 Installation
+
+1. Download the latest APK from **[Releases](https://github.com/marvinramm/taskunja/releases/latest)**
+2. Open it on your phone and allow installing from this source
+3. Enter your Vikunja server (e.g. `tasks.example.com`) and sign in
+
+**Requirements:** Android 8.0+ and a Vikunja server **0.24 or newer**.
+
+## 🛠️ Building from source
 
 ```bash
-./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # unit tests (Quick Add parser)
+git clone https://github.com/marvinramm/taskunja.git
+cd taskunja
+./gradlew assembleDebug        # → app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # unit tests
 ```
 
 Requires JDK 17 and the Android SDK (platform 35).
 
+### Regenerating the screenshots
+
+The README images are rendered on the JVM from the real Compose UI and widgets with demo data (Robolectric + Roborazzi):
+
+```bash
+./gradlew testDebugUnitTest -Pscreenshots --tests "*ScreenshotTest*"
+```
+
+### Translations
+
+All texts live in [`tools/strings.py`](tools/strings.py). Add or fix a translation there and run `python tools/strings.py` to regenerate every `strings.xml`. New languages are very welcome!
+
 ### Signed releases
 
-Pushing a tag like `v0.1.0` builds a release APK and attaches it to a GitHub release.
-To sign it with your own key, add these repository secrets:
+Pushing a tag like `v1.0.0` builds a release APK and publishes it as a GitHub release. To sign it with your own key, add these repository secrets:
 
 | Secret | Content |
 |---|---|
@@ -76,10 +147,9 @@ To sign it with your own key, add these repository secrets:
 | `TASKUNJA_KEY_ALIAS` | key alias |
 | `TASKUNJA_KEY_PASSWORD` | key password |
 
-Without them the release APK is signed with the debug key. Locally you can use a
-`keystore.properties` file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is git-ignored.
+Without them the release APK is signed with the debug key.
 
-## Architecture
+## 🏗️ Architecture
 
 | Layer | Tech |
 |---|---|
@@ -89,23 +159,24 @@ Without them the release APK is signed with the debug key. Locally you can use a
 | Network | Retrofit, OkHttp, kotlinx.serialization |
 | Background | WorkManager (sync), AlarmManager (reminders) |
 
-Updates are sent as the last known server JSON merged with the local changes, so fields Taskunja does not
-know about are never lost.
+Updates are sent as the last known server JSON merged with your local changes, so fields Taskunja doesn't know about are never lost.
 
-## Roadmap
+## 🗺️ Roadmap
 
 - Drag & drop on the Kanban board
-- Native OIDC sign-in
+- Native OpenID Connect sign-in
 - Assignees and task relations
-- Gantt / table views, team sharing
+- Gantt and table views
 
-## License
+Ideas and bug reports are welcome in the [issues](https://github.com/marvinramm/taskunja/issues).
 
-Copyright 2026 **Marvin Ramm**
+## 📄 License
 
-Licensed under the [Apache License 2.0](LICENSE). You may use, modify and distribute this software,
-including commercially, as long as you keep the copyright notice and the [NOTICE](NOTICE) file with
-attribution to the original author.
+Copyright © 2026 **Marvin Ramm**
 
-Taskunja is an independent project and is not affiliated with the Vikunja project. The official
-[Vikunja app](https://github.com/go-vikunja/app) (MIT) served as a feature reference; no code was copied.
+Taskunja is free and open source software under the [Apache License 2.0](LICENSE).
+You may use, modify and distribute it – also commercially – as long as you keep the copyright notice
+and the [NOTICE](NOTICE) file crediting the original author.
+
+Taskunja is an independent project and is not affiliated with or endorsed by the Vikunja project.
+Thanks to the Vikunja team for building such a great self-hosted task manager.

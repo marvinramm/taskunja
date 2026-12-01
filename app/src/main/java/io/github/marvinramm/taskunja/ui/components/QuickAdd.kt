@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.marvinramm.taskunja.R
@@ -64,7 +66,9 @@ fun QuickAddContent(
     keepOpen: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    var text by remember { mutableStateOf(initialText) }
+    // Cursor at the end so typing continues after a prefilled keyword such as "today ".
+    var field by remember { mutableStateOf(TextFieldValue(initialText, TextRange(initialText.length))) }
+    val text = field.text
     val realProjects = projects.filter { it.id > 0 }
     var projectId by remember { mutableLongStateOf(initialProjectId.takeIf { id -> realProjects.any { it.id == id } } ?: 0L) }
     var projectMenu by remember { mutableStateOf(false) }
@@ -79,14 +83,14 @@ fun QuickAddContent(
     fun submit() {
         if (text.isBlank()) return
         onSubmit(text.trim(), selectedProject?.id ?: 0)
-        if (keepOpen) text = ""
+        if (keepOpen) field = TextFieldValue("")
     }
 
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
+                value = field,
+                onValueChange = { field = it },
                 placeholder = { Text(stringResource(R.string.quick_add_hint)) },
                 modifier = Modifier.weight(1f).focusRequester(focus),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),

@@ -131,14 +131,16 @@ object QuickAddParser {
             }
             true
         }
-        consume(rx("$B(?:übermorgen|day\\s+after\\s+tomorrow)$E")) { date = today.plusDays(2); true }
+        consume(rx("$B(?:übermorgen|day\\s+after\\s+tomorrow|pasado\\s+mañana|après-demain|dopodomani|overmorgen|depois\\s+de\\s+amanhã|pojutrze)$E")) {
+            date = today.plusDays(2); true
+        }
         consume(rx("$B(?:heute\\s+abend|tonight)$E")) {
             date = today
             if (time == null) time = LocalTime.of(19, 0)
             true
         }
-        consume(rx("$B(?:heute|today)$E")) { date = today; true }
-        consume(rx("$B(?:morgen|tomorrow)$E")) { date = today.plusDays(1); true }
+        consume(rx("$B(?:heute|today|hoy|aujourd['’]hui|oggi|vandaag|hoje|dzisiaj|dziś)$E")) { date = today; true }
+        consume(rx("$B(?:morgen|tomorrow|mañana|demain|domani|amanhã|jutro)$E")) { date = today.plusDays(1); true }
         consume(rx("$B(?:nächste\\s+woche|next\\s+week)$E")) { date = today.plusWeeks(1); true }
         consume(rx("$B(?:nächsten\\s+monat|next\\s+month)$E")) { date = today.plusMonths(1); true }
         consume(rx("$B(?:(?:dieses|am)\\s+)?(?:wochenende|this\\s+weekend|weekend)$E")) {

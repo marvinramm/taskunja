@@ -20,10 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.marvinramm.taskunja.data.prefs.AppSettings
 import io.github.marvinramm.taskunja.data.prefs.ThemeMode
 
-private val Light = lightColorScheme(
-    primary = Color(0xFF3D5AFE),
+val TaskunjaLightColors = lightColorScheme(
+    primary = Color(0xFF4F46E5),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDDE1FF),
+    primaryContainer = Color(0xFFE3E0FF),
     onPrimaryContainer = Color(0xFF001257),
     secondary = Color(0xFF5B5D72),
     secondaryContainer = Color(0xFFE0E0F9),
@@ -36,10 +36,10 @@ private val Light = lightColorScheme(
     surfaceContainerHigh = Color(0xFFE9E7EF),
 )
 
-private val Dark = darkColorScheme(
-    primary = Color(0xFFB9C3FF),
+val TaskunjaDarkColors = darkColorScheme(
+    primary = Color(0xFFC4C0FF),
     onPrimary = Color(0xFF00218A),
-    primaryContainer = Color(0xFF2441D6),
+    primaryContainer = Color(0xFF3F36C9),
     onPrimaryContainer = Color(0xFFDDE1FF),
     secondary = Color(0xFFC4C5DD),
     secondaryContainer = Color(0xFF434659),
@@ -111,8 +111,8 @@ fun TaskunjaTheme(settings: AppSettings, content: @Composable () -> Unit) {
     var scheme = when {
         settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> Dark
-        else -> Light
+        dark -> TaskunjaDarkColors
+        else -> TaskunjaLightColors
     }
     if (dark && settings.amoled) {
         scheme = scheme.copy(

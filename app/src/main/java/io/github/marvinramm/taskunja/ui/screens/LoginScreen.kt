@@ -132,12 +132,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Spacer(Modifier.height(24.dp))
-                Box(
-                    Modifier.size(88.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Outlined.TaskAlt, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(52.dp))
-                }
+                io.github.marvinramm.taskunja.ui.components.AppLogo(size = 96)
                 Text("Taskunja", style = MaterialTheme.typography.headlineLarge)
                 Text(
                     stringResource(R.string.login_subtitle),

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
@@ -67,7 +68,7 @@ import io.github.marvinramm.taskunja.ui.components.ConfirmDialog
 import io.github.marvinramm.taskunja.ui.components.SectionHeader
 import io.github.marvinramm.taskunja.util.DateUtil
 
-const val GITHUB_URL = "https://github.com/marvinramm/Taskunja"
+const val GITHUB_URL = "https://github.com/marvinramm/taskunja"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,6 +140,7 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
                 SwitchRow(Icons.Outlined.DarkMode, stringResource(R.string.amoled), stringResource(R.string.amoled_desc), settings.amoled) { v ->
                     vm.updateSettings { it.copy(amoled = v) }
                 }
+                LanguageRow()
             }
 
             // Tasks
@@ -249,7 +251,7 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.source_code)) },
-                    supportingContent = { Text("github.com/marvinramm/Taskunja") },
+                    supportingContent = { Text("github.com/marvinramm/taskunja") },
                     leadingContent = { Icon(Icons.Outlined.Code, null) },
                     modifier = Modifier.clickable { open(GITHUB_URL) },
                 )
@@ -288,6 +290,50 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
             onDismiss = { confirmLogout = false },
             onConfirm = { vm.logout() },
         )
+    }
+}
+
+/** Languages shipped with the app. The system language is used unless the user picks one (Android 13+). */
+val SUPPORTED_LANGUAGES = listOf("en", "de", "es", "fr", "it", "nl", "pt-BR", "pl")
+
+@Composable
+private fun LanguageRow() {
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    val systemLabel = stringResource(R.string.language_system)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.language)) },
+            supportingContent = { Text(systemLabel) },
+            leadingContent = { Icon(Icons.Outlined.Language, null) },
+        )
+        return
+    }
+    val lm = context.getSystemService(android.app.LocaleManager::class.java)
+    val current = lm.applicationLocales.takeIf { !it.isEmpty }?.get(0)
+    fun nativeName(tag: String): String {
+        val l = java.util.Locale.forLanguageTag(tag)
+        return l.getDisplayName(l).replaceFirstChar { it.titlecase(l) }
+    }
+    Box {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.language)) },
+            supportingContent = { Text(current?.let { nativeName(it.toLanguageTag()) } ?: systemLabel) },
+            leadingContent = { Icon(Icons.Outlined.Language, null) },
+            modifier = Modifier.clickable { menu = true },
+        )
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(
+                text = { Text(systemLabel) },
+                onClick = { menu = false; lm.applicationLocales = android.os.LocaleList.getEmptyLocaleList() },
+            )
+            SUPPORTED_LANGUAGES.forEach { tag ->
+                DropdownMenuItem(
+                    text = { Text(nativeName(tag)) },
+                    onClick = { menu = false; lm.applicationLocales = android.os.LocaleList.forLanguageTags(tag) },
+                )
+            }
+        }
     }
 }
 

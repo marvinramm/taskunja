@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -85,6 +86,29 @@ fun EmptyState(icon: ImageVector, title: String, subtitle: String? = null, modif
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/** The app logo: launcher foreground on the brand gradient. */
+@Composable
+fun AppLogo(size: Int = 96, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(size.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape((size * 0.28f).dp))
+            .background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFFC026D3))
+                )
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            // Adaptive icon foregrounds show the middle 72 of 108 units.
+            modifier = Modifier.requiredSize((size * 1.5f).dp),
+        )
     }
 }
 

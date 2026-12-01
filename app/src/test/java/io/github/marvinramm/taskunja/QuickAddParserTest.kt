@@ -96,6 +96,14 @@ class QuickAddParserTest {
         assertEquals(LocalDateTime.of(2026, 12, 2, 9, 0), r.dueDate)
     }
 
+    @Test fun otherLanguagesTodayTomorrow() {
+        assertEquals(LocalDateTime.of(2026, 12, 2, 12, 0), p("Llamar a Ana mañana").dueDate)
+        assertEquals(LocalDateTime.of(2026, 12, 3, 12, 0), p("Llamar pasado mañana").dueDate)
+        assertEquals(LocalDateTime.of(2026, 12, 1, 12, 0), p("Appeler Marie aujourd'hui").dueDate)
+        assertEquals("Appeler Marie", p("Appeler Marie aujourd'hui").title)
+        assertEquals(LocalDateTime.of(2026, 12, 2, 12, 0), p("Chiamare domani").dueDate)
+    }
+
     @Test fun wordsContainingKeywordsAreKept() {
         val r = p("Morgenroutine planen")
         assertEquals("Morgenroutine planen", r.title)

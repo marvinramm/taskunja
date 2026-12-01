@@ -53,33 +53,42 @@ object DateUtil {
         return !(t == LocalTime.MIDNIGHT || (t.hour == 23 && t.minute == 59))
     }
 
-    /** Human friendly relative label, e.g. "Heute 18:00", "Morgen", "Mo., 3. Dez.". */
+    /** "today" / "tomorrow" / "yesterday" in the given language (ICU, works for every locale). */
+    private fun relativeDay(days: Long, locale: Locale): String? {
+        val direction = when (days) {
+            0L -> android.icu.text.RelativeDateTimeFormatter.Direction.THIS
+            1L -> android.icu.text.RelativeDateTimeFormatter.Direction.NEXT
+            -1L -> android.icu.text.RelativeDateTimeFormatter.Direction.LAST
+            else -> return null
+        }
+        val text = android.icu.text.RelativeDateTimeFormatter.getInstance(android.icu.util.ULocale.forLocale(locale))
+            .format(direction, android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.DAY)
+        return text.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+    }
+
+    /** Localized pattern for a skeleton such as "EEEMMMd" (order and punctuation per language). */
+    private fun pattern(skeleton: String, locale: Locale): DateTimeFormatter =
+        DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+
+    /** Human friendly relative label, e.g. "Today 18:00", "Tomorrow", "Mon, Dec 3" – localized. */
     fun friendly(millis: Long, locale: Locale = Locale.getDefault()): String {
         val dt = toLocalDateTime(millis)
         val today = LocalDate.now()
         val days = ChronoUnit.DAYS.between(today, dt.toLocalDate())
-        val de = locale.language == "de"
-        val dayLabel = when (days) {
-            0L -> if (de) "Heute" else "Today"
-            1L -> if (de) "Morgen" else "Tomorrow"
-            -1L -> if (de) "Gestern" else "Yesterday"
-            in 2L..6L -> dt.format(DateTimeFormatter.ofPattern("EEEE", locale))
-            else -> if (dt.year == today.year) dt.format(DateTimeFormatter.ofPattern(if (de) "EE, d. MMM" else "EE, MMM d", locale))
+        val dayLabel = relativeDay(days, locale) ?: when (days) {
+            in 2L..6L -> dt.format(pattern("EEEE", locale))
+            else -> if (dt.year == today.year) dt.format(pattern("EEEMMMd", locale))
             else dt.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
         }
-        return if (hasTime(millis)) "$dayLabel ${dt.format(DateTimeFormatter.ofPattern("HH:mm"))}" else dayLabel
+        return if (hasTime(millis)) "$dayLabel ${time(millis, locale)}" else dayLabel
     }
 
-    fun time(millis: Long): String = toLocalDateTime(millis).format(DateTimeFormatter.ofPattern("HH:mm"))
+    fun time(millis: Long, locale: Locale = Locale.getDefault()): String =
+        toLocalDateTime(millis).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
 
     fun dayHeader(date: LocalDate, locale: Locale = Locale.getDefault()): String {
-        val today = LocalDate.now()
-        val de = locale.language == "de"
-        val base = date.format(DateTimeFormatter.ofPattern(if (de) "EEEE, d. MMMM" else "EEEE, MMMM d", locale))
-        return when (ChronoUnit.DAYS.between(today, date)) {
-            0L -> (if (de) "Heute · " else "Today · ") + base
-            1L -> (if (de) "Morgen · " else "Tomorrow · ") + base
-            else -> base
-        }
+        val base = date.format(pattern("EEEEMMMMd", locale))
+        val rel = relativeDay(ChronoUnit.DAYS.between(LocalDate.now(), date), locale)
+        return if (rel != null && rel != base) "$rel · $base" else base
     }
 }

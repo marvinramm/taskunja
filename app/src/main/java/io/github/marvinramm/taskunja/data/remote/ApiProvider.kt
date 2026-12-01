@@ -39,8 +39,12 @@ class ApiProvider(private val settings: SettingsRepository) {
 
     @Volatile private var cached: Pair<String, VikunjaApi>? = null
 
+    /** Used by the screenshot tests: every network call fails immediately as if offline. */
+    @Volatile var forceOffline = false
+
     /** API bound to the logged-in session; the token is read on every request. */
     fun api(): VikunjaApi {
+        if (forceOffline) throw IOException("offline")
         val session = settings.currentSession ?: throw NotLoggedInException()
         cached?.let { (url, api) -> if (url == session.apiUrl) return api }
         val api = build(session.apiUrl) { settings.currentSession?.token }
