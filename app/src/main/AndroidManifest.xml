@@ -9,14 +9,14 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
-        android:name=".VtaApp"
+        android:name=".TaskunjaApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_label"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.VTA"
+        android:theme="@style/Theme.Taskunja"
         tools:targetApi="35">
 
         <activity
@@ -35,8 +35,8 @@
             android:name=".QuickAddActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:taskAffinity="com.vta.vikunja.quickadd"
-            android:theme="@style/Theme.VTA.Translucent"
+            android:taskAffinity="io.github.marvinramm.taskunja.quickadd"
+            android:theme="@style/Theme.Taskunja.Translucent"
             android:windowSoftInputMode="adjustResize|stateVisible">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

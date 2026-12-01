@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_label">VTA Aufgaben</string>
+    <string name="app_label">Taskunja</string>
 
     <string name="tab_today">Heute</string>
     <string name="tab_upcoming">Demnächst</string>
@@ -67,7 +67,7 @@
     <string name="quick_add_help">Datum: heute, morgen, übermorgen, Montag, nächste Woche, in 3 Tagen, 24.12., 2026-12-24\nUhrzeit: um 18 Uhr, 18:30\nWiederholung: täglich, jede Woche, alle 3 Tage, monatlich\nLabels: *label oder *\"zwei Wörter\"\nProjekt: +projekt\nPriorität: !1 … !5</string>
     <string name="default_project">Standardprojekt</string>
     <string name="repeating">Wiederholt sich</string>
-    <string name="please_login_first">Bitte melde dich zuerst in VTA an.</string>
+    <string name="please_login_first">Bitte melde dich zuerst in Taskunja an.</string>
 
     <string name="new_project">Neues Projekt</string>
     <string name="no_parent_project">Kein übergeordnetes Projekt</string>
@@ -194,8 +194,8 @@
     <string name="license">Lizenz</string>
     <string name="license_desc">Apache License 2.0 – © Marvin Ramm</string>
     <string name="widgets">Widgets</string>
-    <string name="widgets_desc">Startbildschirm lange drücken → Widgets → VTA: Aufgabenliste, Zähler und „Neue Aufgabe“-Button.</string>
-    <string name="not_affiliated">VTA ist ein unabhängiges Projekt und gehört nicht zum Vikunja-Projekt.</string>
+    <string name="widgets_desc">Startbildschirm lange drücken → Widgets → Taskunja: Aufgabenliste, Zähler und „Neue Aufgabe“-Button.</string>
+    <string name="not_affiliated">Taskunja ist ein unabhängiges Projekt und gehört nicht zum Vikunja-Projekt.</string>
     <string name="logout">Abmelden</string>
     <string name="logout_confirm">Alle lokalen Daten werden von diesem Gerät entfernt.</string>
     <string name="logout_confirm_pending">%d Änderungen sind noch nicht hochgeladen und gehen verloren. Trotzdem abmelden?</string>

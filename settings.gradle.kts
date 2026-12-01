@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VTA-Vikunja-Task-Application"
+rootProject.name = "Taskunja"
 include(":app")

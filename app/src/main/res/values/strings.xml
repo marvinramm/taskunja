@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">VTA</string>
-    <string name="app_label">VTA Tasks</string>
+    <string name="app_name" translatable="false">Taskunja</string>
+    <string name="app_label">Taskunja</string>
 
     <!-- Navigation -->
     <string name="tab_today">Today</string>
@@ -73,7 +73,7 @@
     <string name="quick_add_help">Dates: today, tomorrow, monday, next week, in 3 days, 24.12., 2026-12-24\nTimes: at 6pm, 18:30\nRepeat: daily, every week, every 3 days, monthly\nLabels: *label or *\"two words\"\nProject: +project\nPriority: !1 … !5</string>
     <string name="default_project">Default project</string>
     <string name="repeating">Repeating</string>
-    <string name="please_login_first">Please sign in to VTA first.</string>
+    <string name="please_login_first">Please sign in to Taskunja first.</string>
 
     <!-- Projects -->
     <string name="new_project">New project</string>
@@ -205,8 +205,8 @@
     <string name="license">License</string>
     <string name="license_desc">Apache License 2.0 – © Marvin Ramm</string>
     <string name="widgets">Widgets</string>
-    <string name="widgets_desc">Long-press your home screen → Widgets → VTA: task list, counter and “New task” button.</string>
-    <string name="not_affiliated">VTA is an independent project and not affiliated with the Vikunja project.</string>
+    <string name="widgets_desc">Long-press your home screen → Widgets → Taskunja: task list, counter and “New task” button.</string>
+    <string name="not_affiliated">Taskunja is an independent project and not affiliated with the Vikunja project.</string>
     <string name="logout">Sign out</string>
     <string name="logout_confirm">All local data will be removed from this device.</string>
     <string name="logout_confirm_pending">%d changes have not been uploaded yet and will be lost. Sign out anyway?</string>

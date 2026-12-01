@@ -1,14 +1,14 @@
-# VTA – Vikunja Task Application
+# Taskunja
 
 A modern, native Android client for the self-hosted task manager [Vikunja](https://vikunja.io).
 Built with Kotlin, Jetpack Compose and Material 3 (Material You), works offline and brings
 home screen widgets, a quick settings tile and a share target.
 
-> 🇩🇪 **Kurz auf Deutsch:** VTA ist eine native Android-App für deinen Vikunja-Server – mit
+> 🇩🇪 **Kurz auf Deutsch:** Taskunja ist eine native Android-App für deinen Vikunja-Server – mit
 > Offline-Modus, Widgets zum Abhaken, Schnelleingabe („morgen 18 Uhr *label !3“),
 > Kanban, Erinnerungen mit Schlummern und Material-You-Design. Open Source unter Apache 2.0.
 
-[![Build](https://github.com/marvinramm/VTA-Vikunja-Task-Application/actions/workflows/build.yml/badge.svg)](https://github.com/marvinramm/VTA-Vikunja-Task-Application/actions/workflows/build.yml)
+[![Build](https://github.com/marvinramm/Taskunja/actions/workflows/build.yml/badge.svg)](https://github.com/marvinramm/Taskunja/actions/workflows/build.yml)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
 ![minSdk](https://img.shields.io/badge/Android-8.0%2B-green)
 
@@ -41,7 +41,7 @@ home screen widgets, a quick settings tile and a share target.
 - Material You dynamic colors, light/dark/system theme, optional pure black (AMOLED)
 
 **Sign-in**
-- Username + password (with 2FA) – VTA can create its **own API token** for the device so you stay
+- Username + password (with 2FA) – Taskunja can create its **own API token** for the device so you stay
   signed in permanently (revoked on sign-out)
 - Or paste an existing **API token** (recommended for SSO/OIDC users)
 
@@ -52,7 +52,7 @@ home screen widgets, a quick settings tile and a share target.
 
 ## Install
 
-Download the APK from the [Releases](https://github.com/marvinramm/VTA-Vikunja-Task-Application/releases)
+Download the APK from the [Releases](https://github.com/marvinramm/Taskunja/releases)
 page, or grab the latest debug build from the *Actions* tab.
 
 ## Build
@@ -71,10 +71,10 @@ To sign it with your own key, add these repository secrets:
 
 | Secret | Content |
 |---|---|
-| `VTA_KEYSTORE_BASE64` | `base64 -w0 your.jks` |
-| `VTA_KEYSTORE_PASSWORD` | keystore password |
-| `VTA_KEY_ALIAS` | key alias |
-| `VTA_KEY_PASSWORD` | key password |
+| `TASKUNJA_KEYSTORE_BASE64` | `base64 -w0 your.jks` |
+| `TASKUNJA_KEYSTORE_PASSWORD` | keystore password |
+| `TASKUNJA_KEY_ALIAS` | key alias |
+| `TASKUNJA_KEY_PASSWORD` | key password |
 
 Without them the release APK is signed with the debug key. Locally you can use a
 `keystore.properties` file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is git-ignored.
@@ -89,7 +89,7 @@ Without them the release APK is signed with the debug key. Locally you can use a
 | Network | Retrofit, OkHttp, kotlinx.serialization |
 | Background | WorkManager (sync), AlarmManager (reminders) |
 
-Updates are sent as the last known server JSON merged with the local changes, so fields VTA does not
+Updates are sent as the last known server JSON merged with the local changes, so fields Taskunja does not
 know about are never lost.
 
 ## Roadmap
@@ -107,5 +107,5 @@ Licensed under the [Apache License 2.0](LICENSE). You may use, modify and distri
 including commercially, as long as you keep the copyright notice and the [NOTICE](NOTICE) file with
 attribution to the original author.
 
-VTA is an independent project and is not affiliated with the Vikunja project. The official
+Taskunja is an independent project and is not affiliated with the Vikunja project. The official
 [Vikunja app](https://github.com/go-vikunja/app) (MIT) served as a feature reference; no code was copied.

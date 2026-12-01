@@ -1,11 +1,11 @@
 # kotlinx.serialization
 -keepattributes *Annotation*, InnerClasses, Signature, Exceptions
 -dontnote kotlinx.serialization.**
--keepclassmembers @kotlinx.serialization.Serializable class com.vta.vikunja.** {
+-keepclassmembers @kotlinx.serialization.Serializable class io.github.marvinramm.taskunja.** {
     *** Companion;
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class com.vta.vikunja.**$$serializer { *; }
+-keep,includedescriptorclasses class io.github.marvinramm.taskunja.**$$serializer { *; }
 
 # Retrofit
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call

@@ -17,25 +17,25 @@ fun signingValue(key: String, env: String): String? =
     keystoreProps.getProperty(key) ?: System.getenv(env)
 
 android {
-    namespace = "com.vta.vikunja"
+    namespace = "io.github.marvinramm.taskunja"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.vta.vikunja"
+        applicationId = "io.github.marvinramm.taskunja"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     signingConfigs {
-        val storeFilePath = signingValue("storeFile", "VTA_KEYSTORE_FILE")
+        val storeFilePath = signingValue("storeFile", "TASKUNJA_KEYSTORE_FILE")
         if (storeFilePath != null) {
             create("release") {
                 storeFile = file(storeFilePath)
-                storePassword = signingValue("storePassword", "VTA_KEYSTORE_PASSWORD")
-                keyAlias = signingValue("keyAlias", "VTA_KEY_ALIAS")
-                keyPassword = signingValue("keyPassword", "VTA_KEY_PASSWORD")
+                storePassword = signingValue("storePassword", "TASKUNJA_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "TASKUNJA_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "TASKUNJA_KEY_PASSWORD")
             }
         }
     }
