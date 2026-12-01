@@ -1,0 +1,159 @@
+package com.vta.vikunja.ui
+
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.vta.vikunja.R
+import com.vta.vikunja.data.local.ProjectEntity
+import com.vta.vikunja.data.local.TaskEntity
+import com.vta.vikunja.sync.SyncScheduler
+import com.vta.vikunja.ui.components.SwipeTaskItem
+import com.vta.vikunja.ui.screens.HomeScreen
+import com.vta.vikunja.ui.screens.LoginScreen
+import com.vta.vikunja.ui.screens.ProjectScreen
+import com.vta.vikunja.ui.screens.SettingsScreen
+import com.vta.vikunja.ui.screens.TaskDetailScreen
+import com.vta.vikunja.ui.theme.parseHex
+import java.time.LocalDate
+
+object Routes {
+    const val HOME = "home"
+    const val PROJECT = "project/{id}"
+    const val TASK = "task/{id}"
+    const val SETTINGS = "settings"
+    fun project(id: Long) = "project/$id"
+    fun task(id: Long) = "task/$id"
+}
+
+enum class HomeTab { TODAY, UPCOMING, PROJECTS, SEARCH }
+
+@Composable
+fun VtaNavHost(
+    vm: MainViewModel,
+    pendingTaskId: Long,
+    onPendingTaskConsumed: () -> Unit,
+    pendingScreen: String?,
+    onPendingScreenConsumed: () -> Unit,
+) {
+    val session by vm.session.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    if (session == null) {
+        LoginScreen(onLoggedIn = {
+            vm.sync()
+            SyncScheduler.schedulePeriodic(context, vm.settings.value.syncIntervalMinutes)
+        })
+        return
+    }
+
+    val nav = rememberNavController()
+    val snackbar = remember { SnackbarHostState() }
+    var tab by rememberSaveable { mutableIntStateOf(HomeTab.TODAY.ordinal) }
+
+    LaunchedEffect(pendingTaskId) {
+        if (pendingTaskId != 0L) {
+            nav.navigate(Routes.task(pendingTaskId)) { launchSingleTop = true }
+            onPendingTaskConsumed()
+        }
+    }
+    LaunchedEffect(pendingScreen) {
+        when (pendingScreen) {
+            "today" -> tab = HomeTab.TODAY.ordinal
+            "upcoming" -> tab = HomeTab.UPCOMING.ordinal
+            "search" -> tab = HomeTab.SEARCH.ordinal
+        }
+        if (pendingScreen != null) {
+            nav.popBackStack(Routes.HOME, inclusive = false)
+            onPendingScreenConsumed()
+        }
+    }
+
+    // Snackbars with undo for destructive / quick actions
+    LaunchedEffect(Unit) {
+        vm.events.collect { e ->
+            val res = context.resources
+            when (e) {
+                is UiEvent.Message -> snackbar.showSnackbar(e.text, duration = SnackbarDuration.Short)
+                is UiEvent.Created -> snackbar.showSnackbar(res.getString(R.string.task_created), duration = SnackbarDuration.Short)
+                is UiEvent.Completed -> {
+                    val msg = if (e.task.isRepeating) res.getString(R.string.task_done_repeat, e.task.title)
+                    else res.getString(R.string.task_done, e.task.title)
+                    if (snackbar.showSnackbar(msg, res.getString(R.string.undo), duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+                        vm.restore(e.task)
+                    }
+                }
+                is UiEvent.Rescheduled -> {
+                    if (snackbar.showSnackbar(res.getString(R.string.task_rescheduled), res.getString(R.string.undo), duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+                        vm.restore(e.task)
+                    }
+                }
+                is UiEvent.Deleted -> {
+                    if (snackbar.showSnackbar(res.getString(R.string.task_deleted), res.getString(R.string.undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                        vm.undoDelete(e.task)
+                    }
+                }
+            }
+        }
+    }
+
+    NavHost(navController = nav, startDestination = Routes.HOME) {
+        composable(Routes.HOME) {
+            HomeScreen(
+                vm = vm,
+                nav = nav,
+                snackbar = snackbar,
+                tab = HomeTab.entries[tab],
+                onTabChange = { tab = it.ordinal },
+            )
+        }
+        composable(Routes.PROJECT, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+            ProjectScreen(vm = vm, nav = nav, snackbar = snackbar)
+        }
+        composable(Routes.TASK, arguments = listOf(navArgument("id") { type = NavType.LongType })) {
+            TaskDetailScreen(vm = vm, nav = nav, snackbar = snackbar)
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(vm = vm, nav = nav)
+        }
+    }
+}
+
+/** Shared list rendering for task rows with swipe actions. */
+fun LazyListScope.taskRows(
+    tasks: List<TaskEntity>,
+    projects: Map<Long, ProjectEntity>,
+    vm: MainViewModel,
+    nav: NavHostController,
+    showProject: Boolean = true,
+    keyPrefix: String = "",
+) {
+    items(tasks, key = { keyPrefix + it.id }) { task ->
+        val project = projects[task.projectId]
+        SwipeTaskItem(
+            task = task,
+            projectName = if (showProject) project?.title else null,
+            projectColor = parseHex(project?.hexColor),
+            onToggle = { vm.setDone(task, !task.done) },
+            onTomorrow = { vm.reschedule(task, LocalDate.now().plusDays(1)) },
+            onClick = { nav.navigate(Routes.task(task.id)) },
+            modifier = Modifier.animateItem(),
+        )
+    }
+}

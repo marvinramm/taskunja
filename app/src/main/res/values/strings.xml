@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">VTA</string>
+    <string name="app_label">VTA Tasks</string>
+
+    <!-- Navigation -->
+    <string name="tab_today">Today</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_projects">Projects</string>
+    <string name="tab_search">Search</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+
+    <!-- Generic -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="next">Next</string>
+    <string name="add">Add</string>
+    <string name="create">Create</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="done">Done</string>
+    <string name="send">Send</string>
+    <string name="share">Share</string>
+    <string name="undo">Undo</string>
+    <string name="title">Title</string>
+    <string name="not_set">Not set</string>
+    <string name="expand">Show</string>
+    <string name="collapse">Hide</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="days">days</string>
+    <string name="today_keyword">today</string>
+
+    <!-- Today / upcoming -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_day">Hello</string>
+    <string name="greeting_evening">Good evening</string>
+    <plurals name="today_summary">
+        <item quantity="one">%d task today</item>
+        <item quantity="other">%d tasks today</item>
+    </plurals>
+    <plurals name="overdue_summary">
+        <item quantity="one">%d overdue</item>
+        <item quantity="other">%d overdue</item>
+    </plurals>
+    <string name="section_overdue">Overdue (%d)</string>
+    <string name="section_today">Today (%d)</string>
+    <string name="section_favorites">Favorites</string>
+    <string name="section_later">Later</string>
+    <string name="section_no_date">No due date</string>
+    <string name="section_done">Done (%d)</string>
+    <string name="move_all_to_today">All to today</string>
+    <string name="empty_today_title">Nothing left for today</string>
+    <string name="empty_today_subtitle">Enjoy your free time – or plan something new with the + button.</string>
+    <string name="empty_all_title">All done!</string>
+    <string name="empty_all_subtitle">You have no open tasks.</string>
+    <string name="empty_day">No tasks on this day</string>
+    <string name="empty_project">No open tasks in this project</string>
+
+    <!-- Task events -->
+    <string name="task_created">Task created</string>
+    <string name="task_done">“%s” done</string>
+    <string name="task_done_repeat">“%s” done – it will come back on its next date</string>
+    <string name="task_rescheduled">Task rescheduled</string>
+    <string name="task_deleted">Task deleted</string>
+    <string name="task_not_found">Task not found</string>
+    <string name="needs_sync_first">This task has not been synced yet – please try again once you are online.</string>
+
+    <!-- Quick add -->
+    <string name="new_task">New task</string>
+    <string name="quick_add_hint">e.g. Call Anna tomorrow 6pm *work !3</string>
+    <string name="quick_add_help_title">Quick Add Magic</string>
+    <string name="quick_add_help">Dates: today, tomorrow, monday, next week, in 3 days, 24.12., 2026-12-24\nTimes: at 6pm, 18:30\nRepeat: daily, every week, every 3 days, monthly\nLabels: *label or *\"two words\"\nProject: +project\nPriority: !1 … !5</string>
+    <string name="default_project">Default project</string>
+    <string name="repeating">Repeating</string>
+    <string name="please_login_first">Please sign in to VTA first.</string>
+
+    <!-- Projects -->
+    <string name="new_project">New project</string>
+    <string name="no_parent_project">No parent project</string>
+    <string name="no_projects">No projects yet</string>
+    <string name="no_projects_hint">Pull down to sync or create your first project.</string>
+    <string name="saved_filters">Saved filters</string>
+    <string name="view_list">List view</string>
+    <string name="view_kanban">Kanban view</string>
+    <string name="sort">Sort</string>
+    <string name="sort_due">Due date</string>
+    <string name="sort_priority">Priority</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_created">Newest first</string>
+    <string name="show_done">Show done tasks</string>
+    <string name="hide_done">Hide done tasks</string>
+    <string name="new_bucket">New column</string>
+    <string name="move_to">Move to</string>
+
+    <!-- Task detail -->
+    <string name="project">Project</string>
+    <string name="due_date">Due</string>
+    <string name="start_date">Start</string>
+    <string name="end_date">End</string>
+    <string name="due_at">Due %s</string>
+    <string name="reminders">Reminders</string>
+    <string name="add_reminder">Add reminder</string>
+    <string name="reminder_at_due">At due time</string>
+    <string name="reminder_15_min">15 minutes before</string>
+    <string name="reminder_1_hour">1 hour before</string>
+    <string name="reminder_1_day">1 day before</string>
+    <string name="reminder_custom">Pick date &amp; time…</string>
+    <string name="reminder_at">At %s</string>
+    <string name="reminder_before">%1$s before %2$s</string>
+    <string name="reminder_after">%1$s after %2$s</string>
+    <string name="repeat">Repeat</string>
+    <string name="repeat_none">Does not repeat</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_biweekly">Every 2 weeks</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_yearly">Yearly</string>
+    <string name="repeat_every_n_days">Every %d days</string>
+    <string name="repeat_every_n_hours">Every %d hours</string>
+    <string name="repeat_custom_prefix">Every</string>
+    <string name="repeat_from_done">from completion date</string>
+    <string name="priority">Priority</string>
+    <string name="priority_0">None</string>
+    <string name="priority_1">Low</string>
+    <string name="priority_2">Medium</string>
+    <string name="priority_3">High</string>
+    <string name="priority_4">Urgent</string>
+    <string name="priority_5">DO NOW</string>
+    <string name="labels">Labels</string>
+    <string name="add_label">Add label</string>
+    <string name="label_search_or_create">Search or create label</string>
+    <string name="create_label">Create “%s”</string>
+    <string name="progress">Progress</string>
+    <string name="color">Color</string>
+    <string name="favorite">Favorite</string>
+    <string name="description">Description</string>
+    <string name="description_hint">Add notes…</string>
+    <string name="attachments_count">Attachments (%d)</string>
+    <string name="add_attachment">Add attachment</string>
+    <string name="no_app_for_file">No app found to open this file</string>
+    <string name="comments_count">Comments (%d)</string>
+    <string name="comment_hint">Write a comment…</string>
+    <string name="created_at">Created %s</string>
+    <string name="updated_at">Updated %s</string>
+    <string name="not_synced_yet">Not synced yet</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="delete_task_title">Delete task?</string>
+    <string name="delete_task_text">“%s” will be deleted on the server as well.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Search tasks, labels, #identifiers</string>
+    <string name="search_empty">No matching tasks</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">A modern Android client for your Vikunja server</string>
+    <string name="server_url">Vikunja server</string>
+    <string name="connect">Connect</string>
+    <string name="server_found">Vikunja %s found</string>
+    <string name="oidc_hint">Your server uses single sign-on (%s). SSO users: create an API token in the Vikunja web settings and use the “API token” tab.</string>
+    <string name="login_password">Password</string>
+    <string name="login_token">API token</string>
+    <string name="username">Username or email</string>
+    <string name="password">Password</string>
+    <string name="totp_optional">2FA code (if enabled)</string>
+    <string name="create_api_token">Stay signed in permanently</string>
+    <string name="create_api_token_desc">Creates a dedicated API token for this device instead of a session that expires.</string>
+    <string name="api_token">API token</string>
+    <string name="api_token_hint">Create a token in Vikunja under Settings → API tokens. It needs at least the permissions for projects, tasks, labels and comments.</string>
+    <string name="login">Sign in</string>
+    <string name="change_server">Use a different server</string>
+    <string name="made_by">Made with ♥ by Marvin Ramm · Open Source (Apache 2.0)</string>
+
+    <!-- Settings -->
+    <string name="account">Account</string>
+    <string name="auth_api_token_auto">Signed in with a device API token</string>
+    <string name="auth_token">Signed in with a session or your own token</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Dynamic colors</string>
+    <string name="dynamic_color_desc">Use colors from your wallpaper (Material You)</string>
+    <string name="amoled">Pure black</string>
+    <string name="amoled_desc">True black background in dark mode (saves battery on OLED)</string>
+    <string name="tasks">Tasks</string>
+    <string name="default_time">Default time for dates</string>
+    <string name="notifications">Notifications</string>
+    <string name="reminder_notifications">Reminder notifications</string>
+    <string name="due_notifications">Notify at due time</string>
+    <string name="due_notifications_desc">For tasks with a due date but without reminders</string>
+    <string name="exact_alarms">Allow exact reminders</string>
+    <string name="exact_alarms_desc">Without this permission Android may deliver reminders a few minutes late. Tap to allow.</string>
+    <string name="sync">Synchronization</string>
+    <string name="sync_interval">Background sync</string>
+    <string name="every_n_minutes">Every %d minutes</string>
+    <string name="sync_now">Sync now</string>
+    <string name="syncing">Syncing…</string>
+    <string name="last_sync">Last sync: %s</string>
+    <string name="never_synced">Not synced yet</string>
+    <string name="pending_changes">%d changes waiting to be uploaded</string>
+    <string name="about">About</string>
+    <string name="version_by">Version %s · by Marvin Ramm</string>
+    <string name="source_code">Source code</string>
+    <string name="license">License</string>
+    <string name="license_desc">Apache License 2.0 – © Marvin Ramm</string>
+    <string name="widgets">Widgets</string>
+    <string name="widgets_desc">Long-press your home screen → Widgets → VTA: task list, counter and “New task” button.</string>
+    <string name="not_affiliated">VTA is an independent project and not affiliated with the Vikunja project.</string>
+    <string name="logout">Sign out</string>
+    <string name="logout_confirm">All local data will be removed from this device.</string>
+    <string name="logout_confirm_pending">%d changes have not been uploaded yet and will be lost. Sign out anyway?</string>
+
+    <!-- Notifications -->
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_reminders_desc">Task reminders and due dates</string>
+    <string name="action_done">Done</string>
+    <string name="action_snooze_15">15 min</string>
+    <string name="action_snooze_60">1 hour</string>
+
+    <!-- Widgets -->
+    <string name="widget_task_list">Task list</string>
+    <string name="widget_task_list_desc">Tasks with checkboxes – today, upcoming, favorites or a project</string>
+    <string name="widget_count">Task counter</string>
+    <string name="widget_count_desc">How many tasks are due today</string>
+    <string name="widget_quick_add">New task button</string>
+    <string name="widget_quick_add_desc">Add a task with one tap</string>
+    <string name="widget_choose_list">Choose list for widget</string>
+    <string name="widget_open_today">open today</string>
+    <string name="widget_overdue_count">%d overdue</string>
+    <string name="all_done">All done 🎉</string>
+    <string name="list_today">Today</string>
+    <string name="list_next_7_days">Next 7 days</string>
+    <string name="list_all">All tasks</string>
+    <string name="list_favorites">Favorites</string>
+    <string name="list_no_date">Without date</string>
+    <string name="list_project">Project</string>
+
+    <!-- Tile / shortcuts -->
+    <string name="tile_label">New task</string>
+    <string name="shortcut_new_task">New task</string>
+    <string name="shortcut_today">Today</string>
+    <string name="shortcut_upcoming">Upcoming</string>
+    <string name="shortcut_search">Search</string>
+</resources>
