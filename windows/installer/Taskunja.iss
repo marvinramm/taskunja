@@ -1,5 +1,5 @@
 ; Taskunja for Windows – installer (Inno Setup 6)
-; Build:  iscc /DAppVersion=0.4.1 /DArch=x64 /DSourceDir=..\..\publish /DOutputDir=..\..\dist windows\installer\Taskunja.iss
+; Build:  iscc /DAppVersion=0.5.0 /DArch=x64 /DSourceDir=..\..\publish /DOutputDir=..\..\dist windows\installer\Taskunja.iss
 ;
 ; Installs per user without admin rights (Start menu entry, optional desktop icon and autostart,
 ; uninstaller). Users may switch to an all-users install in the first dialog.

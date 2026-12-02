@@ -18,33 +18,33 @@
             </Border>
         </DataTemplate>
 
+        <!-- One context menu shared by all rows (creating a menu per row made long lists slow) -->
+        <MenuFlyout x:Key="RowMenu" Opening="RowMenu_Opening">
+            <MenuFlyoutItem Text="{x:Bind svc:L.S('action_done')}" Click="Ctx_Done">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE73E;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="{x:Bind svc:L.S('tab_today')}" Click="Ctx_Today">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8D1;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="{x:Bind svc:L.S('tomorrow')}" Click="Ctx_Tomorrow">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE787;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="{x:Bind svc:L.S('favorite')}" Click="Ctx_Favorite">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE734;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="{x:Bind svc:L.S('delete')}" Click="Ctx_Delete">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+
         <DataTemplate x:Key="TaskTemplate" x:DataType="vm:TaskRow">
-            <Grid Padding="0,7,0,7" ColumnSpacing="10" Background="Transparent">
+            <Grid Padding="0,7,0,7" ColumnSpacing="10" Background="Transparent" ContextFlyout="{StaticResource RowMenu}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid.ContextFlyout>
-                    <MenuFlyout>
-                        <MenuFlyoutItem Text="{x:Bind svc:L.S('action_done')}" Tag="{x:Bind}" Click="Ctx_Done">
-                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE73E;" /></MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutItem Text="{x:Bind svc:L.S('tab_today')}" Tag="{x:Bind}" Click="Ctx_Today">
-                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8D1;" /></MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutItem Text="{x:Bind svc:L.S('tomorrow')}" Tag="{x:Bind}" Click="Ctx_Tomorrow">
-                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE787;" /></MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutItem Text="{x:Bind svc:L.S('favorite')}" Tag="{x:Bind}" Click="Ctx_Favorite">
-                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE734;" /></MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutSeparator />
-                        <MenuFlyoutItem Text="{x:Bind svc:L.S('delete')}" Tag="{x:Bind}" Click="Ctx_Delete">
-                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                    </MenuFlyout>
-                </Grid.ContextFlyout>
 
                 <Button Tag="{x:Bind}" Click="Check_Click" Width="30" Height="30" Padding="0" CornerRadius="15"
                         Background="Transparent" BorderThickness="0" VerticalAlignment="Top"
@@ -74,8 +74,8 @@
                             <FontIcon Glyph="&#xE723;" Style="{StaticResource MetaIconStyle}" />
                             <TextBlock Text="{x:Bind AttachmentText, Mode=OneWay}" Style="{StaticResource MetaTextStyle}" />
                         </StackPanel>
-                        <ItemsRepeater ItemsSource="{x:Bind Labels, Mode=OneWay}" ItemTemplate="{StaticResource LabelTemplate}"
-                                       Visibility="{x:Bind LabelsVisibility, Mode=OneWay}" VerticalAlignment="Center">
+                        <ItemsRepeater x:Name="LabelChips" x:Load="{x:Bind HasLabels, Mode=OneWay}" ItemsSource="{x:Bind Labels, Mode=OneWay}"
+                                       ItemTemplate="{StaticResource LabelTemplate}" VerticalAlignment="Center">
                             <ItemsRepeater.Layout>
                                 <StackLayout Orientation="Horizontal" Spacing="6" />
                             </ItemsRepeater.Layout>
@@ -86,7 +86,7 @@
                         </StackPanel>
                         <FontIcon Glyph="&#xE753;" Style="{StaticResource MetaIconStyle}" Opacity="0.6" Visibility="{x:Bind UnsyncedVisibility, Mode=OneWay}" />
                     </StackPanel>
-                    <ProgressBar Width="160" HorizontalAlignment="Left" Value="{x:Bind Progress, Mode=OneWay}" Visibility="{x:Bind ProgressVisibility, Mode=OneWay}" />
+                    <ProgressBar x:Name="RowProgress" x:Load="{x:Bind HasProgress, Mode=OneWay}" Width="160" HorizontalAlignment="Left" Value="{x:Bind Progress, Mode=OneWay}" />
                 </StackPanel>
 
                 <FontIcon Grid.Column="2" Glyph="&#xE735;" FontSize="14" Foreground="#FFFFB300" VerticalAlignment="Center"
@@ -112,6 +112,9 @@
             </NavigationViewItem>
             <NavigationViewItem x:Name="UpcomingItem" Content="{x:Bind svc:L.S('tab_upcoming')}" Tag="upcoming">
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE787;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem x:Name="CalendarItem" Content="{x:Bind svc:L.S('win_calendar')}" Tag="calendar">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE8BF;" /></NavigationViewItem.Icon>
             </NavigationViewItem>
             <NavigationViewItem x:Name="AllItem" Content="{x:Bind svc:L.S('list_all')}" Tag="all">
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE8FD;" /></NavigationViewItem.Icon>
@@ -143,6 +146,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -152,16 +156,55 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
+                    <StackPanel x:Name="TitlePanel">
                         <TextBlock x:Name="TitleText" Text="{x:Bind Vm.Title, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Name="SubtitleText" Text="{x:Bind Vm.Subtitle, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxLines="2" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
-                        <Button x:Name="MoveOverdueButton" Content="{x:Bind svc:L.S('move_all_to_today')}" Click="MoveOverdue_Click" Visibility="Collapsed" />
-                        <ToggleButton x:Name="KanbanToggle" Click="Kanban_Click" Visibility="Collapsed" ToolTipService.ToolTip="{x:Bind svc:L.S('view_kanban')}">
-                            <FontIcon Glyph="&#xF0E2;" FontSize="16" />
-                        </ToggleButton>
+                    <!-- Today: greeting card like on Android -->
+                    <Border x:Name="Hero" Grid.ColumnSpan="2" Visibility="Collapsed" CornerRadius="12" Padding="24,18,24,18"
+                            Background="{StaticResource BrandGradient}">
+                        <Grid ColumnSpacing="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock x:Name="HeroGreeting" FontSize="26" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="HeroDate" Foreground="#E0FFFFFF" />
+                                <TextBlock x:Name="HeroSummary" Foreground="White" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap" />
+                                <Button x:Name="MoveOverdueButton" Content="{x:Bind svc:L.S('move_all_to_today')}" Click="MoveOverdue_Click" Visibility="Collapsed"
+                                        Margin="0,10,0,0" Foreground="White" Background="#33FFFFFF" BorderBrush="#55FFFFFF">
+                                    <Button.Resources>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#4DFFFFFF" />
+                                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#26FFFFFF" />
+                                        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                                        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#E0FFFFFF" />
+                                        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#80FFFFFF" />
+                                        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#55FFFFFF" />
+                                    </Button.Resources>
+                                </Button>
+                            </StackPanel>
+                            <Grid Grid.Column="1" Width="80" Height="80" VerticalAlignment="Center">
+                                <Ellipse Fill="#33FFFFFF" Stroke="#55FFFFFF" StrokeThickness="1" />
+                                <TextBlock x:Name="HeroCount" FontSize="32" FontWeight="SemiBold" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel x:Name="Toolbar" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                        <SelectorBar x:Name="ModeBar" Visibility="Collapsed" SelectionChanged="ModeBar_SelectionChanged" Margin="0,-4,8,0">
+                            <SelectorBarItem x:Name="ModeList" Text="{x:Bind svc:L.S('win_list')}" IsSelected="True">
+                                <SelectorBarItem.Icon><FontIcon Glyph="&#xE8FD;" /></SelectorBarItem.Icon>
+                            </SelectorBarItem>
+                            <SelectorBarItem x:Name="ModeKanban" Text="{x:Bind svc:L.S('win_kanban')}">
+                                <SelectorBarItem.Icon><FontIcon Glyph="&#xF0E2;" /></SelectorBarItem.Icon>
+                            </SelectorBarItem>
+                            <SelectorBarItem x:Name="ModeCalendar" Text="{x:Bind svc:L.S('win_calendar')}">
+                                <SelectorBarItem.Icon><FontIcon Glyph="&#xE8BF;" /></SelectorBarItem.Icon>
+                            </SelectorBarItem>
+                        </SelectorBar>
                         <ToggleButton x:Name="ShowDoneToggle" Click="ShowDone_Click" Visibility="Collapsed" ToolTipService.ToolTip="{x:Bind svc:L.S('show_done')}">
                             <FontIcon Glyph="&#xE930;" FontSize="16" />
                         </ToggleButton>
@@ -178,11 +221,21 @@
                     </StackPanel>
                 </Grid>
 
-                <views:QuickAddBox x:Name="QuickAdd" Grid.Row="1" />
+                <!-- Upcoming: week strip like on Android -->
+                <ScrollViewer x:Name="WeekStripScroller" Grid.Row="1" Visibility="Collapsed" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-2">
+                    <StackPanel x:Name="WeekStrip" Orientation="Horizontal" Spacing="6" Padding="0,0,0,2" />
+                </ScrollViewer>
 
-                <ListView x:Name="TaskList" Grid.Row="2" ItemsSource="{x:Bind Vm.Rows}" ItemTemplateSelector="{StaticResource RowSelector}"
+                <views:QuickAddBox x:Name="QuickAdd" Grid.Row="2" />
+
+                <ListView x:Name="TaskList" Grid.Row="3" ItemsSource="{x:Bind Vm.Rows, Mode=OneWay}" ItemTemplateSelector="{StaticResource RowSelector}"
                           SelectionMode="Single" SelectionChanged="TaskList_SelectionChanged" KeyDown="TaskList_KeyDown"
                           Padding="0,0,0,24" Margin="-12,0,-12,0">
+                    <!-- No add/entrance animations: switching projects shows the list at once -->
+                    <ListView.ItemContainerTransitions>
+                        <TransitionCollection />
+                    </ListView.ItemContainerTransitions>
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                             <Setter Property="MinHeight" Value="0" />
@@ -191,16 +244,18 @@
                     </ListView.ItemContainerStyle>
                 </ListView>
 
-                <StackPanel x:Name="EmptyState" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Visibility="Collapsed">
+                <StackPanel x:Name="EmptyState" Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE930;" FontSize="48" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                     <TextBlock x:Name="EmptyTitle" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
                     <TextBlock x:Name="EmptySubtitle" Style="{StaticResource BodyTextBlockStyle}" TextAlignment="Center" MaxWidth="360"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
                 </StackPanel>
 
-                <views:KanbanView x:Name="Kanban" Grid.Row="2" Visibility="Collapsed" Margin="-8,0,-32,0" />
+                <views:KanbanView x:Name="Kanban" Grid.Row="3" Visibility="Collapsed" Margin="-4,0,-32,0" />
 
-                <InfoBar x:Name="UndoBar" Grid.Row="3" IsOpen="False" Severity="Informational" Margin="0,0,0,12" IsClosable="True">
+                <views:TaskCalendar x:Name="CalendarBoard" Grid.Row="3" Visibility="Collapsed" Margin="-2,0,-2,0" />
+
+                <InfoBar x:Name="UndoBar" Grid.Row="4" IsOpen="False" Severity="Informational" Margin="0,0,0,12" IsClosable="True">
                     <InfoBar.ActionButton>
                         <Button Content="{x:Bind svc:L.S('undo')}" Click="Undo_Click" />
                     </InfoBar.ActionButton>

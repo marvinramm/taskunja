@@ -256,7 +256,7 @@ Priorité : !1 … !5</value></data>
   <data name="win_open" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="win_restart_language" xml:space="preserve"><value>La nouvelle langue sera utilisée après le redémarrage de Taskunja.</value></data>
   <data name="win_shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
-  <data name="win_shortcuts_text" xml:space="preserve"><value>Ctrl+N nouvelle tâche · Ctrl+F recherche · F5 synchro · Ctrl+1…4 vues · Espace terminé · Suppr supprimer · Ctrl+Alt+N ajout rapide partout</value></data>
+  <data name="win_shortcuts_text" xml:space="preserve"><value>Ctrl+N nouvelle tâche · Ctrl+F recherche · F5 synchro · Ctrl+1…5 vues · Espace terminé · Suppr supprimer · Ctrl+Alt+N ajout rapide partout</value></data>
   <data name="win_about_desc" xml:space="preserve"><value>Client Windows natif, rapide et léger pour Vikunja</value></data>
   <data name="win_kanban_offline" xml:space="preserve"><value>Le tableau Kanban nécessite une connexion au serveur.</value></data>
   <data name="win_offline" xml:space="preserve"><value>Pas de connexion au serveur – les modifications sont conservées et synchronisées plus tard.</value></data>
@@ -265,6 +265,19 @@ Priorité : !1 … !5</value></data>
   <data name="win_theme" xml:space="preserve"><value>Thème</value></data>
   <data name="win_yesterday" xml:space="preserve"><value>Hier</value></data>
   <data name="win_more_dates" xml:space="preserve"><value>Début et fin</value></data>
+  <data name="win_list" xml:space="preserve"><value>Liste</value></data>
+  <data name="win_kanban" xml:space="preserve"><value>Kanban</value></data>
+  <data name="win_calendar" xml:space="preserve"><value>Calendrier</value></data>
+  <data name="win_month" xml:space="preserve"><value>Mois</value></data>
+  <data name="win_week" xml:space="preserve"><value>Semaine</value></data>
+  <data name="win_previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="win_more" xml:space="preserve"><value>+{0} autres</value></data>
+  <data name="win_calendar_hint" xml:space="preserve"><value>Glisse les tâches vers un autre jour · double-clic sur un jour pour ajouter une tâche</value></data>
+  <data name="win_new_task_on" xml:space="preserve"><value>Nouvelle tâche le {0}</value></data>
+  <data name="win_all_days" xml:space="preserve"><value>Tous les jours</value></data>
+  <data name="win_open_tasks" xml:space="preserve"><value>ouvertes</value></data>
+  <data name="win_this_week" xml:space="preserve"><value>Cette semaine</value></data>
+  <data name="win_kanban_unavailable" xml:space="preserve"><value>Ce projet n'a pas de vue Kanban sur le serveur.</value></data>
   <data name="win_drag_hint" xml:space="preserve"><value>Glisse les cartes entre les colonnes</value></data>
   <data name="today_summary_one" xml:space="preserve"><value>{0} tâche aujourd'hui</value></data>
   <data name="today_summary_other" xml:space="preserve"><value>{0} tâches aujourd'hui</value></data>

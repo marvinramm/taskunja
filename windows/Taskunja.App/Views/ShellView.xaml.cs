@@ -2,7 +2,9 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
 using Taskunja.App.Services;
 using Taskunja.App.ViewModels;
 using Taskunja.Core;
@@ -22,6 +24,11 @@ public sealed partial class ShellView : UserControl
     private string _navSignature = "";
     private Action? _undo;
     private bool _suppressSelection;
+    private bool _suppressMode;
+    private TaskRow? _menuRow;
+
+    private enum Mode { List, Kanban, Calendar }
+    private Mode _mode = Mode.List;
 
     public ShellView()
     {
@@ -44,14 +51,19 @@ public sealed partial class ShellView : UserControl
         Detail.CloseRequested += CloseDetail;
         Detail.Deleted += task => ShowUndo(L.S("task_deleted"), () => _app.Repo.Restore(task));
         Settings.LoggedOut += () => App.Current!.Window!.ShowContent();
+        Kanban.TaskInvoked += OpenDetail;
+        CalendarBoard.TaskInvoked += OpenDetail;
+        CalendarBoard.Rescheduled += (message, undo) => ShowUndo(message, undo);
+        CalendarBoard.Created += _ => ShowUndo(L.S("task_created"), null);
 
         AddAccelerator(VirtualKey.N, VirtualKeyModifiers.Control, () => QuickAdd.FocusInput());
         AddAccelerator(VirtualKey.F, VirtualKeyModifiers.Control, () => SearchBox.Focus(FocusState.Keyboard));
         AddAccelerator(VirtualKey.F5, VirtualKeyModifiers.None, () => _ = _app.SyncNowAsync());
         AddAccelerator(VirtualKey.Number1, VirtualKeyModifiers.Control, () => Nav.SelectedItem = TodayItem);
         AddAccelerator(VirtualKey.Number2, VirtualKeyModifiers.Control, () => Nav.SelectedItem = UpcomingItem);
-        AddAccelerator(VirtualKey.Number3, VirtualKeyModifiers.Control, () => Nav.SelectedItem = AllItem);
-        AddAccelerator(VirtualKey.Number4, VirtualKeyModifiers.Control, () => Nav.SelectedItem = FavoritesItem);
+        AddAccelerator(VirtualKey.Number3, VirtualKeyModifiers.Control, () => Nav.SelectedItem = CalendarItem);
+        AddAccelerator(VirtualKey.Number4, VirtualKeyModifiers.Control, () => Nav.SelectedItem = AllItem);
+        AddAccelerator(VirtualKey.Number5, VirtualKeyModifiers.Control, () => Nav.SelectedItem = FavoritesItem);
         AddAccelerator(VirtualKey.Escape, VirtualKeyModifiers.None, CloseDetail);
 
         Loaded += (_, _) =>
@@ -95,6 +107,8 @@ public sealed partial class ShellView : UserControl
         Vm.Refresh();
         RebuildNav();
         UpdateChrome();
+        if (Kanban.Visibility == Visibility.Visible) Kanban.RefreshFromRepo();
+        if (CalendarBoard.Visibility == Visibility.Visible) CalendarBoard.Refresh();
         Detail.RefreshFromRepo();
     }
 
@@ -112,18 +126,31 @@ public sealed partial class ShellView : UserControl
 
         var kind = Vm.Spec.Kind;
         var project = Vm.CurrentProject;
-        MoveOverdueButton.Visibility = kind == ViewKind.Today && TaskFilters.Overdue(all).Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        KanbanToggle.Visibility = project is { KanbanViewId: > 0, IsSavedFilter: false } ? Visibility.Visible : Visibility.Collapsed;
-        ShowDoneToggle.Visibility = project is { IsSavedFilter: false } ? Visibility.Visible : Visibility.Collapsed;
-        SortButton.Visibility = kind is ViewKind.Today or ViewKind.Upcoming ? Visibility.Collapsed : Visibility.Visible;
+        var isProject = project is { IsSavedFilter: false };
+        ModeBar.Visibility = isProject ? Visibility.Visible : Visibility.Collapsed;
+        ModeKanban.Visibility = project is { KanbanViewId: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+        ShowDoneToggle.Visibility = isProject && _mode == Mode.List ? Visibility.Visible : Visibility.Collapsed;
+        SortButton.Visibility = kind is ViewKind.Today or ViewKind.Upcoming or ViewKind.Calendar || _mode != Mode.List ? Visibility.Collapsed : Visibility.Visible;
 
-        var kanban = KanbanToggle.IsChecked == true && KanbanToggle.Visibility == Visibility.Visible;
-        TaskList.Visibility = kanban ? Visibility.Collapsed : Visibility.Visible;
-        Kanban.Visibility = kanban ? Visibility.Visible : Visibility.Collapsed;
-        EmptyState.Visibility = !kanban && Vm.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+        // Today: greeting card instead of the plain title
+        var today = kind == ViewKind.Today;
+        Hero.Visibility = today ? Visibility.Visible : Visibility.Collapsed;
+        TitlePanel.Visibility = today ? Visibility.Collapsed : Visibility.Visible;
+        if (today) UpdateHero(all);
+
+        // Upcoming: week strip
+        WeekStripScroller.Visibility = kind == ViewKind.Upcoming ? Visibility.Visible : Visibility.Collapsed;
+        if (kind == ViewKind.Upcoming) BuildWeekStrip(all);
+
+        var list = _mode == Mode.List;
+        TaskList.Visibility = list ? Visibility.Visible : Visibility.Collapsed;
+        Kanban.Visibility = _mode == Mode.Kanban ? Visibility.Visible : Visibility.Collapsed;
+        CalendarBoard.Visibility = _mode == Mode.Calendar ? Visibility.Visible : Visibility.Collapsed;
+        EmptyState.Visibility = list && Vm.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
         (EmptyTitle.Text, EmptySubtitle.Text) = kind switch
         {
             ViewKind.Today => (L.S("empty_today_title"), L.S("empty_today_subtitle")),
+            ViewKind.Upcoming when Vm.DayFilter is not null => (L.S("empty_day"), ""),
             ViewKind.Search => (L.S("search_empty"), ""),
             ViewKind.Project => (L.S("empty_project"), ""),
             _ => (L.S("empty_all_title"), L.S("empty_all_subtitle")),
@@ -218,6 +245,7 @@ public sealed partial class ShellView : UserControl
             "upcoming" => new ViewSpec(ViewKind.Upcoming),
             "all" => new ViewSpec(ViewKind.All),
             "favorites" => new ViewSpec(ViewKind.Favorites),
+            "calendar" => new ViewSpec(ViewKind.Calendar),
             _ when tag.StartsWith("p:") => new ViewSpec(ViewKind.Project, long.Parse(tag[2..])),
             _ when tag.StartsWith("l:") => new ViewSpec(ViewKind.Label, long.Parse(tag[2..])),
             _ => null,
@@ -235,11 +263,121 @@ public sealed partial class ShellView : UserControl
 
     private void Show(ViewSpec spec)
     {
-        KanbanToggle.IsChecked = false;
         ShowDoneToggle.IsChecked = false;
         Vm.Show(spec);
         QuickAdd.ProjectId = spec.Kind == ViewKind.Project && spec.Id > 0 ? spec.Id : 0;
         QuickAdd.Visibility = spec.Kind == ViewKind.Project && spec.Id < 0 ? Visibility.Collapsed : Visibility.Visible;
+
+        // Every project remembers whether it was last shown as list, board or calendar.
+        var project = Vm.CurrentProject;
+        var mode = spec.Kind == ViewKind.Calendar ? Mode.Calendar : Mode.List;
+        if (project is { IsSavedFilter: false })
+        {
+            mode = _app.Settings.Current.ProjectViews.GetValueOrDefault(project.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)) switch
+            {
+                "kanban" when project.KanbanViewId > 0 => Mode.Kanban,
+                "calendar" => Mode.Calendar,
+                _ => Mode.List,
+            };
+        }
+        SetMode(mode, remember: false);
+    }
+
+    private void SetMode(Mode mode, bool remember)
+    {
+        _mode = mode;
+        _suppressMode = true;
+        ModeBar.SelectedItem = mode switch { Mode.Kanban => ModeKanban, Mode.Calendar => ModeCalendar, _ => ModeList };
+        _suppressMode = false;
+
+        var project = Vm.CurrentProject;
+        if (remember && project is { IsSavedFilter: false })
+        {
+            var value = mode switch { Mode.Kanban => "kanban", Mode.Calendar => "calendar", _ => "list" };
+            _app.Settings.Update(s => s.ProjectViews[project.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)] = value);
+        }
+        UpdateChrome();
+        if (mode == Mode.Kanban && project is not null) _ = Kanban.LoadAsync(project);
+        else if (mode == Mode.Calendar) CalendarBoard.Show(project is { IsSavedFilter: false } ? project.Id : 0);
+    }
+
+    private void ModeBar_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        if (_suppressMode) return;
+        var mode = sender.SelectedItem == ModeKanban ? Mode.Kanban : sender.SelectedItem == ModeCalendar ? Mode.Calendar : Mode.List;
+        if (mode != _mode) SetMode(mode, remember: true);
+    }
+
+    // ---- Today card and Upcoming week strip -----------------------------------------------
+
+    private void UpdateHero(List<TaskItem> all)
+    {
+        var overdue = TaskFilters.Overdue(all).Count;
+        var dueToday = TaskFilters.DueToday(all).Count;
+        var week = TaskFilters.ByDay(all, 7).Sum(d => d.Tasks.Count);
+        var greeting = L.S(DateTime.Now.Hour switch { >= 5 and <= 10 => "greeting_morning", >= 11 and <= 17 => "greeting_day", _ => "greeting_evening" });
+        var name = _app.Settings.Session is { } session
+            ? (string.IsNullOrWhiteSpace(session.DisplayName) ? session.Username : session.DisplayName).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? ""
+            : "";
+        HeroGreeting.Text = name.Length > 0 ? $"{greeting}, {name}" : greeting;
+        HeroDate.Text = L.LongDate(DateOnly.FromDateTime(DateTime.Now));
+        HeroSummary.Text = L.Plural("today_summary", dueToday)
+            + (overdue > 0 ? " · " + L.Plural("overdue_summary", overdue) : "")
+            + $" · {L.S("win_this_week")}: {week}";
+        HeroCount.Text = (dueToday + overdue).ToString(System.Globalization.CultureInfo.CurrentCulture);
+        MoveOverdueButton.Visibility = overdue > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private string _stripSignature = "";
+
+    private void BuildWeekStrip(List<TaskItem> all)
+    {
+        var days = TaskFilters.ByDay(all, 14);
+        var signature = $"{DateTime.Now.Date}|{Vm.DayFilter}|{Palette.Dark}|" + string.Join(",", days.Select(d => d.Tasks.Count));
+        if (signature == _stripSignature) return;
+        _stripSignature = signature;
+
+        WeekStrip.Children.Clear();
+        var c = System.Globalization.CultureInfo.CurrentCulture;
+        var allChip = new ToggleButton
+        {
+            IsChecked = Vm.DayFilter is null,
+            MinWidth = 56, Height = 64, Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Stretch,
+            Content = new TextBlock { Text = L.S("win_all_days"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 12, MaxWidth = 70 },
+        };
+        allChip.Click += (_, _) => FilterDay(null);
+        WeekStrip.Children.Add(allChip);
+
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        foreach (var (day, tasks) in days)
+        {
+            var selected = Vm.DayFilter == day;
+            var panel = new StackPanel { Spacing = 1, HorizontalAlignment = HorizontalAlignment.Center };
+            var weekday = new TextBlock
+            {
+                Text = day.ToDateTime(TimeOnly.MinValue).ToString("ddd", c),
+                FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center,
+                Opacity = selected ? 1 : 0.8,
+            };
+            if (day == today && !selected) weekday.Foreground = Palette.Accent;
+            panel.Children.Add(weekday);
+            panel.Children.Add(new TextBlock { Text = day.Day.ToString(c), FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center });
+            panel.Children.Add(new Ellipse
+            {
+                Width = 6, Height = 6, Margin = new Thickness(0, 2, 0, 0), HorizontalAlignment = HorizontalAlignment.Center,
+                Fill = tasks.Count == 0 ? null : selected ? new SolidColorBrush(Microsoft.UI.Colors.White) : Palette.Accent,
+            });
+            var chip = new ToggleButton { IsChecked = selected, Width = 52, Height = 64, Padding = new Thickness(0, 4, 0, 4), Content = panel };
+            ToolTipService.SetToolTip(chip, L.DayHeader(day) + (tasks.Count > 0 ? $" · {tasks.Count}" : ""));
+            chip.Click += (_, _) => FilterDay(selected ? null : day);
+            WeekStrip.Children.Add(chip);
+        }
+    }
+
+    private void FilterDay(DateOnly? day)
+    {
+        Vm.DayFilter = day;
+        Vm.Refresh();
         UpdateChrome();
     }
 
@@ -306,7 +444,22 @@ public sealed partial class ShellView : UserControl
         if ((sender as FrameworkElement)?.Tag is TaskRow row) ToggleDone(row);
     }
 
-    private static TaskRow? RowOf(object sender) => (sender as FrameworkElement)?.Tag as TaskRow;
+    /// <summary>Row the shared context menu was opened for.</summary>
+    private TaskRow? RowOf(object sender) => _menuRow;
+
+    private void RowMenu_Opening(object? sender, object e)
+    {
+        _menuRow = null;
+        if ((sender as MenuFlyout)?.Target is not FrameworkElement target) return;
+        _menuRow = target.DataContext as TaskRow;
+        // Fallback: find the list item container
+        DependencyObject? node = target;
+        while (_menuRow is null && node is not null)
+        {
+            if (node is ListViewItem item) _menuRow = TaskList.ItemFromContainer(item) as TaskRow;
+            node = VisualTreeHelper.GetParent(node);
+        }
+    }
 
     private void Ctx_Done(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) ToggleDone(r); }
 
@@ -385,12 +538,6 @@ public sealed partial class ShellView : UserControl
         Vm.Refresh();
         if (Vm.ShowDone) await Vm.LoadRemoteAsync();
         UpdateChrome();
-    }
-
-    private void Kanban_Click(object sender, RoutedEventArgs e)
-    {
-        UpdateChrome();
-        if (KanbanToggle.IsChecked == true && Vm.CurrentProject is { } p) _ = Kanban.LoadAsync(p);
     }
 
     private async Task NewProjectAsync()
