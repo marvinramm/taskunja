@@ -150,7 +150,10 @@ public sealed partial class TaskRow : RowBase
     public Brush ProjectBrush => Palette.Brush(_project?.HexColor) ?? Palette.Secondary;
 
     public double Progress => Task.PercentDone * 100;
-    public Visibility ProgressVisibility => Task.PercentDone > 0 && !Task.Done ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ProgressVisibility => HasProgress ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>Used with x:Load so rows without progress / labels never create those controls.</summary>
+    public bool HasProgress => Task.PercentDone > 0 && !Task.Done;
+    public bool HasLabels => Task.Labels.Count > 0;
 
     public string Identifier => Task.Identifier;
 }

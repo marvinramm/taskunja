@@ -18,6 +18,8 @@ public sealed class AppSettings
     public bool GlobalHotkey { get; set; } = true;
     public long LastSync { get; set; }
     public string? LastSyncError { get; set; }
+    /// <summary>Last view per project: "list" | "kanban" | "calendar" (key = project id).</summary>
+    public Dictionary<string, string> ProjectViews { get; set; } = [];
 
     // Window placement
     public int WindowX { get; set; } = int.MinValue;

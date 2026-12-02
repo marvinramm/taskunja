@@ -134,13 +134,16 @@ German keywords (`heute`, `morgen`, `übermorgen`, `jede Woche`, …) work too, 
 A native **WinUI 3** app that feels at home on Windows 11 (and runs on Windows 10):
 
 - **Mica / Acrylic** window material, light/dark/system theme, Fluent design
-- Navigation with **Today, Upcoming, All, Favorites**, your **project tree**, **saved filters** and **labels**
+- Navigation with **Today, Upcoming, Calendar, All, Favorites**, your **project tree**, **saved filters** and **labels**
+- **Today** greeting card with your day at a glance and **Upcoming** with a 14-day week strip – just like on Android
+- **Calendar** (month and week) for all tasks or a single project: drag tasks to another day, double-click a day to add one – works offline
 - **Detail pane** next to the list: dates, reminders, repeat, priority, labels, progress, color, description, comments and attachments
-- **Kanban board** with real **drag & drop** between columns
+- Every project as **List, Kanban or Calendar** – Taskunja remembers your choice per project
+- **Kanban board** with real **drag & drop**, a *Move to* menu, counters and WIP limits; boards are cached so switching projects is instant
 - **Quick Add Magic** with live preview – plus a **global shortcut `Ctrl+Alt+N`** that opens a small quick-add window from any app
 - **Notification area icon**: closing the window keeps Taskunja running so reminders arrive on time; it then switches to **efficiency mode** (EcoQoS)
 - **Windows notifications** with *Done* and *Snooze 15 min / 1 h* buttons
-- Keyboard first: `Ctrl+N` new task · `Ctrl+F` search · `F5` sync · `Ctrl+1…4` views · `Space` done · `Del` delete
+- Keyboard first: `Ctrl+N` new task · `Ctrl+F` search · `F5` sync · `Ctrl+1…5` views · `Space` done · `Del` delete
 - Real **setup with uninstaller**, start with Windows, single instance, **portable mode** (an empty file named `portable` next to `Taskunja.exe` keeps all data in a `data` folder beside it)
 - Your session token is encrypted for your Windows account (DPAPI)
 

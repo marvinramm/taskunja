@@ -54,6 +54,12 @@ public static class DemoData
             T(114, home, "Fix the squeaky door", prio: 1),
             T(115, web, "Collect ideas for the blog", labels: [ideas], fav: true),
             T(116, work, "Clean up the shared drive"),
+            T(117, trip, "Lisbon 🌞") with { StartDate = At(15, 8), EndDate = At(19, 20) },
+            T(118, work, "Conference talk rehearsal", At(7, 16), 2, [meeting]),
+            T(119, home, "Pay rent", At(17, 9), 3, repeat: 30 * 86_400),
+            T(120, web, "Launch new website 🚀", At(21, 10), 4, [urgent], fav: true),
+            T(121, fit, "Yoga class", At(8, 18, 30), labels: [health]),
+            T(122, shop, "Birthday present for Sam", At(11, 12), labels: [errands]),
         ]);
 
         settings.SetSession(new Session("https://tasks.example.com/api/v1/", "demo", 0, "alex", "Alex Morgan"));
