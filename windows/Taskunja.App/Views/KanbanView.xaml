@@ -5,19 +5,50 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:svc="using:Taskunja.App.Services">
 
+    <UserControl.Resources>
+        <!-- Theme aware styles for the columns and cards created in code -->
+        <Style x:Key="ColumnStyle" TargetType="Border">
+            <Setter Property="Width" Value="290" />
+            <Setter Property="Padding" Value="10,12,10,10" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="DropColumnStyle" TargetType="Border" BasedOn="{StaticResource ColumnStyle}">
+            <Setter Property="Background" Value="{ThemeResource AccentFillColorTertiaryBrush}" />
+        </Style>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Padding" Value="12,10,12,10" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="CountStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="8,1,8,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="MutedStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+    </UserControl.Resources>
+
     <Grid RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="{x:Bind svc:L.S('win_drag_hint')}" Style="{StaticResource CaptionTextBlockStyle}"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0,0,0">
+            <TextBlock Text="{x:Bind svc:L.S('win_drag_hint')}" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
             <ProgressRing x:Name="Busy" Width="14" Height="14" IsActive="False" />
         </StackPanel>
-        <InfoBar x:Name="ErrorBar" Grid.Row="1" IsOpen="False" Severity="Warning" VerticalAlignment="Top" />
-        <ScrollViewer Grid.Row="1" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
-            <StackPanel x:Name="Columns" Orientation="Horizontal" Spacing="12" Padding="0,0,24,16" />
+        <InfoBar x:Name="ErrorBar" Grid.Row="1" IsOpen="False" Severity="Warning" VerticalAlignment="Top" Margin="0,0,32,0" />
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="Columns" Orientation="Horizontal" Spacing="12" Padding="4,0,32,16" />
         </ScrollViewer>
     </Grid>
 </UserControl>

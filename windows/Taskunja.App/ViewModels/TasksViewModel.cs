@@ -6,7 +6,7 @@ using Taskunja.Core.Logic;
 
 namespace Taskunja.App.ViewModels;
 
-public enum ViewKind { Today, Upcoming, All, Favorites, Project, Label, Search }
+public enum ViewKind { Today, Upcoming, All, Favorites, Project, Label, Search, Calendar }
 
 public sealed record ViewSpec(ViewKind Kind, long Id = 0, string Query = "");
 
@@ -17,7 +17,16 @@ public sealed partial class TasksViewModel : Observable
     private readonly Dictionary<long, TaskRow> _rowCache = [];
     private readonly Dictionary<string, HeaderRow> _headerCache = [];
 
-    public ObservableCollection<RowBase> Rows { get; } = [];
+    private ObservableCollection<RowBase> _rows = [];
+    /// <summary>Replaced as a whole when the view changes (one reset instead of hundreds of inserts).</summary>
+    public ObservableCollection<RowBase> Rows { get => _rows; private set => Set(ref _rows, value); }
+    private bool _replaceRows = true;
+
+    /// <summary>Upcoming: show only this day (week strip selection).</summary>
+    public DateOnly? DayFilter { get; set; }
+
+    /// <summary>Saved filter results and done tasks per project, so revisiting a view is instant.</summary>
+    private static readonly Dictionary<(long, bool), List<TaskItem>> RemoteCache = [];
     public ViewSpec Spec { get; private set; } = new(ViewKind.Today);
 
     private string _title = "";
@@ -45,9 +54,11 @@ public sealed partial class TasksViewModel : Observable
         Spec = spec;
         if (changed)
         {
-            _remote = [];
+            _remote = RemoteCache.GetValueOrDefault((spec.Id, true)) is { } cached && spec.Kind == ViewKind.Project ? cached : [];
             _remoteLoaded = false;
             ShowDone = false;
+            DayFilter = null;
+            _replaceRows = true;
         }
         Refresh();
         if (IsSavedFilter && !_remoteLoaded) _ = LoadRemoteAsync();
@@ -61,8 +72,10 @@ public sealed partial class TasksViewModel : Observable
             var viewId = p.ListViewId > 0 ? p.ListViewId : (await api.ProjectViewsAsync(p.Id)).FirstOrDefault(v => v.Kind == "list")?.Id ?? 0;
             if (viewId == 0) return;
             var json = await api.ViewTasksAsync(p.Id, viewId, p.IsSavedFilter ? null : "done = true");
+            if (Spec.Kind != ViewKind.Project || Spec.Id != p.Id) return; // the user moved on
             _remote = json.EnumerateArray().Select(e => Mapping.ToTask(e)).ToList();
             _remoteLoaded = true;
+            RemoteCache[(p.Id, p.IsSavedFilter)] = _remote;
         }
         catch (Exception) { _remote = []; }
         Refresh();
@@ -118,6 +131,13 @@ public sealed partial class TasksViewModel : Observable
             {
                 Title = L.S("tab_upcoming");
                 var overdue = TaskFilters.Overdue(all);
+                if (DayFilter is { } only)
+                {
+                    var list = TaskFilters.ByDay(all, 14).FirstOrDefault(d => d.Day == only).Tasks ?? new List<TaskItem>();
+                    Section("d" + only.DayNumber, L.DayHeader(only), list);
+                    Subtitle = L.DayHeader(only);
+                    break;
+                }
                 Section("overdue", L.F("section_overdue", overdue.Count), overdue, overdue: true);
                 foreach (var (day, tasks) in TaskFilters.ByDay(all, 14)) Section("d" + day.DayNumber, L.DayHeader(day), tasks);
                 Section("later", L.S("section_later"), TaskFilters.Later(all, 14));
@@ -167,6 +187,11 @@ public sealed partial class TasksViewModel : Observable
                 Subtitle = L.S("labels");
                 break;
             }
+            case ViewKind.Calendar:
+                Title = L.S("win_calendar");
+                Subtitle = L.S("win_calendar_hint");
+                count = 1; // the calendar has its own (never empty) surface
+                break;
             case ViewKind.Search:
                 Title = L.S("tab_search");
                 Section("search", null, TaskFilters.Search(all, Spec.Query));
@@ -178,7 +203,12 @@ public sealed partial class TasksViewModel : Observable
         var ids = all.Select(t => t.Id).ToHashSet();
         foreach (var stale in _rowCache.Keys.Where(k => !ids.Contains(k) && _remote.All(r => r.Id != k)).ToList()) _rowCache.Remove(stale);
 
-        CollectionSync.Apply(Rows, rows);
+        if (_replaceRows)
+        {
+            _replaceRows = false;
+            Rows = new ObservableCollection<RowBase>(rows);
+        }
+        else CollectionSync.Apply(Rows, rows);
         IsEmpty = count == 0;
     }
 }

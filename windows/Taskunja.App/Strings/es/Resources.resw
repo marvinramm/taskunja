@@ -256,7 +256,7 @@ Prioridad: !1 … !5</value></data>
   <data name="win_open" xml:space="preserve"><value>Abrir</value></data>
   <data name="win_restart_language" xml:space="preserve"><value>El nuevo idioma se usará tras reiniciar Taskunja.</value></data>
   <data name="win_shortcuts" xml:space="preserve"><value>Atajos de teclado</value></data>
-  <data name="win_shortcuts_text" xml:space="preserve"><value>Ctrl+N nueva tarea · Ctrl+F buscar · F5 sincronizar · Ctrl+1…4 vistas · Espacio hecha · Supr eliminar · Ctrl+Alt+N añadir desde cualquier lugar</value></data>
+  <data name="win_shortcuts_text" xml:space="preserve"><value>Ctrl+N nueva tarea · Ctrl+F buscar · F5 sincronizar · Ctrl+1…5 vistas · Espacio hecha · Supr eliminar · Ctrl+Alt+N añadir desde cualquier lugar</value></data>
   <data name="win_about_desc" xml:space="preserve"><value>Cliente de Windows nativo, rápido y ligero para Vikunja</value></data>
   <data name="win_kanban_offline" xml:space="preserve"><value>El tablero Kanban necesita conexión con el servidor.</value></data>
   <data name="win_offline" xml:space="preserve"><value>Sin conexión con el servidor: los cambios se guardan y se sincronizan después.</value></data>
@@ -265,6 +265,19 @@ Prioridad: !1 … !5</value></data>
   <data name="win_theme" xml:space="preserve"><value>Tema</value></data>
   <data name="win_yesterday" xml:space="preserve"><value>Ayer</value></data>
   <data name="win_more_dates" xml:space="preserve"><value>Inicio y fin</value></data>
+  <data name="win_list" xml:space="preserve"><value>Lista</value></data>
+  <data name="win_kanban" xml:space="preserve"><value>Kanban</value></data>
+  <data name="win_calendar" xml:space="preserve"><value>Calendario</value></data>
+  <data name="win_month" xml:space="preserve"><value>Mes</value></data>
+  <data name="win_week" xml:space="preserve"><value>Semana</value></data>
+  <data name="win_previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="win_more" xml:space="preserve"><value>+{0} más</value></data>
+  <data name="win_calendar_hint" xml:space="preserve"><value>Arrastra tareas a otro día · doble clic en un día para añadir una tarea</value></data>
+  <data name="win_new_task_on" xml:space="preserve"><value>Nueva tarea el {0}</value></data>
+  <data name="win_all_days" xml:space="preserve"><value>Todos los días</value></data>
+  <data name="win_open_tasks" xml:space="preserve"><value>pendientes</value></data>
+  <data name="win_this_week" xml:space="preserve"><value>Esta semana</value></data>
+  <data name="win_kanban_unavailable" xml:space="preserve"><value>Este proyecto no tiene vista Kanban en el servidor.</value></data>
   <data name="win_drag_hint" xml:space="preserve"><value>Arrastra tarjetas entre columnas</value></data>
   <data name="today_summary_one" xml:space="preserve"><value>{0} tarea hoy</value></data>
   <data name="today_summary_other" xml:space="preserve"><value>{0} tareas hoy</value></data>
