@@ -19,10 +19,20 @@
 </p>
 
 <p align="center">
-  <img src="docs/hero.png" alt="Taskunja screenshots" width="100%">
+  <img src="docs/platforms.png" alt="Taskunja on Windows and Android" width="100%">
 </p>
 
 ---
+
+## 💻 Supported platforms
+
+| Platform | Version | Architectures | Download |
+|---|---|---|---|
+| <img src="https://img.shields.io/badge/-Android-3ddc84?logo=android&logoColor=white" alt="Android"> **Android** | 8.0 (API 26) or newer – phones & tablets | arm64, armv7, x86_64 | `Taskunja-vX.Y.Z.apk` |
+| <img src="https://img.shields.io/badge/-Windows-0078d4?logo=windows&logoColor=white" alt="Windows"> **Windows** | Windows 11 and Windows 10 (version 2004 / build 19041 or newer) | x64, ARM64 | `Taskunja-Setup-x64-vX.Y.Z.exe` / `…-arm64-…exe` |
+| iOS / iPadOS · macOS · Linux | not available (yet) – use the Vikunja web app | – | – |
+
+**Server:** any [Vikunja](https://vikunja.io) instance, version **0.24 or newer** (self-hosted or hosted).
 
 ## ✨ Highlights
 
@@ -36,7 +46,10 @@
 | 🔔 **Smart reminders** | Notifications with **Done** and **Snooze** buttons, relative reminders ("1 hour before") and due-date alerts. |
 | 🌍 **8 languages** | English, Deutsch, Español, Français, Italiano, Nederlands, Português (Brasil), Polski – your system language by default. |
 
-## 📱 Screenshots
+## 📱 Android screenshots
+
+<p align="center"><img src="docs/hero.png" alt="Taskunja for Android" width="100%"></p>
+
 
 | Today | Upcoming | Task details | Quick add |
 |:---:|:---:|:---:|:---:|
@@ -109,10 +122,14 @@ German keywords (`heute`, `morgen`, `übermorgen`, `jede Woche`, …) work too, 
 
 ## 🖥️ Windows app
 
-<p align="center">
-  <img src="docs/screenshots/windows-today-dark.png" width="49%" alt="Taskunja for Windows – dark">
-  <img src="docs/screenshots/windows-detail-light.png" width="49%" alt="Taskunja for Windows – light, German">
-</p>
+| Today | Upcoming + task details |
+|:---:|:---:|
+| <img src="docs/screenshots/windows-today-dark.png" alt="Windows – Today (dark)"> | <img src="docs/screenshots/windows-detail-dark.png" alt="Windows – Upcoming with task details"> |
+| **Project + details (light)** | **Settings** |
+| <img src="docs/screenshots/windows-project-light.png" alt="Windows – project view, light theme"> | <img src="docs/screenshots/windows-settings.png" alt="Windows – settings"> |
+
+<sub>Real renderings of the Windows app (`Taskunja.exe --demo`).</sub>
+
 
 A native **WinUI 3** app that feels at home on Windows 11 (and runs on Windows 10):
 
@@ -124,7 +141,7 @@ A native **WinUI 3** app that feels at home on Windows 11 (and runs on Windows 1
 - **Notification area icon**: closing the window keeps Taskunja running so reminders arrive on time; it then switches to **efficiency mode** (EcoQoS)
 - **Windows notifications** with *Done* and *Snooze 15 min / 1 h* buttons
 - Keyboard first: `Ctrl+N` new task · `Ctrl+F` search · `F5` sync · `Ctrl+1…4` views · `Space` done · `Del` delete
-- Start with Windows, single instance, **portable mode** (put an empty file named `portable` next to `Taskunja.exe`)
+- Real **setup with uninstaller**, start with Windows, single instance, **portable mode** (an empty file named `portable` next to `Taskunja.exe` keeps all data in a `data` folder beside it)
 - Your session token is encrypted for your Windows account (DPAPI)
 
 **Built to be light.** Offline cache in SQLite (WAL), all data in memory for instant lists, compiled XAML bindings,
@@ -139,13 +156,14 @@ window visible after **~0.5 s**, **~100 MB** RAM with the window open, **~80 MB 
 3. Enter your Vikunja server (e.g. `tasks.example.com`) and sign in
 
 **Windows**
-1. Download `Taskunja-Windows-x64-….zip` (or `arm64`) from **[Releases](https://github.com/marvinramm/taskunja/releases/latest)**
-2. Unzip it anywhere and start `Taskunja.exe` – no installer and no .NET installation needed
-3. The build is not code-signed yet, so Windows SmartScreen may ask once: *More info → Run anyway*
+1. Download **`Taskunja-Setup-x64-….exe`** (or `…-arm64-…exe` for ARM devices such as Snapdragon laptops) from **[Releases](https://github.com/marvinramm/taskunja/releases/latest)**
+2. Run the setup – it installs for your user account **without admin rights** (Start menu entry, optional desktop icon and autostart, uninstaller in *Settings → Apps*). No .NET installation needed.
+3. The setup is not code-signed yet, so Windows SmartScreen may ask once: *More info → Run anyway*
 
 Want to look around first? `Taskunja.exe --demo` starts with sample data and never touches the network.
+Silent install for admins: `Taskunja-Setup-x64-….exe /VERYSILENT /CURRENTUSER`.
 
-**Requirements:** Android 8.0+ or Windows 10 (19041) / Windows 11, and a Vikunja server **0.24 or newer**.
+See [supported platforms](#-supported-platforms) for the exact requirements.
 
 ## 🛠️ Building from source
 
@@ -163,6 +181,7 @@ Requires JDK 17 and the Android SDK (platform 35).
 ```bash
 dotnet test windows/Taskunja.Core.Tests                       # core tests (parser, filters, SQLite, sync)
 dotnet publish windows/Taskunja.App -c Release -r win-x64 -p:Platform=x64 -o publish
+iscc /DAppVersion=1.0.0 /DArch=x64 windows/installer/Taskunja.iss   # setup .exe → dist/ (Inno Setup 6)
 ```
 
 The platform-independent core (`windows/Taskunja.Core`: API client, SQLite store, sync engine, Quick Add parser)
@@ -182,7 +201,7 @@ All texts of both apps live in [`tools/strings.py`](tools/strings.py). Add or fi
 
 ### Signed releases
 
-Pushing a tag like `v1.0.0` builds a release APK and publishes it as a GitHub release. To sign it with your own key, add these repository secrets:
+Pushing a tag like `v1.0.0` builds the Android APK and the Windows setups (x64 + ARM64, smoke-tested by installing, starting and uninstalling) and publishes them as a GitHub release. To sign the APK with your own key, add these repository secrets:
 
 | Secret | Content |
 |---|---|

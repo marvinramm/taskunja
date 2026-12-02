@@ -44,8 +44,9 @@ public sealed partial class TaskDetailPane : UserControl
         for (var p = 0; p <= 5; p++) PriorityButtons.Items.Add(L.S("priority_" + p));
         ColorView.Items.Add(Swatch(""));
         foreach (var hex in Palette.Swatches) ColorView.Items.Add(Swatch(hex));
-        var is24h = !System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('t');
-        foreach (var tp in new[] { DueTime, StartTime, EndTime, ReminderTime }) tp.ClockIdentifier = is24h ? "24HourClock" : "12HourClock";
+        // The time picker renders with the Windows regional format, so use its clock (12/24 h) as well.
+        var clock = new Windows.Globalization.DateTimeFormatting.DateTimeFormatter("shorttime").Clock;
+        foreach (var tp in new[] { DueTime, StartTime, EndTime, ReminderTime }) tp.ClockIdentifier = clock;
     }
 
     private static GridViewItem Swatch(string hex) => new()

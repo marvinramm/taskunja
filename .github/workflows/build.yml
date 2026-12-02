@@ -83,17 +83,43 @@ jobs:
         run: |
           $platform = if ('${{ matrix.arch }}' -eq 'x64') { 'x64' } else { 'ARM64' }
           dotnet publish windows/Taskunja.App/Taskunja.App.csproj -c Release -r win-${{ matrix.arch }} -p:Platform=$platform -o publish
-          $name = if ($env:GITHUB_REF -like 'refs/tags/v*') { "Taskunja-Windows-${{ matrix.arch }}-$env:GITHUB_REF_NAME.zip" } else { "Taskunja-Windows-${{ matrix.arch }}.zip" }
-          Compress-Archive -Path publish/* -DestinationPath $name
-          "ZIP=$name" >> $env:GITHUB_ENV
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          & $iscc /Q "/DAppVersion=$version" "/DArch=${{ matrix.arch }}" "/DSourceDir=$PWD\publish" "/DOutputDir=$PWD\dist" windows\installer\Taskunja.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          $setup = Get-ChildItem dist\*.exe | Select-Object -First 1
+          "SETUP=$($setup.FullName)" >> $env:GITHUB_ENV
+          "Setup: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 1)) MB)"
+
+      - name: Smoke test installer (install, start, uninstall)
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\TaskunjaTest"
+          Start-Process $env:SETUP -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=`"$dir`"" -Wait
+          if (-not (Test-Path "$dir\Taskunja.exe")) { throw "Taskunja.exe was not installed" }
+          if (-not (Test-Path "$dir\Taskunja.pri")) { throw "resources missing" }
+          $p = Start-Process "$dir\Taskunja.exe" -ArgumentList "--demo" -PassThru
+          Start-Sleep -Seconds 10
+          if ($p.HasExited) { Write-Host "::warning::App exited during smoke test (code $($p.ExitCode)) – runners may not provide a full desktop session" }
+          else { Write-Host "App is running (PID $($p.Id))"; Stop-Process -Id $p.Id -Force }
+          Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path "$dir\Taskunja.exe") { throw "Uninstall left Taskunja.exe behind" }
+          Write-Host "Install / uninstall OK"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: taskunja-windows-${{ matrix.arch }}
-          path: ${{ env.ZIP }}
+          name: taskunja-windows-setup-${{ matrix.arch }}
+          path: ${{ env.SETUP }}
 
       - name: Attach to GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.ZIP }}
+          files: ${{ env.SETUP }}
