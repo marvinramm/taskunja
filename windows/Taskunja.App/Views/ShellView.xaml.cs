@@ -1,0 +1,437 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Taskunja.App.Services;
+using Taskunja.App.ViewModels;
+using Taskunja.Core;
+using Taskunja.Core.Api;
+using Taskunja.Core.Logic;
+using Windows.System;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
+
+namespace Taskunja.App.Views;
+
+public sealed partial class ShellView : UserControl
+{
+    private readonly AppServices _app = AppServices.Instance;
+    public TasksViewModel Vm { get; } = new();
+    private readonly DispatcherQueueTimer _refreshTimer;
+    private readonly List<object> _dynamicNavItems = [];
+    private string _navSignature = "";
+    private Action? _undo;
+    private bool _suppressSelection;
+
+    public ShellView()
+    {
+        InitializeComponent();
+        _refreshTimer = DispatcherQueue.CreateTimer();
+        _refreshTimer.Interval = TimeSpan.FromMilliseconds(80);
+        _refreshTimer.IsRepeating = false;
+        _refreshTimer.Tick += (_, _) => RefreshAll();
+
+        // Coalesce bursts of repository changes into one UI refresh.
+        _app.Repo.Changed += ScheduleRefresh;
+        _app.SyncFinished += OnSyncFinished;
+        Unloaded += (_, _) =>
+        {
+            _app.Repo.Changed -= ScheduleRefresh;
+            _app.SyncFinished -= OnSyncFinished;
+        };
+
+        QuickAdd.Created += id => ShowUndo(L.S("task_created"), null);
+        Detail.CloseRequested += CloseDetail;
+        Detail.Deleted += task => ShowUndo(L.S("task_deleted"), () => _app.Repo.Restore(task));
+        Settings.LoggedOut += () => App.Current!.Window!.ShowContent();
+
+        AddAccelerator(VirtualKey.N, VirtualKeyModifiers.Control, () => QuickAdd.FocusInput());
+        AddAccelerator(VirtualKey.F, VirtualKeyModifiers.Control, () => SearchBox.Focus(FocusState.Keyboard));
+        AddAccelerator(VirtualKey.F5, VirtualKeyModifiers.None, () => _ = _app.SyncNowAsync());
+        AddAccelerator(VirtualKey.Number1, VirtualKeyModifiers.Control, () => Nav.SelectedItem = TodayItem);
+        AddAccelerator(VirtualKey.Number2, VirtualKeyModifiers.Control, () => Nav.SelectedItem = UpcomingItem);
+        AddAccelerator(VirtualKey.Number3, VirtualKeyModifiers.Control, () => Nav.SelectedItem = AllItem);
+        AddAccelerator(VirtualKey.Number4, VirtualKeyModifiers.Control, () => Nav.SelectedItem = FavoritesItem);
+        AddAccelerator(VirtualKey.Escape, VirtualKeyModifiers.None, CloseDetail);
+
+        Loaded += (_, _) =>
+        {
+            // WinUI labels this item in the system language; use the app language instead.
+            if (Nav.SettingsItem is NavigationViewItem settingsItem) settingsItem.Content = L.S("settings");
+            RebuildNav();
+            // Optional start view (--view=upcoming|all|favorites|p:ID|l:ID|settings, --open=ID)
+            var view = Program.Options.GetValueOrDefault("view", "today");
+            if (view == "settings") Nav.SelectedItem = Nav.SettingsItem;
+            else Nav.SelectedItem = FindNav(Nav.MenuItems, view) ?? TodayItem;
+            if (Program.Options.TryGetValue("open", out var open) && long.TryParse(open, out var id)) OpenDetail(id);
+            TaskList.Focus(FocusState.Programmatic); // no keyboard focus ring on the menu button at start
+        };
+    }
+
+    private void AddAccelerator(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
+    {
+        var acc = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        acc.Invoked += (_, e) => { action(); e.Handled = true; };
+        KeyboardAccelerators.Add(acc);
+    }
+
+    private void ScheduleRefresh() => DispatcherQueue.TryEnqueue(() => { _refreshTimer.Stop(); _refreshTimer.Start(); });
+
+    private void OnSyncFinished(Exception? error) => DispatcherQueue.TryEnqueue(() =>
+    {
+        if (error is not null && _app.IsSignedIn)
+        {
+            UndoBar.Severity = InfoBarSeverity.Warning;
+            UndoBar.Message = AppServices.ErrorText(error);
+            UndoBar.ActionButton.Visibility = Visibility.Collapsed;
+            UndoBar.IsOpen = true;
+        }
+    });
+
+    // ---- refresh --------------------------------------------------------------------------
+
+    private void RefreshAll()
+    {
+        Vm.Refresh();
+        RebuildNav();
+        UpdateChrome();
+        Detail.RefreshFromRepo();
+    }
+
+    private void UpdateChrome()
+    {
+        var all = _app.Repo.Tasks();
+        var todayCount = TaskFilters.Overdue(all).Count + TaskFilters.DueToday(all).Count;
+        TodayBadge.Value = todayCount;
+        TodayBadge.Visibility = todayCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var pending = _app.Repo.PendingCount();
+        PendingBadge.Value = pending;
+        PendingBadge.Visibility = pending > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var last = _app.Settings.Current.LastSync;
+        ToolTipService.SetToolTip(SyncItem, last > 0 ? L.F("last_sync", L.Friendly(DateTimeOffset.FromUnixTimeMilliseconds(last))) : L.S("never_synced"));
+
+        var kind = Vm.Spec.Kind;
+        var project = Vm.CurrentProject;
+        MoveOverdueButton.Visibility = kind == ViewKind.Today && TaskFilters.Overdue(all).Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        KanbanToggle.Visibility = project is { KanbanViewId: > 0, IsSavedFilter: false } ? Visibility.Visible : Visibility.Collapsed;
+        ShowDoneToggle.Visibility = project is { IsSavedFilter: false } ? Visibility.Visible : Visibility.Collapsed;
+        SortButton.Visibility = kind is ViewKind.Today or ViewKind.Upcoming ? Visibility.Collapsed : Visibility.Visible;
+
+        var kanban = KanbanToggle.IsChecked == true && KanbanToggle.Visibility == Visibility.Visible;
+        TaskList.Visibility = kanban ? Visibility.Collapsed : Visibility.Visible;
+        Kanban.Visibility = kanban ? Visibility.Visible : Visibility.Collapsed;
+        EmptyState.Visibility = !kanban && Vm.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+        (EmptyTitle.Text, EmptySubtitle.Text) = kind switch
+        {
+            ViewKind.Today => (L.S("empty_today_title"), L.S("empty_today_subtitle")),
+            ViewKind.Search => (L.S("search_empty"), ""),
+            ViewKind.Project => (L.S("empty_project"), ""),
+            _ => (L.S("empty_all_title"), L.S("empty_all_subtitle")),
+        };
+    }
+
+    private static IconElement Dot(string hex) => new FontIcon
+    {
+        Glyph = "●",
+        FontFamily = new FontFamily("Segoe UI"),
+        FontSize = 20,
+        Foreground = Palette.Brush(hex) ?? Palette.Secondary,
+    };
+
+    /// <summary>Projects (as a tree), saved filters and labels in the navigation pane.</summary>
+    private void RebuildNav()
+    {
+        var projects = _app.Repo.Projects();
+        var labels = _app.Repo.Labels();
+        var counts = TaskFilters.Open(_app.Repo.Tasks()).GroupBy(t => t.ProjectId).ToDictionary(g => g.Key, g => g.Count());
+        var signature = string.Join("|", projects.Select(p => $"{p.Id}:{p.Title}:{p.HexColor}:{p.ParentId}:{counts.GetValueOrDefault(p.Id)}"))
+            + "#" + string.Join("|", labels.Select(l => $"{l.Id}:{l.Title}:{l.HexColor}"));
+        if (signature == _navSignature) return;
+        _navSignature = signature;
+
+        var selectedTag = (Nav.SelectedItem as NavigationViewItem)?.Tag as string;
+        _suppressSelection = true;
+        foreach (var item in _dynamicNavItems) Nav.MenuItems.Remove(item);
+        _dynamicNavItems.Clear();
+
+        var real = projects.Where(p => p.Id > 0).ToList();
+        var ids = real.Select(p => p.Id).ToHashSet();
+        var byParent = real.GroupBy(p => ids.Contains(p.ParentId) ? p.ParentId : 0).ToDictionary(g => g.Key, g => g.OrderBy(p => p.Position).ThenBy(p => p.Title).ToList());
+        NavigationViewItem Build(Project p)
+        {
+            var item = new NavigationViewItem { Content = p.Title, Tag = "p:" + p.Id, Icon = Dot(p.HexColor) };
+            if (counts.GetValueOrDefault(p.Id) is var c and > 0) item.InfoBadge = new InfoBadge { Value = c, Style = (Style)Application.Current.Resources["AttentionValueInfoBadgeStyle"], Opacity = 0.75 };
+            foreach (var child in byParent.GetValueOrDefault(p.Id) ?? []) item.MenuItems.Add(Build(child));
+            return item;
+        }
+
+        var index = Nav.MenuItems.IndexOf(ProjectsHeader) + 1;
+        void Add(object item) { Nav.MenuItems.Insert(index++, item); _dynamicNavItems.Add(item); }
+        foreach (var p in byParent.GetValueOrDefault(0) ?? []) Add(Build(p));
+
+        var filters = projects.Where(p => p.IsSavedFilter).ToList();
+        if (filters.Count > 0)
+        {
+            Add(new NavigationViewItemHeader { Content = L.S("saved_filters") });
+            foreach (var f in filters) Add(new NavigationViewItem { Content = f.Title, Tag = "p:" + f.Id, Icon = new FontIcon { Glyph = "" } });
+        }
+        if (labels.Count > 0)
+        {
+            var labelsItem = new NavigationViewItem { Content = L.S("labels"), Icon = new FontIcon { Glyph = "" }, SelectsOnInvoked = false };
+            foreach (var l in labels) labelsItem.MenuItems.Add(new NavigationViewItem { Content = l.Title, Tag = "l:" + l.Id, Icon = Dot(l.HexColor) });
+            Add(labelsItem);
+        }
+
+        // Keep the current selection
+        if (selectedTag is not null && FindNav(Nav.MenuItems, selectedTag) is { } again) Nav.SelectedItem = again;
+        _suppressSelection = false;
+    }
+
+    private static NavigationViewItem? FindNav(IList<object> items, string tag)
+    {
+        foreach (var o in items)
+        {
+            if (o is not NavigationViewItem n) continue;
+            if (n.Tag as string == tag) return n;
+            if (FindNav(n.MenuItems, tag) is { } child) return child;
+        }
+        return null;
+    }
+
+    // ---- navigation -----------------------------------------------------------------------
+
+    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (_suppressSelection) return;
+        if (args.IsSettingsSelected)
+        {
+            CloseDetail();
+            ShowSettings(true);
+            Settings.Refresh();
+            return;
+        }
+        ShowSettings(false);
+        if (args.SelectedItem is not NavigationViewItem { Tag: string tag }) return;
+        var spec = tag switch
+        {
+            "today" => new ViewSpec(ViewKind.Today),
+            "upcoming" => new ViewSpec(ViewKind.Upcoming),
+            "all" => new ViewSpec(ViewKind.All),
+            "favorites" => new ViewSpec(ViewKind.Favorites),
+            _ when tag.StartsWith("p:") => new ViewSpec(ViewKind.Project, long.Parse(tag[2..])),
+            _ when tag.StartsWith("l:") => new ViewSpec(ViewKind.Label, long.Parse(tag[2..])),
+            _ => null,
+        };
+        if (spec is null) return;
+        Show(spec);
+    }
+
+    private void ShowSettings(bool show)
+    {
+        Settings.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ListArea.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+        DetailBorder.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void Show(ViewSpec spec)
+    {
+        KanbanToggle.IsChecked = false;
+        ShowDoneToggle.IsChecked = false;
+        Vm.Show(spec);
+        QuickAdd.ProjectId = spec.Kind == ViewKind.Project && spec.Id > 0 ? spec.Id : 0;
+        QuickAdd.Visibility = spec.Kind == ViewKind.Project && spec.Id < 0 ? Visibility.Collapsed : Visibility.Visible;
+        UpdateChrome();
+    }
+
+    private async void Nav_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer is not NavigationViewItem { Tag: string tag }) return;
+        if (tag == "sync") await _app.SyncNowAsync();
+        else if (tag == "newproject") await NewProjectAsync();
+    }
+
+    private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+        if (string.IsNullOrWhiteSpace(sender.Text)) { Nav.SelectedItem = TodayItem; return; }
+        _suppressSelection = true;
+        Nav.SelectedItem = null;
+        _suppressSelection = false;
+        ShowSettings(false);
+        Show(new ViewSpec(ViewKind.Search, Query: sender.Text));
+    }
+
+    private void Search_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) => TaskList.Focus(FocusState.Keyboard);
+
+    // ---- list interaction -----------------------------------------------------------------
+
+    private void TaskList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TaskList.SelectedItem is TaskRow row) OpenDetail(row.Id);
+        else if (TaskList.SelectedItem is HeaderRow) TaskList.SelectedItem = null;
+    }
+
+    public void OpenTask(long id)
+    {
+        if (Settings.Visibility == Visibility.Visible) Nav.SelectedItem = TodayItem;
+        OpenDetail(id);
+    }
+
+    private void OpenDetail(long id)
+    {
+        DetailColumn.Width = new GridLength(ActualWidth > 1100 ? 420 : 360);
+        Detail.Show(id);
+    }
+
+    private void CloseDetail()
+    {
+        Detail.Flush();
+        DetailColumn.Width = new GridLength(0);
+        TaskList.SelectedItem = null;
+    }
+
+    private void ToggleDone(TaskRow row)
+    {
+        var before = row.Task;
+        _app.Repo.SetDone(before.Id, !before.Done);
+        if (!before.Done)
+        {
+            ShowUndo(L.F(before.IsRepeating ? "task_done_repeat" : "task_done", before.Title), () => _app.Repo.Update(before));
+            ElementSoundPlayer.Play(ElementSoundKind.Invoke);
+        }
+    }
+
+    private void Check_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is TaskRow row) ToggleDone(row);
+    }
+
+    private static TaskRow? RowOf(object sender) => (sender as FrameworkElement)?.Tag as TaskRow;
+
+    private void Ctx_Done(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) ToggleDone(r); }
+
+    private void Reschedule(TaskRow row, DateOnly day)
+    {
+        var before = row.Task;
+        _app.Repo.Reschedule(before.Id, day);
+        ShowUndo(L.S("task_rescheduled"), () => _app.Repo.Update(before));
+    }
+
+    private void Ctx_Today(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Reschedule(r, DateOnly.FromDateTime(DateTime.Now)); }
+    private void Ctx_Tomorrow(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Reschedule(r, DateOnly.FromDateTime(DateTime.Now).AddDays(1)); }
+    private void Ctx_Favorite(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _app.Repo.ToggleFavorite(r.Id); }
+
+    private void Ctx_Delete(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is not { } r) return;
+        var before = r.Task;
+        _app.Repo.Delete(before.Id);
+        if (Detail.TaskId == before.Id) CloseDetail();
+        ShowUndo(L.S("task_deleted"), () => _app.Repo.Restore(before));
+    }
+
+    private void TaskList_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (TaskList.SelectedItem is not TaskRow row) return;
+        if (e.Key == VirtualKey.Space) { ToggleDone(row); e.Handled = true; }
+        else if (e.Key == VirtualKey.Delete)
+        {
+            var before = row.Task;
+            _app.Repo.Delete(before.Id);
+            CloseDetail();
+            ShowUndo(L.S("task_deleted"), () => _app.Repo.Restore(before));
+            e.Handled = true;
+        }
+    }
+
+    private void ShowUndo(string message, Action? undo)
+    {
+        _undo = undo;
+        UndoBar.Severity = InfoBarSeverity.Informational;
+        UndoBar.Message = message;
+        UndoBar.ActionButton.Visibility = undo is null ? Visibility.Collapsed : Visibility.Visible;
+        UndoBar.IsOpen = true;
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromSeconds(5);
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) => { if (UndoBar.Message == message) UndoBar.IsOpen = false; };
+        timer.Start();
+    }
+
+    private void Undo_Click(object sender, RoutedEventArgs e)
+    {
+        _undo?.Invoke();
+        _undo = null;
+        UndoBar.IsOpen = false;
+    }
+
+    // ---- toolbar --------------------------------------------------------------------------
+
+    private void MoveOverdue_Click(object sender, RoutedEventArgs e)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        foreach (var t in TaskFilters.Overdue(_app.Repo.Tasks())) _app.Repo.Reschedule(t.Id, today);
+    }
+
+    private void Sort_Click(object sender, RoutedEventArgs e)
+    {
+        Vm.Sort = ((sender as FrameworkElement)?.Tag as string) switch { "priority" => ListSort.Priority, "title" => ListSort.Title, _ => ListSort.Due };
+        Vm.Refresh();
+    }
+
+    private async void ShowDone_Click(object sender, RoutedEventArgs e)
+    {
+        Vm.ShowDone = ShowDoneToggle.IsChecked == true;
+        Vm.Refresh();
+        if (Vm.ShowDone) await Vm.LoadRemoteAsync();
+        UpdateChrome();
+    }
+
+    private void Kanban_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateChrome();
+        if (KanbanToggle.IsChecked == true && Vm.CurrentProject is { } p) _ = Kanban.LoadAsync(p);
+    }
+
+    private async Task NewProjectAsync()
+    {
+        var title = new TextBox { Header = L.S("title") };
+        var parent = new ComboBox { Header = L.S("no_parent_project"), HorizontalAlignment = HorizontalAlignment.Stretch };
+        parent.Items.Add(new ComboBoxItem { Content = L.S("no_parent_project"), Tag = 0L });
+        foreach (var p in _app.Repo.Projects().Where(p => p.Id > 0)) parent.Items.Add(new ComboBoxItem { Content = p.Title, Tag = p.Id });
+        parent.SelectedIndex = 0;
+        var colors = new GridView { SelectionMode = ListViewSelectionMode.Single };
+        foreach (var hex in Palette.Swatches)
+            colors.Items.Add(new GridViewItem { Tag = hex, Content = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Palette.Brush(hex) } });
+        var panel = new StackPanel { Spacing = 12 };
+        panel.Children.Add(title);
+        panel.Children.Add(parent);
+        panel.Children.Add(colors);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L.S("new_project"),
+            Content = panel,
+            PrimaryButtonText = L.S("create"),
+            CloseButtonText = L.S("cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(title.Text)) return;
+        if (_app.Client() is not { } api) return;
+        try
+        {
+            var created = await api.CreateProjectAsync(new ProjectCreate
+            {
+                Title = title.Text.Trim(),
+                HexColor = (colors.SelectedItem as GridViewItem)?.Tag as string ?? "",
+                ParentProjectId = (long)((ComboBoxItem)parent.SelectedItem).Tag,
+            });
+            var views = await api.ProjectViewsAsync(created.Id);
+            created.Views = views;
+            _app.Repo.AddProject(Mapping.ToProject(created));
+            RebuildNav();
+            if (FindNav(Nav.MenuItems, "p:" + created.Id) is { } item) Nav.SelectedItem = item;
+        }
+        catch (Exception ex) { ShowUndo(AppServices.ErrorText(ex), null); }
+    }
+}

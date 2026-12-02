@@ -5,14 +5,15 @@
 <h1 align="center">Taskunja</h1>
 
 <p align="center">
-  <b>A fast, beautiful, offline-first Android app for your <a href="https://vikunja.io">Vikunja</a> tasks.</b><br>
-  Native Kotlin · Jetpack Compose · Material You · Home screen widgets
+  <b>Fast, beautiful, offline-first apps for your <a href="https://vikunja.io">Vikunja</a> tasks – on Android and Windows.</b><br>
+  Android: Kotlin · Jetpack Compose · Material You · widgets &nbsp;|&nbsp; Windows: WinUI 3 · Mica · tray · global hotkey
 </p>
 
 <p align="center">
   <a href="https://github.com/marvinramm/taskunja/releases/latest"><img src="https://img.shields.io/github/v/release/marvinramm/taskunja?label=download&color=7c3aed" alt="Latest release"></a>
   <a href="https://github.com/marvinramm/taskunja/actions/workflows/build.yml"><img src="https://github.com/marvinramm/taskunja/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white" alt="Android 8.0+">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?logo=windows&logoColor=white" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/Vikunja-0.24%2B-4f46e5" alt="Vikunja 0.24+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="Apache 2.0"></a>
 </p>
@@ -27,7 +28,8 @@
 
 | | |
 |---|---|
-| ⚡ **Offline first** | Every change is saved instantly on your phone and synced in the background. No spinner, no waiting. |
+| 📱🖥️ **Android + Windows** | A native app for each platform – same features, same Quick Add Magic, same 8 languages. |
+| ⚡ **Offline first** | Every change is saved instantly on your device and synced in the background. No spinner, no waiting. |
 | 🧩 **Real widgets** | Check off tasks right from your home screen. Pick any list, project or label, show tasks without a due date, sort, filter by priority, go compact or translucent. |
 | 🪄 **Quick Add Magic** | Type `Call Anna tomorrow 6pm *errands +Home !3` and Taskunja sets date, time, labels, project and priority for you – with a live preview. |
 | 🎨 **Material You** | Dynamic colors from your wallpaper, light/dark/system theme and a pure-black AMOLED mode. |
@@ -105,13 +107,45 @@ There is also a **counter widget** (tasks due today + overdue) and a one-tap **N
 
 German keywords (`heute`, `morgen`, `übermorgen`, `jede Woche`, …) work too, plus *today / tomorrow* in every supported language.
 
+## 🖥️ Windows app
+
+<p align="center">
+  <img src="docs/screenshots/windows-today-dark.png" width="49%" alt="Taskunja for Windows – dark">
+  <img src="docs/screenshots/windows-detail-light.png" width="49%" alt="Taskunja for Windows – light, German">
+</p>
+
+A native **WinUI 3** app that feels at home on Windows 11 (and runs on Windows 10):
+
+- **Mica / Acrylic** window material, light/dark/system theme, Fluent design
+- Navigation with **Today, Upcoming, All, Favorites**, your **project tree**, **saved filters** and **labels**
+- **Detail pane** next to the list: dates, reminders, repeat, priority, labels, progress, color, description, comments and attachments
+- **Kanban board** with real **drag & drop** between columns
+- **Quick Add Magic** with live preview – plus a **global shortcut `Ctrl+Alt+N`** that opens a small quick-add window from any app
+- **Notification area icon**: closing the window keeps Taskunja running so reminders arrive on time; it then switches to **efficiency mode** (EcoQoS)
+- **Windows notifications** with *Done* and *Snooze 15 min / 1 h* buttons
+- Keyboard first: `Ctrl+N` new task · `Ctrl+F` search · `F5` sync · `Ctrl+1…4` views · `Space` done · `Del` delete
+- Start with Windows, single instance, **portable mode** (put an empty file named `portable` next to `Taskunja.exe`)
+- Your session token is encrypted for your Windows account (DPAPI)
+
+**Built to be light.** Offline cache in SQLite (WAL), all data in memory for instant lists, compiled XAML bindings,
+source-generated JSON and regex, fully trimmed and ReadyToRun-compiled. Measured on a typical laptop:
+window visible after **~0.5 s**, **~100 MB** RAM with the window open, **~80 MB and ~0 % CPU** while waiting in the tray.
+
 ## 📦 Installation
 
+**Android**
 1. Download the latest APK from **[Releases](https://github.com/marvinramm/taskunja/releases/latest)**
 2. Open it on your phone and allow installing from this source
 3. Enter your Vikunja server (e.g. `tasks.example.com`) and sign in
 
-**Requirements:** Android 8.0+ and a Vikunja server **0.24 or newer**.
+**Windows**
+1. Download `Taskunja-Windows-x64-….zip` (or `arm64`) from **[Releases](https://github.com/marvinramm/taskunja/releases/latest)**
+2. Unzip it anywhere and start `Taskunja.exe` – no installer and no .NET installation needed
+3. The build is not code-signed yet, so Windows SmartScreen may ask once: *More info → Run anyway*
+
+Want to look around first? `Taskunja.exe --demo` starts with sample data and never touches the network.
+
+**Requirements:** Android 8.0+ or Windows 10 (19041) / Windows 11, and a Vikunja server **0.24 or newer**.
 
 ## 🛠️ Building from source
 
@@ -124,6 +158,16 @@ cd taskunja
 
 Requires JDK 17 and the Android SDK (platform 35).
 
+**Windows app** (requires the .NET 10 SDK):
+
+```bash
+dotnet test windows/Taskunja.Core.Tests                       # core tests (parser, filters, SQLite, sync)
+dotnet publish windows/Taskunja.App -c Release -r win-x64 -p:Platform=x64 -o publish
+```
+
+The platform-independent core (`windows/Taskunja.Core`: API client, SQLite store, sync engine, Quick Add parser)
+is AOT-compatible and covered by tests against a simulated Vikunja server.
+
 ### Regenerating the screenshots
 
 The README images are rendered on the JVM from the real Compose UI and widgets with demo data (Robolectric + Roborazzi):
@@ -134,7 +178,7 @@ The README images are rendered on the JVM from the real Compose UI and widgets w
 
 ### Translations
 
-All texts live in [`tools/strings.py`](tools/strings.py). Add or fix a translation there and run `python tools/strings.py` to regenerate every `strings.xml`. New languages are very welcome!
+All texts of both apps live in [`tools/strings.py`](tools/strings.py). Add or fix a translation there and run `python tools/strings.py` to regenerate every Android `strings.xml` and Windows `Resources.resw`. New languages are very welcome!
 
 ### Signed releases
 
@@ -153,11 +197,17 @@ Without them the release APK is signed with the debug key.
 
 | Layer | Tech |
 |---|---|
+| **Android** | |
 | UI | Jetpack Compose, Material 3, Navigation Compose |
 | Widgets | Jetpack Glance |
 | Local data | Room (offline cache + pending changes), DataStore |
 | Network | Retrofit, OkHttp, kotlinx.serialization |
 | Background | WorkManager (sync), AlarmManager (reminders) |
+| **Windows** | |
+| UI | WinUI 3 (Windows App SDK 1.8), compiled x:Bind, Mica |
+| Local data | SQLite (Microsoft.Data.Sqlite, WAL), in-memory repository |
+| Network | HttpClient (pooled, compressed), System.Text.Json source generators |
+| Platform | Windows notifications, tray icon, global hotkey, EcoQoS (Win32 via source-generated interop) |
 
 Updates are sent as the last known server JSON merged with your local changes, so fields Taskunja doesn't know about are never lost.
 

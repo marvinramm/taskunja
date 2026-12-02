@@ -313,6 +313,79 @@ def main():
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
         print("wrote", os.path.relpath(out, os.path.join(root, "..", "..", "..", "..")))
+    write_windows()
+
+
+# ---------------------------------------------------------------------------------------------
+# Windows app (.resw). Shares all keys above plus these Windows specific texts.
+# ---------------------------------------------------------------------------------------------
+WIN = [
+("win_tray_open", "Open Taskunja", "Taskunja öffnen", "Abrir Taskunja", "Ouvrir Taskunja", "Apri Taskunja", "Taskunja openen", "Abrir Taskunja", "Otwórz Taskunja"),
+("win_tray_exit", "Exit", "Beenden", "Salir", "Quitter", "Esci", "Afsluiten", "Sair", "Zakończ"),
+("win_still_running", "Taskunja keeps running in the notification area so reminders arrive on time.", "Taskunja läuft im Infobereich weiter, damit Erinnerungen pünktlich kommen.", "Taskunja sigue en el área de notificación para que los recordatorios lleguen a tiempo.", "Taskunja reste dans la zone de notification pour que les rappels arrivent à temps.", "Taskunja resta nell'area di notifica così i promemoria arrivano in tempo.", "Taskunja blijft in het systeemvak draaien zodat herinneringen op tijd komen.", "O Taskunja continua na área de notificação para que os lembretes cheguem na hora.", "Taskunja działa dalej w zasobniku, aby przypomnienia przychodziły na czas."),
+("win_close_to_tray", "Keep running in the notification area", "Im Infobereich weiterlaufen", "Seguir en el área de notificación", "Rester dans la zone de notification", "Resta nell'area di notifica", "In het systeemvak blijven draaien", "Continuar na área de notificação", "Działaj dalej w zasobniku"),
+("win_close_to_tray_desc", "Closing the window hides it; reminders keep working", "Schließen versteckt das Fenster; Erinnerungen funktionieren weiter", "Cerrar oculta la ventana; los recordatorios siguen funcionando", "Fermer masque la fenêtre ; les rappels continuent de fonctionner", "Chiudere nasconde la finestra; i promemoria continuano a funzionare", "Sluiten verbergt het venster; herinneringen blijven werken", "Fechar oculta a janela; os lembretes continuam funcionando", "Zamknięcie ukrywa okno; przypomnienia nadal działają"),
+("win_autostart", "Start with Windows", "Mit Windows starten", "Iniciar con Windows", "Démarrer avec Windows", "Avvia con Windows", "Starten met Windows", "Iniciar com o Windows", "Uruchamiaj z systemem Windows"),
+("win_autostart_desc", "Starts quietly in the notification area", "Startet unauffällig im Infobereich", "Se inicia en segundo plano en el área de notificación", "Démarre discrètement dans la zone de notification", "Si avvia silenziosamente nell'area di notifica", "Start stil in het systeemvak", "Inicia discretamente na área de notificação", "Uruchamia się po cichu w zasobniku"),
+("win_hotkey", "Global shortcut Ctrl+Alt+N", "Globales Tastenkürzel Strg+Alt+N", "Atajo global Ctrl+Alt+N", "Raccourci global Ctrl+Alt+N", "Scorciatoia globale Ctrl+Alt+N", "Globale sneltoets Ctrl+Alt+N", "Atalho global Ctrl+Alt+N", "Globalny skrót Ctrl+Alt+N"),
+("win_hotkey_desc", "Add a task from any app", "Aufgabe aus jeder App heraus anlegen", "Añade una tarea desde cualquier app", "Ajoute une tâche depuis n'importe quelle application", "Aggiungi un'attività da qualsiasi app", "Voeg vanuit elke app een taak toe", "Adicione uma tarefa de qualquer app", "Dodaj zadanie z dowolnej aplikacji"),
+("win_backdrop", "Window material", "Fenstermaterial", "Material de la ventana", "Matériau de la fenêtre", "Materiale finestra", "Venstermateriaal", "Material da janela", "Materiał okna"),
+("win_backdrop_mica", "Mica", "Mica", "Mica", "Mica", "Mica", "Mica", "Mica", "Mica"),
+("win_backdrop_acrylic", "Acrylic", "Acryl", "Acrílico", "Acrylique", "Acrilico", "Acryl", "Acrílico", "Akryl"),
+("win_backdrop_none", "Solid", "Einfarbig", "Sólido", "Uni", "Tinta unita", "Effen", "Sólido", "Jednolity"),
+("win_select_task", "Select a task to see its details", "Wähle eine Aufgabe, um Details zu sehen", "Selecciona una tarea para ver sus detalles", "Sélectionne une tâche pour voir ses détails", "Seleziona un'attività per vederne i dettagli", "Selecteer een taak om de details te zien", "Selecione uma tarefa para ver os detalhes", "Wybierz zadanie, aby zobaczyć szczegóły"),
+("win_close", "Close", "Schließen", "Cerrar", "Fermer", "Chiudi", "Sluiten", "Fechar", "Zamknij"),
+("win_open", "Open", "Öffnen", "Abrir", "Ouvrir", "Apri", "Openen", "Abrir", "Otwórz"),
+("win_restart_language", "The new language is used after restarting Taskunja.", "Die neue Sprache wird nach einem Neustart von Taskunja verwendet.", "El nuevo idioma se usará tras reiniciar Taskunja.", "La nouvelle langue sera utilisée après le redémarrage de Taskunja.", "La nuova lingua verrà usata dopo il riavvio di Taskunja.", "De nieuwe taal wordt gebruikt na het herstarten van Taskunja.", "O novo idioma será usado após reiniciar o Taskunja.", "Nowy język zostanie użyty po ponownym uruchomieniu Taskunja."),
+("win_shortcuts", "Keyboard shortcuts", "Tastenkürzel", "Atajos de teclado", "Raccourcis clavier", "Scorciatoie da tastiera", "Sneltoetsen", "Atalhos de teclado", "Skróty klawiszowe"),
+("win_shortcuts_text", "Ctrl+N new task · Ctrl+F search · F5 sync · Ctrl+1…4 views · Space done · Del delete · Ctrl+Alt+N quick add from anywhere", "Strg+N neue Aufgabe · Strg+F Suche · F5 Sync · Strg+1…4 Ansichten · Leertaste erledigt · Entf löschen · Strg+Alt+N Schnelleingabe von überall", "Ctrl+N nueva tarea · Ctrl+F buscar · F5 sincronizar · Ctrl+1…4 vistas · Espacio hecha · Supr eliminar · Ctrl+Alt+N añadir desde cualquier lugar", "Ctrl+N nouvelle tâche · Ctrl+F recherche · F5 synchro · Ctrl+1…4 vues · Espace terminé · Suppr supprimer · Ctrl+Alt+N ajout rapide partout", "Ctrl+N nuova attività · Ctrl+F cerca · F5 sincronizza · Ctrl+1…4 viste · Spazio completata · Canc elimina · Ctrl+Alt+N aggiunta rapida ovunque", "Ctrl+N nieuwe taak · Ctrl+F zoeken · F5 synchroniseren · Ctrl+1…4 weergaven · Spatie klaar · Del verwijderen · Ctrl+Alt+N snel toevoegen vanaf overal", "Ctrl+N nova tarefa · Ctrl+F buscar · F5 sincronizar · Ctrl+1…4 visões · Espaço concluir · Del excluir · Ctrl+Alt+N adição rápida de qualquer lugar", "Ctrl+N nowe zadanie · Ctrl+F szukaj · F5 synchronizuj · Ctrl+1…4 widoki · Spacja zrobione · Del usuń · Ctrl+Alt+N szybkie dodawanie z dowolnego miejsca"),
+("win_about_desc", "Native, fast and lightweight Windows client for Vikunja", "Nativer, schneller und sparsamer Windows-Client für Vikunja", "Cliente de Windows nativo, rápido y ligero para Vikunja", "Client Windows natif, rapide et léger pour Vikunja", "Client Windows nativo, veloce e leggero per Vikunja", "Native, snelle en lichte Windows-client voor Vikunja", "Cliente Windows nativo, rápido e leve para o Vikunja", "Natywny, szybki i lekki klient Windows dla Vikunja"),
+("win_kanban_offline", "The Kanban board needs a connection to the server.", "Das Kanban-Board braucht eine Verbindung zum Server.", "El tablero Kanban necesita conexión con el servidor.", "Le tableau Kanban nécessite une connexion au serveur.", "La bacheca Kanban richiede una connessione al server.", "Het Kanban-bord heeft een verbinding met de server nodig.", "O quadro Kanban precisa de conexão com o servidor.", "Tablica Kanban wymaga połączenia z serwerem."),
+("win_offline", "No connection to the server – changes are kept and synced later.", "Keine Verbindung zum Server – Änderungen bleiben gespeichert und werden später synchronisiert.", "Sin conexión con el servidor: los cambios se guardan y se sincronizan después.", "Pas de connexion au serveur – les modifications sont conservées et synchronisées plus tard.", "Nessuna connessione al server: le modifiche restano salvate e verranno sincronizzate.", "Geen verbinding met de server – wijzigingen blijven bewaard en worden later gesynchroniseerd.", "Sem conexão com o servidor – as alterações ficam salvas e serão sincronizadas depois.", "Brak połączenia z serwerem – zmiany zostaną zapisane i zsynchronizowane później."),
+("win_session_expired", "Session expired – please sign out and sign in again.", "Anmeldung abgelaufen – bitte ab- und wieder anmelden.", "La sesión ha caducado: cierra sesión y vuelve a iniciarla.", "Session expirée – déconnecte-toi puis reconnecte-toi.", "Sessione scaduta: esci e accedi di nuovo.", "Sessie verlopen – log uit en opnieuw in.", "Sessão expirada – saia e entre novamente.", "Sesja wygasła – wyloguj się i zaloguj ponownie."),
+("win_copy", "Copy as text", "Als Text kopieren", "Copiar como texto", "Copier en texte", "Copia come testo", "Kopiëren als tekst", "Copiar como texto", "Kopiuj jako tekst"),
+("win_theme", "Theme", "Farbschema", "Tema", "Thème", "Tema", "Thema", "Tema", "Motyw"),
+("win_yesterday", "Yesterday", "Gestern", "Ayer", "Hier", "Ieri", "Gisteren", "Ontem", "Wczoraj"),
+("win_more_dates", "Start and end", "Beginn und Ende", "Inicio y fin", "Début et fin", "Inizio e fine", "Start en einde", "Início e fim", "Początek i koniec"),
+("win_drag_hint", "Drag cards between columns", "Karten zwischen Spalten ziehen", "Arrastra tarjetas entre columnas", "Glisse les cartes entre les colonnes", "Trascina le schede tra le colonne", "Sleep kaarten tussen kolommen", "Arraste cartões entre colunas", "Przeciągaj karty między kolumnami"),
+]
+
+
+def net_placeholders(text: str) -> str:
+    """Android %1$s / %d / %s → .NET {0} {1}."""
+    import re
+    counter = iter(range(100))
+    text = re.sub(r"%(\d)\$[sd]", lambda m: "{" + str(int(m.group(1)) - 1) + "}", text)
+    return re.sub(r"%[sd]", lambda m: "{" + str(next(counter)) + "}", text)
+
+
+RESW_FOLDER = {"en": "en-US", "de": "de", "es": "es", "fr": "fr", "it": "it", "nl": "nl", "pt-BR": "pt-BR", "pl": "pl"}
+
+
+def write_windows():
+    from xml.sax.saxutils import escape
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "windows", "Taskunja.App", "Strings")
+    for i, lang in enumerate(LANGS):
+        lines = ['<?xml version="1.0" encoding="utf-8"?>',
+                 "<!-- Generated by tools/strings.py – edit translations there. -->",
+                 "<root>",
+                 '  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>',
+                 '  <resheader name="version"><value>2.0</value></resheader>',
+                 '  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>',
+                 '  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>']
+        for row in S + WIN:
+            assert len(row) == 1 + len(LANGS), row[0]
+            lines.append(f'  <data name="{row[0]}" xml:space="preserve"><value>{escape(net_placeholders(row[1 + i]))}</value></data>')
+        for key, per_lang in PLURALS.items():
+            forms = per_lang[lang]
+            lines.append(f'  <data name="{key}_one" xml:space="preserve"><value>{escape(net_placeholders(forms["one"]))}</value></data>')
+            lines.append(f'  <data name="{key}_other" xml:space="preserve"><value>{escape(net_placeholders(forms.get("many", forms["other"])))}</value></data>')
+        lines.append("</root>")
+        out = os.path.join(root, RESW_FOLDER[lang], "Resources.resw")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(lines) + "\n")
+        print("wrote", os.path.normpath(os.path.relpath(out, os.path.join(root, "..", "..", ".."))))
 
 
 if __name__ == "__main__":

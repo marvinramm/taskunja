@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Taskunja.App.Views.QuickAddBox"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:svc="using:Taskunja.App.Services">
+
+    <StackPanel Spacing="8">
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="Input" PlaceholderText="{x:Bind svc:L.S('quick_add_hint')}" KeyDown="Input_KeyDown"
+                     TextChanged="Input_TextChanged" AutomationProperties.Name="{x:Bind svc:L.S('new_task')}">
+            </TextBox>
+            <Button x:Name="AddButton" Grid.Column="1" Style="{StaticResource AccentButtonStyle}" Click="Add_Click" IsEnabled="False"
+                    ToolTipService.ToolTip="{x:Bind svc:L.S('add')}" Padding="10,6">
+                <FontIcon Glyph="&#xE710;" FontSize="14" />
+            </Button>
+        </Grid>
+        <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="6" Visibility="Collapsed">
+            <DropDownButton x:Name="ProjectButton" Padding="8,2" FontSize="12">
+                <DropDownButton.Flyout>
+                    <MenuFlyout x:Name="ProjectMenu" Placement="BottomEdgeAlignedLeft" />
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <StackPanel x:Name="ParsedChips" Orientation="Horizontal" Spacing="6" />
+            <HyperlinkButton x:Name="HelpButton" Padding="4,0" FontSize="12" Content="?" ToolTipService.ToolTip="{x:Bind svc:L.S('quick_add_help')}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

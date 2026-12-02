@@ -11,3 +11,9 @@
 *.jks
 *.keystore
 keystore.properties
+
+# Windows app
+windows/**/bin/
+windows/**/obj/
+windows/**/.vs/
+*.user

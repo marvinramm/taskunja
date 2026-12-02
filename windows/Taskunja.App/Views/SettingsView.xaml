@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Taskunja.App.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:svc="using:Taskunja.App.Services">
+
+    <UserControl.Resources>
+        <Style x:Key="RowStyle" TargetType="Grid">
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="ColumnSpacing" Value="16" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="MinHeight" Value="64" />
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="RowDesc" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+            <Setter Property="Margin" Value="2,18,0,6" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="880" Padding="32,12,32,40" Spacing="4">
+            <TextBlock Text="{x:Bind svc:L.S('settings')}" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,8" />
+
+            <!-- Account -->
+            <TextBlock Text="{x:Bind svc:L.S('account')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE77B;" FontSize="20" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="AccountName" Style="{StaticResource RowTitle}" />
+                    <TextBlock x:Name="AccountServer" Style="{StaticResource RowDesc}" />
+                    <TextBlock x:Name="AccountAuth" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="{x:Bind svc:L.S('logout')}" Click="Logout_Click" />
+            </Grid>
+
+            <!-- Appearance -->
+            <TextBlock Text="{x:Bind svc:L.S('appearance')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE790;" />
+                <TextBlock Grid.Column="1" Text="{x:Bind svc:L.S('win_theme')}" x:Name="ThemeLabel" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <ComboBox x:Name="ThemeBox" Grid.Column="2" MinWidth="180" SelectionChanged="Theme_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE771;" />
+                <TextBlock Grid.Column="1" Text="{x:Bind svc:L.S('win_backdrop')}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <ComboBox x:Name="BackdropBox" Grid.Column="2" MinWidth="180" SelectionChanged="Backdrop_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xF2B7;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('language')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock x:Name="LanguageHint" Text="{x:Bind svc:L.S('win_restart_language')}" Style="{StaticResource RowDesc}" Visibility="Collapsed" />
+                </StackPanel>
+                <ComboBox x:Name="LanguageBox" Grid.Column="2" MinWidth="180" SelectionChanged="Language_Changed" />
+            </Grid>
+
+            <!-- Tasks -->
+            <TextBlock Text="{x:Bind svc:L.S('tasks')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE8B7;" />
+                <TextBlock Grid.Column="1" Text="{x:Bind svc:L.S('default_project')}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <ComboBox x:Name="DefaultProjectBox" Grid.Column="2" MinWidth="180" SelectionChanged="DefaultProject_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE823;" />
+                <TextBlock Grid.Column="1" Text="{x:Bind svc:L.S('default_time')}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <ComboBox x:Name="DefaultHourBox" Grid.Column="2" MinWidth="180" SelectionChanged="DefaultHour_Changed" />
+            </Grid>
+
+            <!-- Notifications -->
+            <TextBlock Text="{x:Bind svc:L.S('notifications')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xEA8F;" />
+                <TextBlock Grid.Column="1" Text="{x:Bind svc:L.S('reminder_notifications')}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="NotificationsToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE787;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('due_notifications')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('due_notifications_desc')}" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+                <ToggleSwitch x:Name="DueToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+
+            <!-- Windows integration -->
+            <TextBlock Text="Windows" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE7E8;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('win_autostart')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('win_autostart_desc')}" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+                <ToggleSwitch x:Name="AutostartToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE737;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('win_close_to_tray')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('win_close_to_tray_desc')}" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+                <ToggleSwitch x:Name="TrayToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE765;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('win_hotkey')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('win_hotkey_desc')}" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+                <ToggleSwitch x:Name="HotkeyToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+
+            <!-- Sync -->
+            <TextBlock Text="{x:Bind svc:L.S('sync')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE895;" />
+                <TextBlock Grid.Column="1" Text="{x:Bind svc:L.S('sync_interval')}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <ComboBox x:Name="IntervalBox" Grid.Column="2" MinWidth="180" SelectionChanged="Interval_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE753;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="SyncStatus" Style="{StaticResource RowTitle}" />
+                    <TextBlock x:Name="SyncError" Style="{StaticResource RowDesc}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="{x:Bind svc:L.S('sync_now')}" Click="SyncNow_Click" />
+            </Grid>
+
+            <!-- About -->
+            <TextBlock Text="{x:Bind svc:L.S('about')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Image Source="ms-appx:///Assets/Logo44.png" Width="36" Height="36" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="Taskunja for Windows" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock x:Name="VersionText" Style="{StaticResource RowDesc}" />
+                    <TextBlock Text="{x:Bind svc:L.S('win_about_desc')}" Style="{StaticResource RowDesc}" />
+                    <TextBlock Text="{x:Bind svc:L.S('license_desc')}" Style="{StaticResource RowDesc}" />
+                    <TextBlock Text="{x:Bind svc:L.S('not_affiliated')}" Style="{StaticResource RowDesc}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0">
+                        <HyperlinkButton Content="{x:Bind svc:L.S('source_code')}" NavigateUri="https://github.com/marvinramm/taskunja" Padding="0" />
+                        <HyperlinkButton Content="{x:Bind svc:L.S('license')}" NavigateUri="https://github.com/marvinramm/taskunja/blob/main/LICENSE" Padding="0" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE765;" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="{x:Bind svc:L.S('win_shortcuts')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('win_shortcuts_text')}" Style="{StaticResource RowDesc}" />
+                    <TextBlock Text="{x:Bind svc:L.S('quick_add_help')}" Style="{StaticResource RowDesc}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
