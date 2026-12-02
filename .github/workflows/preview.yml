@@ -48,7 +48,8 @@ jobs:
             @{ n = "calendar-light";    a = "--view=calendar --theme=light" },
             @{ n = "kanban-dark";       a = "--view=p:2 --mode=kanban --theme=dark" },
             @{ n = "project-cal-light"; a = "--view=p:6 --mode=calendar --theme=light" },
-            @{ n = "project-list-dark"; a = "--view=p:1 --theme=dark --open=114" }
+            @{ n = "project-list-dark"; a = "--view=p:1 --theme=dark --open=114" },
+            @{ n = "kanban-light";      a = "--view=p:3 --mode=kanban --theme=light --open=106" }
           )
           foreach ($r in $runs) {
             $p = Start-Process "publish\Taskunja.exe" -ArgumentList "--demo --lang=de --backdrop=none $($r.a)" -PassThru

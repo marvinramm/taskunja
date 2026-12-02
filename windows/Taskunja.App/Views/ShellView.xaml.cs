@@ -29,6 +29,8 @@ public sealed partial class ShellView : UserControl
 
     private enum Mode { List, Kanban, Calendar }
     private Mode _mode = Mode.List;
+    /// <summary>--mode=list|kanban|calendar: view of the first project shown (demo/screenshots).</summary>
+    private string? _startMode = Program.Options.GetValueOrDefault("mode");
 
     public ShellView()
     {
@@ -75,9 +77,6 @@ public sealed partial class ShellView : UserControl
             var view = Program.Options.GetValueOrDefault("view", "today");
             if (view == "settings") Nav.SelectedItem = Nav.SettingsItem;
             else Nav.SelectedItem = FindNav(Nav.MenuItems, view) ?? TodayItem;
-            // --mode=list|kanban|calendar for project views (demo/screenshots)
-            if (Program.Options.TryGetValue("mode", out var mode) && Vm.CurrentProject is not null)
-                SetMode(mode switch { "kanban" => Mode.Kanban, "calendar" => Mode.Calendar, _ => Mode.List }, remember: false);
             if (Program.Options.TryGetValue("open", out var open) && long.TryParse(open, out var id)) OpenDetail(id);
             TaskList.Focus(FocusState.Programmatic); // no keyboard focus ring on the menu button at start
         };
@@ -131,7 +130,6 @@ public sealed partial class ShellView : UserControl
         var project = Vm.CurrentProject;
         var isProject = project is { IsSavedFilter: false };
         ModeBar.Visibility = isProject ? Visibility.Visible : Visibility.Collapsed;
-        ModeKanban.Visibility = project is { KanbanViewId: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         ShowDoneToggle.Visibility = isProject && _mode == Mode.List ? Visibility.Visible : Visibility.Collapsed;
         SortButton.Visibility = kind is ViewKind.Today or ViewKind.Upcoming or ViewKind.Calendar || _mode != Mode.List ? Visibility.Collapsed : Visibility.Visible;
 
@@ -276,9 +274,11 @@ public sealed partial class ShellView : UserControl
         var mode = spec.Kind == ViewKind.Calendar ? Mode.Calendar : Mode.List;
         if (project is { IsSavedFilter: false })
         {
-            mode = _app.Settings.Current.ProjectViews.GetValueOrDefault(project.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)) switch
+            var saved = _startMode ?? _app.Settings.Current.ProjectViews.GetValueOrDefault(project.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _startMode = null;
+            mode = saved switch
             {
-                "kanban" when project.KanbanViewId > 0 => Mode.Kanban,
+                "kanban" => Mode.Kanban,
                 "calendar" => Mode.Calendar,
                 _ => Mode.List,
             };
