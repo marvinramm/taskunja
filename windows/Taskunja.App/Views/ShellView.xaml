@@ -193,17 +193,27 @@
                     </Border>
 
                     <StackPanel x:Name="Toolbar" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
-                        <SelectorBar x:Name="ModeBar" Visibility="Collapsed" SelectionChanged="ModeBar_SelectionChanged" Margin="0,-4,8,0">
-                            <SelectorBarItem x:Name="ModeList" Text="{x:Bind svc:L.S('win_list')}" IsSelected="True">
-                                <SelectorBarItem.Icon><FontIcon Glyph="&#xE8FD;" /></SelectorBarItem.Icon>
-                            </SelectorBarItem>
-                            <SelectorBarItem x:Name="ModeKanban" Text="{x:Bind svc:L.S('win_kanban')}">
-                                <SelectorBarItem.Icon><FontIcon Glyph="&#xF0E2;" /></SelectorBarItem.Icon>
-                            </SelectorBarItem>
-                            <SelectorBarItem x:Name="ModeCalendar" Text="{x:Bind svc:L.S('win_calendar')}">
-                                <SelectorBarItem.Icon><FontIcon Glyph="&#xE8BF;" /></SelectorBarItem.Icon>
-                            </SelectorBarItem>
-                        </SelectorBar>
+                        <!-- List / Kanban / Calendar (toggle buttons: only real clicks change the view) -->
+                        <StackPanel x:Name="ModeBar" Orientation="Horizontal" Spacing="2" Visibility="Collapsed" Margin="0,0,8,0">
+                            <ToggleButton x:Name="ModeList" Click="Mode_Click" IsChecked="True" AutomationProperties.Name="{x:Bind svc:L.S('view_list')}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8FD;" FontSize="14" />
+                                    <TextBlock Text="{x:Bind svc:L.S('win_list')}" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="ModeKanban" Click="Mode_Click" AutomationProperties.Name="{x:Bind svc:L.S('view_kanban')}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xF0E2;" FontSize="14" />
+                                    <TextBlock Text="{x:Bind svc:L.S('win_kanban')}" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="ModeCalendar" Click="Mode_Click" AutomationProperties.Name="{x:Bind svc:L.S('win_calendar')}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8BF;" FontSize="14" />
+                                    <TextBlock Text="{x:Bind svc:L.S('win_calendar')}" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </StackPanel>
                         <ToggleButton x:Name="ShowDoneToggle" Click="ShowDone_Click" Visibility="Collapsed" ToolTipService.ToolTip="{x:Bind svc:L.S('show_done')}">
                             <FontIcon Glyph="&#xE930;" FontSize="16" />
                         </ToggleButton>

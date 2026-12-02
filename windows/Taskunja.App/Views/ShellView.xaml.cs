@@ -24,7 +24,6 @@ public sealed partial class ShellView : UserControl
     private string _navSignature = "";
     private Action? _undo;
     private bool _suppressSelection;
-    private bool _suppressMode;
     private TaskRow? _menuRow;
 
     private enum Mode { List, Kanban, Calendar }
@@ -289,9 +288,7 @@ public sealed partial class ShellView : UserControl
     private void SetMode(Mode mode, bool remember)
     {
         _mode = mode;
-        _suppressMode = true;
-        ModeBar.SelectedItem = mode switch { Mode.Kanban => ModeKanban, Mode.Calendar => ModeCalendar, _ => ModeList };
-        _suppressMode = false;
+        SyncModeButtons();
 
         var project = Vm.CurrentProject;
         if (remember && project is { IsSavedFilter: false })
@@ -304,11 +301,18 @@ public sealed partial class ShellView : UserControl
         else if (mode == Mode.Calendar) CalendarBoard.Show(project is { IsSavedFilter: false } ? project.Id : 0);
     }
 
-    private void ModeBar_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    private void SyncModeButtons()
     {
-        if (_suppressMode) return;
-        var mode = sender.SelectedItem == ModeKanban ? Mode.Kanban : sender.SelectedItem == ModeCalendar ? Mode.Calendar : Mode.List;
+        ModeList.IsChecked = _mode == Mode.List;
+        ModeKanban.IsChecked = _mode == Mode.Kanban;
+        ModeCalendar.IsChecked = _mode == Mode.Calendar;
+    }
+
+    private void Mode_Click(object sender, RoutedEventArgs e)
+    {
+        var mode = sender == ModeKanban ? Mode.Kanban : sender == ModeCalendar ? Mode.Calendar : Mode.List;
         if (mode != _mode) SetMode(mode, remember: true);
+        else SyncModeButtons(); // clicking the active button keeps it checked
     }
 
     // ---- Today card and Upcoming week strip -----------------------------------------------
