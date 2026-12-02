@@ -75,6 +75,9 @@ public sealed partial class ShellView : UserControl
             var view = Program.Options.GetValueOrDefault("view", "today");
             if (view == "settings") Nav.SelectedItem = Nav.SettingsItem;
             else Nav.SelectedItem = FindNav(Nav.MenuItems, view) ?? TodayItem;
+            // --mode=list|kanban|calendar for project views (demo/screenshots)
+            if (Program.Options.TryGetValue("mode", out var mode) && Vm.CurrentProject is not null)
+                SetMode(mode switch { "kanban" => Mode.Kanban, "calendar" => Mode.Calendar, _ => Mode.List }, remember: false);
             if (Program.Options.TryGetValue("open", out var open) && long.TryParse(open, out var id)) OpenDetail(id);
             TaskList.Focus(FocusState.Programmatic); // no keyboard focus ring on the menu button at start
         };

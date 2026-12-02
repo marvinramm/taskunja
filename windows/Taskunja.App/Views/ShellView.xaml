@@ -146,7 +146,6 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -222,14 +221,16 @@
                 </Grid>
 
                 <!-- Upcoming: week strip like on Android -->
-                <ScrollViewer x:Name="WeekStripScroller" Grid.Row="1" Visibility="Collapsed" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden"
-                              VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-2">
-                    <StackPanel x:Name="WeekStrip" Orientation="Horizontal" Spacing="6" Padding="0,0,0,2" />
-                </ScrollViewer>
+                <StackPanel Grid.Row="1" Spacing="12">
+                    <ScrollViewer x:Name="WeekStripScroller" Visibility="Collapsed" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,-2">
+                        <StackPanel x:Name="WeekStrip" Orientation="Horizontal" Spacing="6" Padding="0,0,0,2" />
+                    </ScrollViewer>
 
-                <views:QuickAddBox x:Name="QuickAdd" Grid.Row="2" />
+                    <views:QuickAddBox x:Name="QuickAdd" />
+                </StackPanel>
 
-                <ListView x:Name="TaskList" Grid.Row="3" ItemsSource="{x:Bind Vm.Rows, Mode=OneWay}" ItemTemplateSelector="{StaticResource RowSelector}"
+                <ListView x:Name="TaskList" Grid.Row="2" ItemsSource="{x:Bind Vm.Rows, Mode=OneWay}" ItemTemplateSelector="{StaticResource RowSelector}"
                           SelectionMode="Single" SelectionChanged="TaskList_SelectionChanged" KeyDown="TaskList_KeyDown"
                           Padding="0,0,0,24" Margin="-12,0,-12,0">
                     <!-- No add/entrance animations: switching projects shows the list at once -->
@@ -244,18 +245,18 @@
                     </ListView.ItemContainerStyle>
                 </ListView>
 
-                <StackPanel x:Name="EmptyState" Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Visibility="Collapsed">
+                <StackPanel x:Name="EmptyState" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE930;" FontSize="48" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                     <TextBlock x:Name="EmptyTitle" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
                     <TextBlock x:Name="EmptySubtitle" Style="{StaticResource BodyTextBlockStyle}" TextAlignment="Center" MaxWidth="360"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
                 </StackPanel>
 
-                <views:KanbanView x:Name="Kanban" Grid.Row="3" Visibility="Collapsed" Margin="-4,0,-32,0" />
+                <views:KanbanView x:Name="Kanban" Grid.Row="2" Visibility="Collapsed" Margin="-4,0,-32,0" />
 
-                <views:TaskCalendar x:Name="CalendarBoard" Grid.Row="3" Visibility="Collapsed" Margin="-2,0,-2,0" />
+                <views:TaskCalendar x:Name="CalendarBoard" Grid.Row="2" Visibility="Collapsed" Margin="-2,0,-2,0" />
 
-                <InfoBar x:Name="UndoBar" Grid.Row="4" IsOpen="False" Severity="Informational" Margin="0,0,0,12" IsClosable="True">
+                <InfoBar x:Name="UndoBar" Grid.Row="3" IsOpen="False" Severity="Informational" Margin="0,0,0,12" IsClosable="True">
                     <InfoBar.ActionButton>
                         <Button Content="{x:Bind svc:L.S('undo')}" Click="Undo_Click" />
                     </InfoBar.ActionButton>
