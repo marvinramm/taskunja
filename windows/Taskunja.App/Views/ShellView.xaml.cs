@@ -57,6 +57,8 @@ public sealed partial class ShellView : UserControl
         CalendarBoard.Rescheduled += (message, undo) => ShowUndo(message, undo);
         CalendarBoard.Created += _ => ShowUndo(L.S("task_created"), null);
 
+        // Window wide shortcuts: without this WinUI shows "Ctrl+N" as a tooltip wherever the mouse rests.
+        KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
         AddAccelerator(VirtualKey.N, VirtualKeyModifiers.Control, () => QuickAdd.FocusInput());
         AddAccelerator(VirtualKey.F, VirtualKeyModifiers.Control, () => SearchBox.Focus(FocusState.Keyboard));
         AddAccelerator(VirtualKey.F5, VirtualKeyModifiers.None, () => _ = _app.SyncNowAsync());
