@@ -238,6 +238,22 @@ Prioriteit: !1 … !5</value></data>
   <data name="shortcut_today" xml:space="preserve"><value>Vandaag</value></data>
   <data name="shortcut_upcoming" xml:space="preserve"><value>Binnenkort</value></data>
   <data name="shortcut_search" xml:space="preserve"><value>Zoeken</value></data>
+  <data name="project_favorite_add" xml:space="preserve"><value>Toevoegen aan favorieten</value></data>
+  <data name="project_favorite_remove" xml:space="preserve"><value>Verwijderen uit favorieten</value></data>
+  <data name="project_edit" xml:space="preserve"><value>Project bewerken</value></data>
+  <data name="project_archive" xml:space="preserve"><value>Archiveren</value></data>
+  <data name="project_archived" xml:space="preserve"><value>Project gearchiveerd</value></data>
+  <data name="project_delete_title" xml:space="preserve"><value>Project verwijderen?</value></data>
+  <data name="project_delete_text" xml:space="preserve"><value>‘{0}’ en alle taken erin worden ook op de server verwijderd.</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>Project verwijderd</value></data>
+  <data name="project_saved" xml:space="preserve"><value>Project opgeslagen</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="update_available_title" xml:space="preserve"><value>Update beschikbaar</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} is beschikbaar – nu downloaden en installeren.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Nu installeren</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Taskunja {0} wordt gedownload…</value></data>
+  <data name="update_ready" xml:space="preserve"><value>Taskunja {0} gedownload – tik om te installeren</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Update mislukt: {0}</value></data>
   <data name="win_tray_open" xml:space="preserve"><value>Taskunja openen</value></data>
   <data name="win_tray_exit" xml:space="preserve"><value>Afsluiten</value></data>
   <data name="win_still_running" xml:space="preserve"><value>Taskunja blijft in het systeemvak draaien zodat herinneringen op tijd komen.</value></data>

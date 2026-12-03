@@ -219,6 +219,22 @@ public sealed class VikunjaClient
     public async Task<ProjectDto> CreateProjectAsync(ProjectCreate body, CancellationToken ct = default) =>
         await ReadAsync(await SendAsync(HttpMethod.Put, "projects", Json(body, ApiJson.Default.ProjectCreate), ct).ConfigureAwait(false), ApiJson.Default.ProjectDto, ct).ConfigureAwait(false);
 
+    /// <summary>
+    /// Changes a project: loads the current server copy, applies <paramref name="change"/> and sends the whole
+    /// object back, so fields Taskunja does not know (description, identifier, …) are kept.
+    /// </summary>
+    public async Task<ProjectDto> UpdateProjectAsync(long id, Action<JsonObject> change, CancellationToken ct = default)
+    {
+        var current = await GetElementAsync($"projects/{id}", ct).ConfigureAwait(false);
+        var body = JsonObject.Create(current) ?? throw new ApiException(System.Net.HttpStatusCode.NotFound, $"Project {id} not found");
+        change(body);
+        return await ReadAsync(await SendAsync(HttpMethod.Post, $"projects/{id}", Json(body), ct).ConfigureAwait(false), ApiJson.Default.ProjectDto, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Deletes a project with all its tasks and child projects.</summary>
+    public async Task DeleteProjectAsync(long id, CancellationToken ct = default) =>
+        (await SendAsync(HttpMethod.Delete, $"projects/{id}", null, ct).ConfigureAwait(false)).Dispose();
+
     public Task<List<ProjectViewDto>> ProjectViewsAsync(long projectId, CancellationToken ct = default) =>
         GetAsync($"projects/{projectId}/views", ApiJson.Default.ListProjectViewDto, ct);
 

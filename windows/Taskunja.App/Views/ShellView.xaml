@@ -18,28 +18,9 @@
             </Border>
         </DataTemplate>
 
-        <!-- One context menu shared by all rows (creating a menu per row made long lists slow) -->
-        <MenuFlyout x:Key="RowMenu" Opening="RowMenu_Opening">
-            <MenuFlyoutItem Text="{x:Bind svc:L.S('action_done')}" Click="Ctx_Done">
-                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE73E;" /></MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
-            <MenuFlyoutItem Text="{x:Bind svc:L.S('tab_today')}" Click="Ctx_Today">
-                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8D1;" /></MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
-            <MenuFlyoutItem Text="{x:Bind svc:L.S('tomorrow')}" Click="Ctx_Tomorrow">
-                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE787;" /></MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
-            <MenuFlyoutItem Text="{x:Bind svc:L.S('favorite')}" Click="Ctx_Favorite">
-                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE734;" /></MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
-            <MenuFlyoutSeparator />
-            <MenuFlyoutItem Text="{x:Bind svc:L.S('delete')}" Click="Ctx_Delete">
-                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
-        </MenuFlyout>
-
+        <!-- Context menu: one shared menu, opened from TaskList.ContextRequested (right click, press and hold, Shift+F10) -->
         <DataTemplate x:Key="TaskTemplate" x:DataType="vm:TaskRow">
-            <Grid Padding="0,7,0,7" ColumnSpacing="10" Background="Transparent" ContextFlyout="{StaticResource RowMenu}">
+            <Grid Padding="0,7,0,7" ColumnSpacing="10" Background="Transparent">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -99,7 +80,8 @@
 
     <NavigationView x:Name="Nav" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" IsSettingsVisible="True"
                     OpenPaneLength="268" CompactModeThresholdWidth="760" ExpandedModeThresholdWidth="1000"
-                    SelectionChanged="Nav_SelectionChanged" ItemInvoked="Nav_ItemInvoked" IsTitleBarAutoPaddingEnabled="False">
+                    SelectionChanged="Nav_SelectionChanged" ItemInvoked="Nav_ItemInvoked" IsTitleBarAutoPaddingEnabled="False"
+                    ContextRequested="Nav_ContextRequested">
         <NavigationView.AutoSuggestBox>
             <AutoSuggestBox x:Name="SearchBox" QueryIcon="Find" PlaceholderText="{x:Bind svc:L.S('search_hint')}"
                             TextChanged="Search_TextChanged" QuerySubmitted="Search_QuerySubmitted" />
@@ -242,6 +224,7 @@
 
                 <ListView x:Name="TaskList" Grid.Row="2" ItemsSource="{x:Bind Vm.Rows, Mode=OneWay}" ItemTemplateSelector="{StaticResource RowSelector}"
                           SelectionMode="Single" SelectionChanged="TaskList_SelectionChanged" KeyDown="TaskList_KeyDown"
+                          ContextRequested="TaskList_ContextRequested"
                           Padding="0,0,0,24" Margin="-12,0,-12,0">
                     <!-- No add/entrance animations: switching projects shows the list at once -->
                     <ListView.ItemContainerTransitions>

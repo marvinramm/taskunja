@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 
 object Notifications {
     const val CHANNEL_REMINDERS = "reminders"
+    const val CHANNEL_UPDATES = "updates"
     const val EXTRA_TASK_ID = "io.github.marvinramm.taskunja.TASK_ID"
 
     fun createChannels(context: Context) {
@@ -36,6 +37,9 @@ object Notifications {
             NotificationChannel(CHANNEL_REMINDERS, context.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.channel_reminders_desc)
             }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_UPDATES, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT)
         )
     }
 

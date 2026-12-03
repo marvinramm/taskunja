@@ -255,6 +255,25 @@ S = [
 ("shortcut_today", "Today", "Heute", "Hoy", "Aujourd'hui", "Oggi", "Vandaag", "Hoje", "Dziś"),
 ("shortcut_upcoming", "Upcoming", "Demnächst", "Próximas", "À venir", "In arrivo", "Binnenkort", "Próximas", "Nadchodzące"),
 ("shortcut_search", "Search", "Suche", "Buscar", "Recherche", "Cerca", "Zoeken", "Buscar", "Szukaj"),
+# Project context menu (long press / right click)
+("project_favorite_add", "Add to favorites", "Zu Favoriten hinzufügen", "Añadir a favoritos", "Ajouter aux favoris", "Aggiungi ai preferiti", "Toevoegen aan favorieten", "Adicionar aos favoritos", "Dodaj do ulubionych"),
+("project_favorite_remove", "Remove from favorites", "Aus Favoriten entfernen", "Quitar de favoritos", "Retirer des favoris", "Rimuovi dai preferiti", "Verwijderen uit favorieten", "Remover dos favoritos", "Usuń z ulubionych"),
+("project_edit", "Edit project", "Projekt bearbeiten", "Editar proyecto", "Modifier le projet", "Modifica progetto", "Project bewerken", "Editar projeto", "Edytuj projekt"),
+("project_archive", "Archive", "Archivieren", "Archivar", "Archiver", "Archivia", "Archiveren", "Arquivar", "Archiwizuj"),
+("project_archived", "Project archived", "Projekt archiviert", "Proyecto archivado", "Projet archivé", "Progetto archiviato", "Project gearchiveerd", "Projeto arquivado", "Projekt zarchiwizowany"),
+("project_delete_title", "Delete project?", "Projekt löschen?", "¿Eliminar proyecto?", "Supprimer le projet ?", "Eliminare il progetto?", "Project verwijderen?", "Excluir projeto?", "Usunąć projekt?"),
+("project_delete_text", "“%s” and all of its tasks will be deleted on the server as well.", "„%s“ und alle Aufgaben darin werden auch auf dem Server gelöscht.", "«%s» y todas sus tareas también se eliminarán en el servidor.", "« %s » et toutes ses tâches seront aussi supprimés sur le serveur.", "«%s» e tutte le sue attività verranno eliminati anche sul server.", "‘%s’ en alle taken erin worden ook op de server verwijderd.", "“%s” e todas as suas tarefas também serão excluídos no servidor.", "„%s” i wszystkie jego zadania zostaną usunięte także na serwerze."),
+("project_deleted", "Project deleted", "Projekt gelöscht", "Proyecto eliminado", "Projet supprimé", "Progetto eliminato", "Project verwijderd", "Projeto excluído", "Projekt usunięty"),
+("project_saved", "Project saved", "Projekt gespeichert", "Proyecto guardado", "Projet enregistré", "Progetto salvato", "Project opgeslagen", "Projeto salvo", "Projekt zapisany"),
+
+# App updates
+("channel_updates", "Updates", "Updates", "Actualizaciones", "Mises à jour", "Aggiornamenti", "Updates", "Atualizações", "Aktualizacje"),
+("update_available_title", "Update available", "Update verfügbar", "Actualización disponible", "Mise à jour disponible", "Aggiornamento disponibile", "Update beschikbaar", "Atualização disponível", "Dostępna aktualizacja"),
+("update_available_text", "Taskunja %s is available – download and install it now.", "Taskunja %s ist da – jetzt herunterladen und installieren.", "Taskunja %s ya está disponible: descárgala e instálala ahora.", "Taskunja %s est disponible – télécharge-la et installe-la maintenant.", "Taskunja %s è disponibile: scaricala e installala ora.", "Taskunja %s is beschikbaar – nu downloaden en installeren.", "O Taskunja %s está disponível – baixe e instale agora.", "Taskunja %s jest dostępna – pobierz i zainstaluj teraz."),
+("update_install", "Install now", "Jetzt installieren", "Instalar ahora", "Installer maintenant", "Installa ora", "Nu installeren", "Instalar agora", "Zainstaluj teraz"),
+("update_downloading", "Downloading Taskunja %s…", "Taskunja %s wird heruntergeladen…", "Descargando Taskunja %s…", "Téléchargement de Taskunja %s…", "Download di Taskunja %s…", "Taskunja %s wordt gedownload…", "Baixando o Taskunja %s…", "Pobieranie Taskunja %s…"),
+("update_ready", "Taskunja %s downloaded – tap to install", "Taskunja %s heruntergeladen – zum Installieren tippen", "Taskunja %s descargada: toca para instalar", "Taskunja %s téléchargée – touche pour installer", "Taskunja %s scaricata: tocca per installare", "Taskunja %s gedownload – tik om te installeren", "Taskunja %s baixado – toque para instalar", "Pobrano Taskunja %s – dotknij, aby zainstalować"),
+("update_failed", "Update failed: %s", "Update fehlgeschlagen: %s", "Error al actualizar: %s", "Échec de la mise à jour : %s", "Aggiornamento non riuscito: %s", "Update mislukt: %s", "Falha na atualização: %s", "Aktualizacja nie powiodła się: %s"),
 ]
 
 # Plurals: key -> lang -> {quantity: text}

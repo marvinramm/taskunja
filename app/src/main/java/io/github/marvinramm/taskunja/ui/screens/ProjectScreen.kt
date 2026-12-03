@@ -173,6 +173,7 @@ fun ProjectScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarH
     val settings by vm.settings.collectAsStateWithLifecycle()
     val byId = remember(projects) { projects.associateBy { it.id } }
     var sortMenu by remember { mutableStateOf(false) }
+    var projectMenu by remember { mutableStateOf(false) }
     var showQuickAdd by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(project?.id) { if (project != null && (pvm.isFilter || showDone)) pvm.refresh() }
@@ -239,6 +240,13 @@ fun ProjectScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarH
                                     tint = if (showDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        }
+                    }
+                    val current = project
+                    if (current != null && current.id > 0) {
+                        Box {
+                            IconButton(onClick = { projectMenu = true }) { Icon(Icons.Outlined.MoreVert, null) }
+                            ProjectMenu(current, expanded = projectMenu, onDismiss = { projectMenu = false }, vm = vm, onRemoved = { nav.popBackStack() })
                         }
                     }
                 },

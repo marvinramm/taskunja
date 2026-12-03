@@ -238,6 +238,22 @@ Prioridad: !1 … !5</value></data>
   <data name="shortcut_today" xml:space="preserve"><value>Hoy</value></data>
   <data name="shortcut_upcoming" xml:space="preserve"><value>Próximas</value></data>
   <data name="shortcut_search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="project_favorite_add" xml:space="preserve"><value>Añadir a favoritos</value></data>
+  <data name="project_favorite_remove" xml:space="preserve"><value>Quitar de favoritos</value></data>
+  <data name="project_edit" xml:space="preserve"><value>Editar proyecto</value></data>
+  <data name="project_archive" xml:space="preserve"><value>Archivar</value></data>
+  <data name="project_archived" xml:space="preserve"><value>Proyecto archivado</value></data>
+  <data name="project_delete_title" xml:space="preserve"><value>¿Eliminar proyecto?</value></data>
+  <data name="project_delete_text" xml:space="preserve"><value>«{0}» y todas sus tareas también se eliminarán en el servidor.</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>Proyecto eliminado</value></data>
+  <data name="project_saved" xml:space="preserve"><value>Proyecto guardado</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>Actualizaciones</value></data>
+  <data name="update_available_title" xml:space="preserve"><value>Actualización disponible</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} ya está disponible: descárgala e instálala ahora.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Instalar ahora</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Descargando Taskunja {0}…</value></data>
+  <data name="update_ready" xml:space="preserve"><value>Taskunja {0} descargada: toca para instalar</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Error al actualizar: {0}</value></data>
   <data name="win_tray_open" xml:space="preserve"><value>Abrir Taskunja</value></data>
   <data name="win_tray_exit" xml:space="preserve"><value>Salir</value></data>
   <data name="win_still_running" xml:space="preserve"><value>Taskunja sigue en el área de notificación para que los recordatorios lleguen a tiempo.</value></data>

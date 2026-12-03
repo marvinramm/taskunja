@@ -454,18 +454,151 @@ public sealed partial class ShellView : UserControl
     /// <summary>Row the shared context menu was opened for.</summary>
     private TaskRow? RowOf(object sender) => _menuRow;
 
-    private void RowMenu_Opening(object? sender, object e)
+    private MenuFlyout? _rowMenu;
+    private MenuFlyoutItem? _rowFavoriteItem;
+
+    private static MenuFlyoutItem MenuItem(string text, string glyph, RoutedEventHandler click)
     {
-        _menuRow = null;
-        if ((sender as MenuFlyout)?.Target is not FrameworkElement target) return;
-        _menuRow = target.DataContext as TaskRow;
-        // Fallback: find the list item container
-        DependencyObject? node = target;
-        while (_menuRow is null && node is not null)
+        var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
+        item.Click += click;
+        return item;
+    }
+
+    /// <summary>One menu shared by all task rows (a menu per row made long lists slow).</summary>
+    private MenuFlyout RowMenu()
+    {
+        if (_rowMenu is not null) return _rowMenu;
+        _rowFavoriteItem = MenuItem(L.S("favorite"), "", Ctx_Favorite);
+        _rowMenu = new MenuFlyout();
+        _rowMenu.Items.Add(MenuItem(L.S("action_done"), "", Ctx_Done));
+        _rowMenu.Items.Add(MenuItem(L.S("tab_today"), "", Ctx_Today));
+        _rowMenu.Items.Add(MenuItem(L.S("tomorrow"), "", Ctx_Tomorrow));
+        _rowMenu.Items.Add(_rowFavoriteItem);
+        _rowMenu.Items.Add(new MenuFlyoutSeparator());
+        _rowMenu.Items.Add(MenuItem(L.S("delete"), "", Ctx_Delete));
+        return _rowMenu;
+    }
+
+    /// <summary>Finds the element of type <typeparamref name="T"/> that contains <paramref name="source"/>.</summary>
+    private static T? Ancestor<T>(object? source, DependencyObject stop) where T : DependencyObject
+    {
+        var node = source as DependencyObject;
+        while (node is not null && node != stop)
         {
-            if (node is ListViewItem item) _menuRow = TaskList.ItemFromContainer(item) as TaskRow;
+            if (node is T match) return match;
             node = VisualTreeHelper.GetParent(node);
         }
+        return null;
+    }
+
+    /// <summary>Right click, press and hold, Shift+F10 or the menu key on a task row.</summary>
+    private void TaskList_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        var container = Ancestor<ListViewItem>(args.OriginalSource, TaskList);
+        if (container is null || TaskList.ItemFromContainer(container) is not TaskRow row) return;
+        args.Handled = true;
+        _menuRow = row;
+        var menu = RowMenu();
+        _rowFavoriteItem!.Icon = new FontIcon { Glyph = row.Task.IsFavorite ? "" : "" };
+        if (args.TryGetPosition(container, out var point)) menu.ShowAt(container, new FlyoutShowOptions { Position = point });
+        else menu.ShowAt(container);
+    }
+
+    // ---- project context menu (navigation pane) --------------------------------------------
+
+    private void Nav_ContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        var item = Ancestor<NavigationViewItem>(args.OriginalSource, Nav);
+        if (item?.Tag is not string tag || !tag.StartsWith("p:") || !long.TryParse(tag[2..], out var id) || id <= 0) return;
+        if (_app.Repo.GetProject(id) is not { } project) return;
+        args.Handled = true;
+
+        var menu = new MenuFlyout();
+        menu.Items.Add(MenuItem(L.S("win_open"), "", (_, _) => Nav.SelectedItem = item));
+        menu.Items.Add(MenuItem(L.S(project.IsFavorite ? "project_favorite_remove" : "project_favorite_add"), project.IsFavorite ? "" : "",
+            (_, _) => _ = UpdateProjectAsync(project, null, b => b["is_favorite"] = !project.IsFavorite)));
+        menu.Items.Add(MenuItem(L.S("project_edit"), "", (_, _) => _ = EditProjectAsync(project)));
+        menu.Items.Add(MenuItem(L.S("project_archive"), "", (_, _) => _ = UpdateProjectAsync(project, L.S("project_archived"), b => b["is_archived"] = true)));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(MenuItem(L.S("delete"), "", (_, _) => _ = DeleteProjectAsync(project)));
+        if (args.TryGetPosition(item, out var point)) menu.ShowAt(item, new FlyoutShowOptions { Position = point });
+        else menu.ShowAt(item);
+    }
+
+    private async Task UpdateProjectAsync(Project project, string? doneMessage, Action<System.Text.Json.Nodes.JsonObject> change)
+    {
+        if (_app.Client() is not { } api) return;
+        try
+        {
+            var updated = await api.UpdateProjectAsync(project.Id, change);
+            var mapped = Mapping.ToProject(updated);
+            // The update response carries no views – keep the known ones.
+            if (updated.Views is null) mapped = mapped with { ListViewId = project.ListViewId, KanbanViewId = project.KanbanViewId, DoneBucketId = project.DoneBucketId };
+            if (mapped.IsArchived) RemoveProjectLocally(project.Id);
+            else _app.Repo.AddProject(mapped);
+            if (doneMessage is not null) ShowUndo(doneMessage, null);
+        }
+        catch (Exception ex) { ShowUndo(AppServices.ErrorText(ex), null); }
+    }
+
+    private void RemoveProjectLocally(long id)
+    {
+        var shown = Vm.CurrentProject?.Id;
+        var removed = _app.Repo.RemoveProject(id);
+        if (shown is { } s && removed.Contains(s)) Nav.SelectedItem = TodayItem;
+    }
+
+    private async Task EditProjectAsync(Project project)
+    {
+        var title = new TextBox { Header = L.S("title"), Text = project.Title };
+        var colors = new GridView { SelectionMode = ListViewSelectionMode.Single, Header = L.S("color") };
+        foreach (var hex in Palette.Swatches)
+        {
+            var swatch = new GridViewItem { Tag = hex, Content = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Palette.Brush(hex) } };
+            colors.Items.Add(swatch);
+            if (string.Equals(hex.TrimStart('#'), project.HexColor.TrimStart('#'), StringComparison.OrdinalIgnoreCase)) colors.SelectedItem = swatch;
+        }
+        var panel = new StackPanel { Spacing = 12 };
+        panel.Children.Add(title);
+        panel.Children.Add(colors);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L.S("project_edit"),
+            Content = panel,
+            PrimaryButtonText = L.S("save"),
+            CloseButtonText = L.S("cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(title.Text)) return;
+        var hexColor = ((colors.SelectedItem as GridViewItem)?.Tag as string ?? project.HexColor).TrimStart('#');
+        await UpdateProjectAsync(project, L.S("project_saved"), b =>
+        {
+            b["title"] = title.Text.Trim();
+            b["hex_color"] = hexColor;
+        });
+    }
+
+    private async Task DeleteProjectAsync(Project project)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L.S("project_delete_title"),
+            Content = L.F("project_delete_text", project.Title),
+            PrimaryButtonText = L.S("delete"),
+            CloseButtonText = L.S("cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (_app.Client() is not { } api) return;
+        try
+        {
+            await api.DeleteProjectAsync(project.Id);
+            RemoveProjectLocally(project.Id);
+            ShowUndo(L.S("project_deleted"), null);
+        }
+        catch (Exception ex) { ShowUndo(AppServices.ErrorText(ex), null); }
     }
 
     private void Ctx_Done(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) ToggleDone(r); }
