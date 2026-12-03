@@ -4,6 +4,17 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,13 +117,23 @@ fun TaskRowContent(
     onToggle: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val variant = MaterialTheme.colorScheme.onSurfaceVariant
+    val haptics = LocalHapticFeedback.current
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick?.let { action ->
+                    {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        action()
+                    }
+                },
+            )
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -170,8 +191,48 @@ fun TaskRowContent(
     }
 }
 
+/** Actions of the long press menu of a task row. */
+class TaskMenuActions(
+    val onToday: () -> Unit,
+    val onTomorrow: () -> Unit,
+    val onFavorite: () -> Unit,
+    val onDelete: () -> Unit,
+)
+
+@Composable
+private fun TaskMenu(task: TaskEntity, expanded: Boolean, onDismiss: () -> Unit, onToggle: () -> Unit, actions: TaskMenuActions) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.action_done)) },
+            leadingIcon = { Icon(Icons.Filled.Check, null) },
+            onClick = { onDismiss(); onToggle() },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.tab_today)) },
+            leadingIcon = { Icon(Icons.Outlined.Today, null) },
+            onClick = { onDismiss(); actions.onToday() },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.tomorrow)) },
+            leadingIcon = { Icon(Icons.Outlined.Event, null) },
+            onClick = { onDismiss(); actions.onTomorrow() },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.favorite)) },
+            leadingIcon = { Icon(if (task.isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline, null) },
+            onClick = { onDismiss(); actions.onFavorite() },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+            leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            onClick = { onDismiss(); actions.onDelete() },
+        )
+    }
+}
+
 /**
  * Task row with swipe gestures: swipe right = done, swipe left = move to tomorrow.
+ * A long press opens a menu with more actions.
  */
 @Composable
 fun SwipeTaskItem(
@@ -182,7 +243,9 @@ fun SwipeTaskItem(
     onTomorrow: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    menuActions: TaskMenuActions? = null,
 ) {
+    var menu by remember { mutableStateOf(false) }
     val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             when (value) {
@@ -214,7 +277,13 @@ fun SwipeTaskItem(
             }
         },
     ) {
-        TaskRowContent(task, projectName, projectColor, onToggle, onClick)
+        Box {
+            TaskRowContent(
+                task, projectName, projectColor, onToggle, onClick,
+                onLongClick = if (menuActions != null) ({ menu = true }) else null,
+            )
+            if (menuActions != null) TaskMenu(task, menu, onDismiss = { menu = false }, onToggle = onToggle, actions = menuActions)
+        }
     }
 }
 

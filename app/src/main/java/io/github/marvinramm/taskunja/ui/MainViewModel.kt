@@ -3,6 +3,7 @@ package io.github.marvinramm.taskunja.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.marvinramm.taskunja.R
 import io.github.marvinramm.taskunja.container
 import io.github.marvinramm.taskunja.data.local.LabelEntity
 import io.github.marvinramm.taskunja.data.local.ProjectEntity
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonPrimitive
 import java.time.LocalDate
 
 sealed interface UiEvent {
@@ -93,6 +95,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .onSuccess(onCreated)
             .onFailure { emit(UiEvent.Message(it.userMessage())) }
     }
+
+    // ---- project actions (long press menu) -------------------------------------------------
+
+    private fun projectAction(done: String?, block: suspend () -> Unit) = viewModelScope.launch {
+        runCatching { block() }
+            .onSuccess { if (done != null) emit(UiEvent.Message(done)) }
+            .onFailure { emit(UiEvent.Message(it.userMessage())) }
+    }
+
+    fun toggleProjectFavorite(p: ProjectEntity) =
+        projectAction(null) { repo.updateProject(p.id, mapOf("is_favorite" to JsonPrimitive(!p.isFavorite))) }
+
+    fun editProject(p: ProjectEntity, title: String, color: String) = projectAction(str(R.string.project_saved)) {
+        repo.updateProject(p.id, mapOf("title" to JsonPrimitive(title), "hex_color" to JsonPrimitive(color.removePrefix("#"))))
+    }
+
+    fun archiveProject(p: ProjectEntity) =
+        projectAction(str(R.string.project_archived)) { repo.updateProject(p.id, mapOf("is_archived" to JsonPrimitive(true))) }
+
+    fun deleteProject(p: ProjectEntity) = projectAction(str(R.string.project_deleted)) { repo.deleteProject(p.id) }
+
+    private fun str(id: Int) = getApplication<Application>().getString(id)
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch {
         val before = settings.value

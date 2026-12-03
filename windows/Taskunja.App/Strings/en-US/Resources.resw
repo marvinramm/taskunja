@@ -238,6 +238,22 @@ Priority: !1 … !5</value></data>
   <data name="shortcut_today" xml:space="preserve"><value>Today</value></data>
   <data name="shortcut_upcoming" xml:space="preserve"><value>Upcoming</value></data>
   <data name="shortcut_search" xml:space="preserve"><value>Search</value></data>
+  <data name="project_favorite_add" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="project_favorite_remove" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="project_edit" xml:space="preserve"><value>Edit project</value></data>
+  <data name="project_archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="project_archived" xml:space="preserve"><value>Project archived</value></data>
+  <data name="project_delete_title" xml:space="preserve"><value>Delete project?</value></data>
+  <data name="project_delete_text" xml:space="preserve"><value>“{0}” and all of its tasks will be deleted on the server as well.</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>Project deleted</value></data>
+  <data name="project_saved" xml:space="preserve"><value>Project saved</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="update_available_title" xml:space="preserve"><value>Update available</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} is available – download and install it now.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Install now</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Downloading Taskunja {0}…</value></data>
+  <data name="update_ready" xml:space="preserve"><value>Taskunja {0} downloaded – tap to install</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Update failed: {0}</value></data>
   <data name="win_tray_open" xml:space="preserve"><value>Open Taskunja</value></data>
   <data name="win_tray_exit" xml:space="preserve"><value>Exit</value></data>
   <data name="win_still_running" xml:space="preserve"><value>Taskunja keeps running in the notification area so reminders arrive on time.</value></data>

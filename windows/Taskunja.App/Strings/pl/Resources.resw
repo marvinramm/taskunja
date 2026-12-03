@@ -238,6 +238,22 @@ Priorytet: !1 … !5</value></data>
   <data name="shortcut_today" xml:space="preserve"><value>Dziś</value></data>
   <data name="shortcut_upcoming" xml:space="preserve"><value>Nadchodzące</value></data>
   <data name="shortcut_search" xml:space="preserve"><value>Szukaj</value></data>
+  <data name="project_favorite_add" xml:space="preserve"><value>Dodaj do ulubionych</value></data>
+  <data name="project_favorite_remove" xml:space="preserve"><value>Usuń z ulubionych</value></data>
+  <data name="project_edit" xml:space="preserve"><value>Edytuj projekt</value></data>
+  <data name="project_archive" xml:space="preserve"><value>Archiwizuj</value></data>
+  <data name="project_archived" xml:space="preserve"><value>Projekt zarchiwizowany</value></data>
+  <data name="project_delete_title" xml:space="preserve"><value>Usunąć projekt?</value></data>
+  <data name="project_delete_text" xml:space="preserve"><value>„{0}” i wszystkie jego zadania zostaną usunięte także na serwerze.</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>Projekt usunięty</value></data>
+  <data name="project_saved" xml:space="preserve"><value>Projekt zapisany</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>Aktualizacje</value></data>
+  <data name="update_available_title" xml:space="preserve"><value>Dostępna aktualizacja</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} jest dostępna – pobierz i zainstaluj teraz.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Zainstaluj teraz</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Pobieranie Taskunja {0}…</value></data>
+  <data name="update_ready" xml:space="preserve"><value>Pobrano Taskunja {0} – dotknij, aby zainstalować</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Aktualizacja nie powiodła się: {0}</value></data>
   <data name="win_tray_open" xml:space="preserve"><value>Otwórz Taskunja</value></data>
   <data name="win_tray_exit" xml:space="preserve"><value>Zakończ</value></data>
   <data name="win_still_running" xml:space="preserve"><value>Taskunja działa dalej w zasobniku, aby przypomnienia przychodziły na czas.</value></data>

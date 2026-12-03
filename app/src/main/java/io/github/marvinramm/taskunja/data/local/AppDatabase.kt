@@ -55,6 +55,10 @@ interface TaskDao {
     @Query("DELETE FROM tasks WHERE id > 0 AND syncStamp != :stamp AND dirty = 0 AND labelsDirty = 0 AND pendingDelete = 0")
     suspend fun deleteStale(stamp: Long)
 
+    /** Tasks of deleted or archived projects (they would only fail to sync). */
+    @Query("DELETE FROM tasks WHERE projectId IN (:projectIds)")
+    suspend fun deleteByProjects(projectIds: List<Long>)
+
     @Query("UPDATE tasks SET dirty = 1 WHERE projectId = :projectId")
     suspend fun markProjectDirty(projectId: Long)
 
@@ -87,6 +91,9 @@ interface ProjectDao {
 
     @Query("DELETE FROM projects WHERE syncStamp != :stamp")
     suspend fun deleteStale(stamp: Long)
+
+    @Query("DELETE FROM projects WHERE id IN (:ids)")
+    suspend fun deleteAll(ids: List<Long>)
 
     @Query("DELETE FROM projects")
     suspend fun clear()

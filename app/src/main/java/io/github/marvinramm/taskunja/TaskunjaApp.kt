@@ -11,6 +11,7 @@ import io.github.marvinramm.taskunja.data.remote.ApiProvider
 import io.github.marvinramm.taskunja.notify.Notifications
 import io.github.marvinramm.taskunja.notify.ReminderScheduler
 import io.github.marvinramm.taskunja.sync.SyncScheduler
+import io.github.marvinramm.taskunja.update.UpdateManager
 import io.github.marvinramm.taskunja.widget.WidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,8 @@ class AppContainer(private val context: Context) {
     val repository = TaskRepository(context, db, apiProvider, settings) { onLocalChange() }
 
     val syncManager = SyncManager(db, apiProvider, settings) { refreshDerivedState() }
+
+    val updates = UpdateManager(context, appScope)
 
     private var refreshJob: Job? = null
 

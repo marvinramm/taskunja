@@ -13,6 +13,7 @@ import io.github.marvinramm.taskunja.notify.Notifications
 import io.github.marvinramm.taskunja.ui.MainViewModel
 import io.github.marvinramm.taskunja.ui.TaskunjaNavHost
 import io.github.marvinramm.taskunja.ui.theme.TaskunjaTheme
+import io.github.marvinramm.taskunja.update.UpdateManager
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
@@ -25,6 +26,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
+        if (savedInstanceState == null) handleUpdateIntent(intent)
+        container.updates.checkOnce()
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
             TaskunjaTheme(settings) {
@@ -42,6 +45,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
+        handleUpdateIntent(intent)
+    }
+
+    /** The update notification was tapped: download and install the new version. */
+    private fun handleUpdateIntent(intent: Intent?) {
+        if (intent?.action == UpdateManager.ACTION_INSTALL_UPDATE) container.updates.install()
     }
 
     override fun onResume() {

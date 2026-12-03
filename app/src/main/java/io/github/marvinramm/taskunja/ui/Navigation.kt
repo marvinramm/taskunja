@@ -26,6 +26,7 @@ import io.github.marvinramm.taskunja.data.local.ProjectEntity
 import io.github.marvinramm.taskunja.data.local.TaskEntity
 import io.github.marvinramm.taskunja.sync.SyncScheduler
 import io.github.marvinramm.taskunja.ui.components.SwipeTaskItem
+import io.github.marvinramm.taskunja.ui.components.TaskMenuActions
 import io.github.marvinramm.taskunja.ui.screens.HomeScreen
 import io.github.marvinramm.taskunja.ui.screens.LoginScreen
 import io.github.marvinramm.taskunja.ui.screens.ProjectScreen
@@ -167,6 +168,12 @@ fun LazyListScope.taskRows(
             onTomorrow = { vm.reschedule(task, LocalDate.now().plusDays(1)) },
             onClick = { nav.navigate(Routes.task(task.id)) },
             modifier = Modifier.animateItem(),
+            menuActions = TaskMenuActions(
+                onToday = { vm.reschedule(task, LocalDate.now()) },
+                onTomorrow = { vm.reschedule(task, LocalDate.now().plusDays(1)) },
+                onFavorite = { vm.toggleFavorite(task) },
+                onDelete = { vm.delete(task) },
+            ),
         )
     }
 }

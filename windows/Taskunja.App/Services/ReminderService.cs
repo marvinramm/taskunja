@@ -43,6 +43,7 @@ public sealed class ReminderService(AppServices app) : IDisposable
             case "done": app.Repo.SetDone(id, true); break;
             case "snooze15": app.Repo.Snooze(id, 15); break;
             case "snooze60": app.Repo.Snooze(id, 60); break;
+            case "update": _ = app.Updates.InstallAsync(); break;
         }
         Invoked?.Invoke(action, id);
     }
@@ -101,10 +102,12 @@ public sealed class ReminderService(AppServices app) : IDisposable
         try { AppNotificationManager.Default.Show(builder.BuildNotification()); } catch (Exception) { }
     }
 
-    public void ShowInfo(string text)
+    public void ShowInfo(string text) => ShowNotification(new AppNotificationBuilder().AddText("Taskunja").AddText(text));
+
+    public void ShowNotification(AppNotificationBuilder builder)
     {
         if (!_registered) return;
-        try { AppNotificationManager.Default.Show(new AppNotificationBuilder().AddText("Taskunja").AddText(text).BuildNotification()); } catch (Exception) { }
+        try { AppNotificationManager.Default.Show(builder.BuildNotification()); } catch (Exception) { }
     }
 
     public void Dispose()

@@ -232,6 +232,32 @@ public sealed class TaskRepository(Store store)
         Changed?.Invoke();
     }
 
+    /// <summary>
+    /// Removes a deleted or archived project, its child projects and their tasks from the local cache.
+    /// Returns the ids of all removed projects.
+    /// </summary>
+    public HashSet<long> RemoveProject(long id)
+    {
+        HashSet<long> ids = [id];
+        List<long> taskIds;
+        lock (_lock)
+        {
+            while (true)
+            {
+                var children = _projects.Where(p => ids.Contains(p.ParentId) && !ids.Contains(p.Id)).Select(p => p.Id).ToList();
+                if (children.Count == 0) break;
+                ids.UnionWith(children);
+            }
+            _projects.RemoveAll(p => ids.Contains(p.Id));
+            taskIds = _tasks.Values.Where(t => ids.Contains(t.ProjectId)).Select(t => t.Id).ToList();
+            foreach (var t in taskIds) _tasks.Remove(t);
+        }
+        store.ReplaceProjects(Projects());
+        foreach (var t in taskIds) store.DeleteTask(t);
+        Changed?.Invoke();
+        return ids;
+    }
+
     public void AddLabel(Label l)
     {
         lock (_lock) { _labels.RemoveAll(x => x.Id == l.Id); _labels.Add(l); }

@@ -31,6 +31,8 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Taskunja.ico"));
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        RootGrid.Loaded += (_, _) => FitTitleBar();
+        RootGrid.SizeChanged += (_, _) => FitTitleBar();
         ApplyAppearance();
         RestorePlacement();
 
@@ -109,6 +111,21 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.ButtonForegroundColor = dark ? Colors.White : Colors.Black;
         AppWindow.TitleBar.ButtonBackgroundColor = Colors.Transparent;
         AppWindow.TitleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+    }
+
+    /// <summary>
+    /// The title bar row must be exactly as high as the system caption buttons (minimize / maximize / close).
+    /// Otherwise their hover highlight hangs over the content below (e.g. the view switcher and sort button).
+    /// </summary>
+    private void FitTitleBar()
+    {
+        var scale = RootGrid.XamlRoot?.RasterizationScale ?? 0;
+        var height = AppWindow.TitleBar.Height;
+        if (scale <= 0 || height <= 0) return;
+        var logical = Math.Ceiling(height / scale);
+        if (Math.Abs(TitleRow.Height.Value - logical) > 0.5) TitleRow.Height = new GridLength(logical);
+        // Keep the drag area and title away from the caption buttons.
+        AppTitleBar.Padding = new Thickness(14, 0, AppWindow.TitleBar.RightInset / scale, 0);
     }
 
     // ---- show / hide ----------------------------------------------------------------------

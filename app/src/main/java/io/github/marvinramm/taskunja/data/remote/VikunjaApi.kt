@@ -49,6 +49,16 @@ interface VikunjaApi {
     @PUT("projects")
     suspend fun createProject(@Body body: ProjectCreate): ProjectDto
 
+    /** Raw project JSON – updates send the full object back so no field gets lost. */
+    @GET("projects/{id}")
+    suspend fun project(@Path("id") id: Long): JsonObject
+
+    @POST("projects/{id}")
+    suspend fun updateProject(@Path("id") id: Long, @Body body: JsonObject): ProjectDto
+
+    @DELETE("projects/{id}")
+    suspend fun deleteProject(@Path("id") id: Long): MessageDto
+
     @GET("projects/{id}/views")
     suspend fun projectViews(@Path("id") id: Long): List<ProjectViewDto>
 

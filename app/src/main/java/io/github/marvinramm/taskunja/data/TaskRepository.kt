@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -165,6 +166,42 @@ class TaskRepository(
         val entity = created.copy(views = views ?: created.views).toEntity(System.currentTimeMillis())
         db.projects().upsertAll(listOf(entity))
         entity
+    }
+
+    /**
+     * Changes a project on the server. The current server copy is loaded first and sent back with the
+     * changes, so fields Taskunja does not know (description, identifier, …) are kept.
+     */
+    suspend fun updateProject(id: Long, changes: Map<String, JsonPrimitive>): ProjectEntity = withContext(Dispatchers.IO) {
+        val current = api.project(id)
+        val updated = api.updateProject(id, JsonObject(current + changes))
+        val local = db.projects().get(id)
+        val entity = updated.toEntity(local?.syncStamp ?: System.currentTimeMillis()).let { e ->
+            // The update response carries no views – keep the known ones.
+            if (local == null || updated.views != null) e
+            else e.copy(listViewId = local.listViewId, kanbanViewId = local.kanbanViewId, doneBucketId = local.doneBucketId)
+        }
+        db.projects().upsertAll(listOf(entity))
+        if (entity.isArchived) removeLocalProjects(id)
+        entity
+    }
+
+    /** Deletes a project (and with it all tasks and child projects) on the server. */
+    suspend fun deleteProject(id: Long) = withContext(Dispatchers.IO) {
+        api.deleteProject(id)
+        removeLocalProjects(id)
+    }
+
+    private suspend fun removeLocalProjects(rootId: Long) {
+        val all = db.projects().all()
+        val ids = mutableSetOf(rootId)
+        var added = true
+        while (added) {
+            added = all.filter { it.parentId in ids && it.id !in ids }.map { it.id }.let { ids.addAll(it) }
+        }
+        tasks.deleteByProjects(ids.toList())
+        db.projects().deleteAll(ids.toList())
+        onLocalChange()
     }
 
     suspend fun createLabel(title: String, hexColor: String): LabelEntity = withContext(Dispatchers.IO) {
