@@ -219,6 +219,12 @@ public sealed class VikunjaClient
     public async Task<ProjectDto> CreateProjectAsync(ProjectCreate body, CancellationToken ct = default) =>
         await ReadAsync(await SendAsync(HttpMethod.Put, "projects", Json(body, ApiJson.Default.ProjectCreate), ct).ConfigureAwait(false), ApiJson.Default.ProjectDto, ct).ConfigureAwait(false);
 
+    public async Task<ProjectDto> UpdateProjectAsync(ProjectUpdate body, CancellationToken ct = default) =>
+        await ReadAsync(await SendAsync(HttpMethod.Post, $"projects/{body.Id}", Json(body, ApiJson.Default.ProjectUpdate), ct).ConfigureAwait(false), ApiJson.Default.ProjectDto, ct).ConfigureAwait(false);
+
+    public async Task DeleteProjectAsync(long id, CancellationToken ct = default) =>
+        (await SendAsync(HttpMethod.Delete, $"projects/{id}", null, ct).ConfigureAwait(false)).Dispose();
+
     public Task<List<ProjectViewDto>> ProjectViewsAsync(long projectId, CancellationToken ct = default) =>
         GetAsync($"projects/{projectId}/views", ApiJson.Default.ListProjectViewDto, ct);
 

@@ -122,6 +122,29 @@ Priorytet: !1 … !5</value></data>
   <data name="progress" xml:space="preserve"><value>Postęp</value></data>
   <data name="color" xml:space="preserve"><value>Kolor</value></data>
   <data name="favorite" xml:space="preserve"><value>Ulubione</value></data>
+  <data name="add_favorite" xml:space="preserve"><value>Dodaj do ulubionych</value></data>
+  <data name="remove_favorite" xml:space="preserve"><value>Usuń z ulubionych</value></data>
+  <data name="mark_undone" xml:space="preserve"><value>Oznacz jako niezrobione</value></data>
+  <data name="edit_project" xml:space="preserve"><value>Edytuj projekt</value></data>
+  <data name="new_subproject" xml:space="preserve"><value>Nowy podprojekt</value></data>
+  <data name="parent_project" xml:space="preserve"><value>Projekt nadrzędny</value></data>
+  <data name="archive_project" xml:space="preserve"><value>Archiwizuj</value></data>
+  <data name="project_archived" xml:space="preserve"><value>„{0}” zarchiwizowano</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>„{0}” usunięto</value></data>
+  <data name="delete_project_title" xml:space="preserve"><value>Usunąć projekt?</value></data>
+  <data name="delete_project_text" xml:space="preserve"><value>„{0}” wraz ze wszystkimi zadaniami i podprojektami zostanie usunięty także na serwerze. Tego nie można cofnąć.</value></data>
+  <data name="project_needs_connection" xml:space="preserve"><value>Zmiana projektów wymaga połączenia z serwerem.</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>Aktualizacje</value></data>
+  <data name="update_available" xml:space="preserve"><value>Dostępna aktualizacja</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} jest gotowa – dotknij, aby pobrać i zainstalować.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Zainstaluj aktualizację {0}</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Pobieranie aktualizacji…</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Aktualizacja nie powiodła się: {0}</value></data>
+  <data name="update_check" xml:space="preserve"><value>Sprawdź aktualizacje</value></data>
+  <data name="update_checking" xml:space="preserve"><value>Sprawdzanie…</value></data>
+  <data name="update_up_to_date" xml:space="preserve"><value>Taskunja jest aktualna</value></data>
+  <data name="update_auto" xml:space="preserve"><value>Szukaj aktualizacji po uruchomieniu</value></data>
+  <data name="update_auto_desc" xml:space="preserve"><value>Jedno powiadomienie na każdą nową wersję w GitHub</value></data>
   <data name="description" xml:space="preserve"><value>Opis</value></data>
   <data name="description_hint" xml:space="preserve"><value>Dodaj notatki…</value></data>
   <data name="attachments_count" xml:space="preserve"><value>Załączniki ({0})</value></data>
@@ -279,6 +302,8 @@ Priorytet: !1 … !5</value></data>
   <data name="win_this_week" xml:space="preserve"><value>Ten tydzień</value></data>
   <data name="win_kanban_unavailable" xml:space="preserve"><value>Ten projekt nie ma widoku Kanban na serwerze.</value></data>
   <data name="win_drag_hint" xml:space="preserve"><value>Przeciągaj karty między kolumnami</value></data>
+  <data name="win_update_text" xml:space="preserve"><value>Taskunja {0} jest gotowa – kliknij, aby pobrać i zainstalować.</value></data>
+  <data name="win_update_installing" xml:space="preserve"><value>Instalowanie aktualizacji – Taskunja uruchomi się ponownie.</value></data>
   <data name="today_summary_one" xml:space="preserve"><value>{0} zadanie na dziś</value></data>
   <data name="today_summary_other" xml:space="preserve"><value>{0} zadań na dziś</value></data>
   <data name="overdue_summary_one" xml:space="preserve"><value>{0} zaległe</value></data>

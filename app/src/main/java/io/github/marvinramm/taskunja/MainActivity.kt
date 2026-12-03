@@ -13,6 +13,9 @@ import io.github.marvinramm.taskunja.notify.Notifications
 import io.github.marvinramm.taskunja.ui.MainViewModel
 import io.github.marvinramm.taskunja.ui.TaskunjaNavHost
 import io.github.marvinramm.taskunja.ui.theme.TaskunjaTheme
+import io.github.marvinramm.taskunja.update.Updater
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
@@ -24,7 +27,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+        if (savedInstanceState == null) handleIntent(intent)
+        // Once per app start, a little later so it never slows down the first screen.
+        container.appScope.launch {
+            delay(8_000)
+            Updater.checkAfterStart(applicationContext)
+        }
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
             TaskunjaTheme(settings) {
@@ -51,6 +59,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         intent ?: return
+        if (intent.action == Updater.ACTION_INSTALL) {
+            vm.installUpdate()
+            return
+        }
         val id = intent.getLongExtra(Notifications.EXTRA_TASK_ID, 0L).takeIf { it != 0L }
             ?: intent.data?.takeIf { it.scheme == "taskunja" && it.host == "task" }?.lastPathSegment?.toLongOrNull()
         if (id != null && id != 0L) pendingTask.longValue = id

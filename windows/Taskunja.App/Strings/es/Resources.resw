@@ -122,6 +122,29 @@ Prioridad: !1 … !5</value></data>
   <data name="progress" xml:space="preserve"><value>Progreso</value></data>
   <data name="color" xml:space="preserve"><value>Color</value></data>
   <data name="favorite" xml:space="preserve"><value>Favorito</value></data>
+  <data name="add_favorite" xml:space="preserve"><value>Añadir a favoritos</value></data>
+  <data name="remove_favorite" xml:space="preserve"><value>Quitar de favoritos</value></data>
+  <data name="mark_undone" xml:space="preserve"><value>Marcar como pendiente</value></data>
+  <data name="edit_project" xml:space="preserve"><value>Editar proyecto</value></data>
+  <data name="new_subproject" xml:space="preserve"><value>Nuevo subproyecto</value></data>
+  <data name="parent_project" xml:space="preserve"><value>Proyecto superior</value></data>
+  <data name="archive_project" xml:space="preserve"><value>Archivar</value></data>
+  <data name="project_archived" xml:space="preserve"><value>«{0}» archivado</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>«{0}» eliminado</value></data>
+  <data name="delete_project_title" xml:space="preserve"><value>¿Eliminar proyecto?</value></data>
+  <data name="delete_project_text" xml:space="preserve"><value>«{0}» y todas sus tareas y subproyectos se eliminarán también en el servidor. No se puede deshacer.</value></data>
+  <data name="project_needs_connection" xml:space="preserve"><value>Para cambiar proyectos se necesita conexión con el servidor.</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>Actualizaciones</value></data>
+  <data name="update_available" xml:space="preserve"><value>Actualización disponible</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} está lista: toca para descargarla e instalarla.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Instalar actualización {0}</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Descargando actualización…</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Error al actualizar: {0}</value></data>
+  <data name="update_check" xml:space="preserve"><value>Buscar actualizaciones</value></data>
+  <data name="update_checking" xml:space="preserve"><value>Comprobando…</value></data>
+  <data name="update_up_to_date" xml:space="preserve"><value>Taskunja está actualizada</value></data>
+  <data name="update_auto" xml:space="preserve"><value>Buscar actualizaciones al iniciar</value></data>
+  <data name="update_auto_desc" xml:space="preserve"><value>Una notificación por cada versión nueva en GitHub</value></data>
   <data name="description" xml:space="preserve"><value>Descripción</value></data>
   <data name="description_hint" xml:space="preserve"><value>Añadir notas…</value></data>
   <data name="attachments_count" xml:space="preserve"><value>Adjuntos ({0})</value></data>
@@ -279,6 +302,8 @@ Prioridad: !1 … !5</value></data>
   <data name="win_this_week" xml:space="preserve"><value>Esta semana</value></data>
   <data name="win_kanban_unavailable" xml:space="preserve"><value>Este proyecto no tiene vista Kanban en el servidor.</value></data>
   <data name="win_drag_hint" xml:space="preserve"><value>Arrastra tarjetas entre columnas</value></data>
+  <data name="win_update_text" xml:space="preserve"><value>Taskunja {0} está lista: haz clic para descargarla e instalarla.</value></data>
+  <data name="win_update_installing" xml:space="preserve"><value>Instalando la actualización: Taskunja se reiniciará sola.</value></data>
   <data name="today_summary_one" xml:space="preserve"><value>{0} tarea hoy</value></data>
   <data name="today_summary_other" xml:space="preserve"><value>{0} tareas hoy</value></data>
   <data name="overdue_summary_one" xml:space="preserve"><value>{0} vencida</value></data>

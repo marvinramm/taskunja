@@ -49,7 +49,19 @@ import io.github.marvinramm.taskunja.ui.components.ColorDot
 import io.github.marvinramm.taskunja.ui.components.ColorPickerRow
 import io.github.marvinramm.taskunja.ui.components.EmptyState
 import io.github.marvinramm.taskunja.ui.components.SectionHeader
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import io.github.marvinramm.taskunja.ui.UiEvent
 
 /** Flattens the project tree into (project, depth) pairs in display order. */
 fun projectTree(projects: List<ProjectEntity>): List<Pair<ProjectEntity, Int>> {
@@ -71,10 +83,10 @@ fun projectTree(projects: List<ProjectEntity>): List<Pair<ProjectEntity, Int>> {
 fun ProjectsTab(vm: MainViewModel, nav: NavHostController) {
     val projects by vm.projects.collectAsStateWithLifecycle()
     val counts by vm.counts.collectAsStateWithLifecycle()
-    var showCreate by rememberSaveable { mutableStateOf(false) }
     val tree = remember(projects) { projectTree(projects) }
     val favorites = remember(projects) { projects.filter { it.isFavorite && it.id > 0 } }
     val filters = remember(projects) { projects.filter { it.id < -1 } }
+    val actions = rememberProjectActions(vm, nav)
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -84,13 +96,13 @@ fun ProjectsTab(vm: MainViewModel, nav: NavHostController) {
             if (favorites.isNotEmpty()) {
                 item(key = "fav-h") { SectionHeader(stringResource(R.string.section_favorites)) }
                 items(favorites, key = { "f${it.id}" }) { p ->
-                    ProjectRow(p, 0, counts[p.id] ?: 0, favorite = true) { nav.navigate(Routes.project(p.id)) }
+                    ProjectRow(p, 0, counts[p.id] ?: 0, actions, favorite = true) { nav.navigate(Routes.project(p.id)) }
                 }
             }
             if (tree.isNotEmpty()) {
                 item(key = "all-h") { SectionHeader(stringResource(R.string.tab_projects)) }
                 items(tree, key = { "p${it.first.id}" }) { (p, depth) ->
-                    ProjectRow(p, depth, counts[p.id] ?: 0) { nav.navigate(Routes.project(p.id)) }
+                    ProjectRow(p, depth, counts[p.id] ?: 0, actions) { nav.navigate(Routes.project(p.id)) }
                 }
             }
             if (filters.isNotEmpty()) {
@@ -105,49 +117,197 @@ fun ProjectsTab(vm: MainViewModel, nav: NavHostController) {
             }
         }
         ExtendedFloatingActionButton(
-            onClick = { showCreate = true },
+            onClick = { actions.onNew(0) },
             icon = { Icon(Icons.Outlined.Add, null) },
             text = { Text(stringResource(R.string.new_project)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
+}
 
-    if (showCreate) {
-        CreateProjectDialog(
-            projects = tree.map { it.first },
-            onDismiss = { showCreate = false },
-            onCreate = { title, color, parent ->
+/** Callbacks of the project menu (long press in the list, ⋮ in the project screen). */
+class ProjectActions(
+    val onNew: (parentId: Long) -> Unit,
+    val onEdit: (ProjectEntity) -> Unit,
+    val onFavorite: (ProjectEntity) -> Unit,
+    val onArchive: (ProjectEntity) -> Unit,
+    val onDelete: (ProjectEntity) -> Unit,
+)
+
+/**
+ * Shows the create / edit / delete dialogs for projects and returns the actions that open them.
+ * [onGone] runs after a project was archived or deleted (the project screen closes itself then).
+ */
+@Composable
+fun rememberProjectActions(vm: MainViewModel, nav: NavHostController, onGone: (ProjectEntity) -> Unit = {}): ProjectActions {
+    val projects by vm.projects.collectAsStateWithLifecycle()
+    val tree = remember(projects) { projectTree(projects).map { it.first } }
+    var createParent by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editing by remember { mutableStateOf<ProjectEntity?>(null) }
+    var deleting by remember { mutableStateOf<ProjectEntity?>(null) }
+    val context = LocalContext.current
+
+    createParent?.let { parentId ->
+        ProjectDialog(
+            heading = stringResource(if (parentId > 0) R.string.new_subproject else R.string.new_project),
+            confirm = stringResource(R.string.create),
+            projects = tree,
+            initialParent = parentId,
+            onDismiss = { createParent = null },
+            onSave = { title, color, parent ->
                 vm.createProject(title, color, parent) { nav.navigate(Routes.project(it.id)) }
-                showCreate = false
+                createParent = null
             },
+        )
+    }
+
+    editing?.let { project ->
+        // A project cannot be moved below itself or one of its subprojects.
+        val excluded = remember(project, tree) { descendantIds(project.id, tree) + project.id }
+        ProjectDialog(
+            heading = stringResource(R.string.edit_project),
+            confirm = stringResource(R.string.save),
+            projects = tree.filter { it.id !in excluded },
+            initialTitle = project.title,
+            initialColor = project.hexColor,
+            initialParent = project.parentId,
+            onDismiss = { editing = null },
+            onSave = { title, color, parent ->
+                vm.updateProject(project.copy(title = title, hexColor = color, parentId = parent))
+                editing = null
+            },
+        )
+    }
+
+    deleting?.let { project ->
+        DeleteProjectDialog(project, onDismiss = { deleting = null }) {
+            deleting = null
+            vm.deleteProject(project) {
+                vm.emit(UiEvent.Message(context.getString(R.string.project_deleted, project.title)))
+                onGone(project)
+            }
+        }
+    }
+
+    return ProjectActions(
+        onNew = { createParent = it },
+        onEdit = { editing = it },
+        onFavorite = { vm.updateProject(it.copy(isFavorite = !it.isFavorite)) },
+        onArchive = { p ->
+            vm.updateProject(p.copy(isArchived = true)) {
+                vm.emit(UiEvent.Message(context.getString(R.string.project_archived, p.title)))
+                onGone(p)
+            }
+        },
+        onDelete = { deleting = it },
+    )
+}
+
+fun descendantIds(id: Long, projects: List<ProjectEntity>): Set<Long> {
+    val out = mutableSetOf<Long>()
+    val queue = ArrayDeque(listOf(id))
+    while (queue.isNotEmpty()) {
+        val parent = queue.removeFirst()
+        projects.filter { it.parentId == parent && out.add(it.id) }.forEach { queue += it.id }
+    }
+    return out
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ProjectRow(p: ProjectEntity, depth: Int, count: Int, actions: ProjectActions, favorite: Boolean = false, onClick: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
+    Box {
+        ListItem(
+            headlineContent = { Text(p.title) },
+            leadingContent = { ColorDot(p.hexColor, 14) },
+            trailingContent = {
+                androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (favorite) Icon(Icons.Filled.Star, null, tint = Color(0xFFFFB300), modifier = Modifier.padding(end = 6.dp))
+                    if (count > 0) Text(count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            modifier = Modifier
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menu = true
+                    },
+                )
+                .padding(start = (depth * 20).dp),
+        )
+        ProjectMenu(p, expanded = menu, onDismiss = { menu = false }, actions = actions)
+    }
+}
+
+/** Long-press menu of a project (also used by the project screen's top bar). */
+@Composable
+fun ProjectMenu(p: ProjectEntity, expanded: Boolean, onDismiss: () -> Unit, actions: ProjectActions) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        fun run(action: (ProjectEntity) -> Unit) { onDismiss(); action(p) }
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.edit_project)) },
+            leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+            onClick = { run(actions.onEdit) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.new_subproject)) },
+            leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, null) },
+            onClick = { onDismiss(); actions.onNew(p.id) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(if (p.isFavorite) R.string.remove_favorite else R.string.add_favorite)) },
+            leadingIcon = { Icon(if (p.isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline, null) },
+            onClick = { run(actions.onFavorite) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.archive_project)) },
+            leadingIcon = { Icon(Icons.Outlined.Archive, null) },
+            onClick = { run(actions.onArchive) },
+        )
+        HorizontalDivider()
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+            leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            onClick = { run(actions.onDelete) },
         )
     }
 }
 
 @Composable
-private fun ProjectRow(p: ProjectEntity, depth: Int, count: Int, favorite: Boolean = false, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(p.title) },
-        leadingContent = { ColorDot(p.hexColor, 14) },
-        trailingContent = {
-            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                if (favorite) Icon(Icons.Filled.Star, null, tint = Color(0xFFFFB300), modifier = Modifier.padding(end = 6.dp))
-                if (count > 0) Text(count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+fun DeleteProjectDialog(project: ProjectEntity, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_project_title)) },
+        text = { Text(stringResource(R.string.delete_project_text, project.title)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
         },
-        modifier = Modifier.clickable(onClick = onClick).padding(start = (depth * 20).dp),
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
+/** Create or edit a project: title, parent and color. */
 @Composable
-private fun CreateProjectDialog(projects: List<ProjectEntity>, onDismiss: () -> Unit, onCreate: (String, String, Long) -> Unit) {
-    var title by remember { mutableStateOf("") }
-    var color by remember { mutableStateOf("") }
-    var parent by remember { mutableLongStateOf(0L) }
+fun ProjectDialog(
+    heading: String,
+    confirm: String,
+    projects: List<ProjectEntity>,
+    onDismiss: () -> Unit,
+    onSave: (String, String, Long) -> Unit,
+    initialTitle: String = "",
+    initialColor: String = "",
+    initialParent: Long = 0L,
+) {
+    var title by remember { mutableStateOf(initialTitle) }
+    var color by remember { mutableStateOf(initialColor) }
+    var parent by remember { mutableLongStateOf(initialParent) }
     var parentMenu by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.new_project)) },
+        title = { Text(heading) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
@@ -173,8 +333,8 @@ private fun CreateProjectDialog(projects: List<ProjectEntity>, onDismiss: () -> 
             }
         },
         confirmButton = {
-            TextButton(onClick = { onCreate(title.trim(), color, parent) }, enabled = title.isNotBlank()) {
-                Text(stringResource(R.string.create))
+            TextButton(onClick = { onSave(title.trim(), color, parent) }, enabled = title.isNotBlank()) {
+                Text(confirm)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

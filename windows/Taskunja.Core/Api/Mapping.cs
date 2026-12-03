@@ -123,6 +123,19 @@ public static class Mapping
         DoneBucketId = p.Views?.FirstOrDefault(v => v.Kind == "kanban")?.DoneBucketId ?? 0,
     };
 
+    public static ProjectUpdate ToUpdate(Project p) => new()
+    {
+        Id = p.Id,
+        Title = p.Title,
+        Description = p.Description,
+        Identifier = p.Identifier,
+        HexColor = p.HexColor.TrimStart('#'),
+        ParentProjectId = p.ParentId,
+        IsArchived = p.IsArchived,
+        IsFavorite = p.IsFavorite,
+        Position = p.Position,
+    };
+
     public static Label ToLabel(LabelDto l) => new(l.Id, l.Title, l.HexColor.TrimStart('#'), l.Description);
 
     public static LabelDto ToDto(LabelRef l) => new() { Id = l.Id, Title = l.Title, HexColor = l.HexColor };

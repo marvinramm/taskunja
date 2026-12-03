@@ -11,6 +11,10 @@ import io.github.marvinramm.taskunja.data.prefs.AppSettings
 import io.github.marvinramm.taskunja.data.prefs.Session
 import io.github.marvinramm.taskunja.data.remote.userMessage
 import io.github.marvinramm.taskunja.sync.SyncScheduler
+import io.github.marvinramm.taskunja.update.UpdateInfo
+import io.github.marvinramm.taskunja.update.Updater
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +30,15 @@ sealed interface UiEvent {
     data class Deleted(val task: TaskEntity) : UiEvent
     data class Rescheduled(val task: TaskEntity) : UiEvent
     data class Created(val title: String) : UiEvent
+}
+
+sealed interface UpdateState {
+    data object Idle : UpdateState
+    data object Checking : UpdateState
+    data object UpToDate : UpdateState
+    data class Available(val info: UpdateInfo) : UpdateState
+    data class Downloading(val info: UpdateInfo, val progress: Float) : UpdateState
+    data class Failed(val message: String) : UpdateState
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -92,6 +105,63 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { repo.createProject(title, color, parentId) }
             .onSuccess(onCreated)
             .onFailure { emit(UiEvent.Message(it.userMessage())) }
+    }
+
+    fun updateProject(project: ProjectEntity, onDone: (ProjectEntity) -> Unit = {}) = viewModelScope.launch {
+        runCatching { repo.updateProject(project) }
+            .onSuccess(onDone)
+            .onFailure { emit(UiEvent.Message(it.userMessage())) }
+    }
+
+    fun deleteProject(project: ProjectEntity, onDone: () -> Unit = {}) = viewModelScope.launch {
+        runCatching { repo.deleteProject(project) }
+            .onSuccess { onDone() }
+            .onFailure { emit(UiEvent.Message(it.userMessage())) }
+    }
+
+    // ---- app updates ---------------------------------------------------------------------
+
+    val update = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    private var updateJob: Job? = null
+
+    fun checkForUpdate() {
+        if (update.value is UpdateState.Checking || update.value is UpdateState.Downloading) return
+        update.value = UpdateState.Checking
+        viewModelScope.launch {
+            update.value = runCatching { Updater.findUpdate() }.fold(
+                onSuccess = { info -> if (info != null) UpdateState.Available(info) else UpdateState.UpToDate },
+                onFailure = { UpdateState.Failed(it.userMessage()) },
+            )
+        }
+    }
+
+    /** Downloads the newest release and opens the system installer (from the notification or the settings). */
+    fun installUpdate() {
+        if (update.value is UpdateState.Downloading) return
+        val app = getApplication<Application>()
+        Updater.cancelNotification(app)
+        updateJob = viewModelScope.launch {
+            val known = (update.value as? UpdateState.Available)?.info
+            update.value = UpdateState.Checking
+            runCatching {
+                val info = known ?: Updater.findUpdate() ?: run { update.value = UpdateState.UpToDate; return@launch }
+                update.value = UpdateState.Downloading(info, -1f)
+                val apk = Updater.download(app, info) { p -> update.value = UpdateState.Downloading(info, p) }
+                update.value = UpdateState.Available(info)
+                Updater.install(app, apk)
+            }.onFailure { e ->
+                if (e !is kotlinx.coroutines.CancellationException) update.value = UpdateState.Failed(e.userMessage())
+            }
+        }
+    }
+
+    fun cancelUpdate() {
+        updateJob?.cancel()
+        update.value = UpdateState.Idle
+    }
+
+    fun clearUpdateState() {
+        if (update.value !is UpdateState.Downloading) update.value = UpdateState.Idle
     }
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch {

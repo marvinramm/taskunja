@@ -122,6 +122,29 @@ Prioriteit: !1 … !5</value></data>
   <data name="progress" xml:space="preserve"><value>Voortgang</value></data>
   <data name="color" xml:space="preserve"><value>Kleur</value></data>
   <data name="favorite" xml:space="preserve"><value>Favoriet</value></data>
+  <data name="add_favorite" xml:space="preserve"><value>Aan favorieten toevoegen</value></data>
+  <data name="remove_favorite" xml:space="preserve"><value>Uit favorieten verwijderen</value></data>
+  <data name="mark_undone" xml:space="preserve"><value>Markeren als niet klaar</value></data>
+  <data name="edit_project" xml:space="preserve"><value>Project bewerken</value></data>
+  <data name="new_subproject" xml:space="preserve"><value>Nieuw subproject</value></data>
+  <data name="parent_project" xml:space="preserve"><value>Bovenliggend project</value></data>
+  <data name="archive_project" xml:space="preserve"><value>Archiveren</value></data>
+  <data name="project_archived" xml:space="preserve"><value>‘{0}’ gearchiveerd</value></data>
+  <data name="project_deleted" xml:space="preserve"><value>‘{0}’ verwijderd</value></data>
+  <data name="delete_project_title" xml:space="preserve"><value>Project verwijderen?</value></data>
+  <data name="delete_project_text" xml:space="preserve"><value>‘{0}’ en alle taken en subprojecten worden ook op de server verwijderd. Dit kan niet ongedaan worden gemaakt.</value></data>
+  <data name="project_needs_connection" xml:space="preserve"><value>Projecten wijzigen vereist een verbinding met de server.</value></data>
+  <data name="channel_updates" xml:space="preserve"><value>App-updates</value></data>
+  <data name="update_available" xml:space="preserve"><value>Update beschikbaar</value></data>
+  <data name="update_available_text" xml:space="preserve"><value>Taskunja {0} is klaar – tik om te downloaden en te installeren.</value></data>
+  <data name="update_install" xml:space="preserve"><value>Update {0} installeren</value></data>
+  <data name="update_downloading" xml:space="preserve"><value>Update downloaden…</value></data>
+  <data name="update_failed" xml:space="preserve"><value>Update mislukt: {0}</value></data>
+  <data name="update_check" xml:space="preserve"><value>Naar updates zoeken</value></data>
+  <data name="update_checking" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="update_up_to_date" xml:space="preserve"><value>Taskunja is up-to-date</value></data>
+  <data name="update_auto" xml:space="preserve"><value>Na het starten naar updates zoeken</value></data>
+  <data name="update_auto_desc" xml:space="preserve"><value>Eén melding per nieuwe versie op GitHub</value></data>
   <data name="description" xml:space="preserve"><value>Beschrijving</value></data>
   <data name="description_hint" xml:space="preserve"><value>Notities toevoegen…</value></data>
   <data name="attachments_count" xml:space="preserve"><value>Bijlagen ({0})</value></data>
@@ -279,6 +302,8 @@ Prioriteit: !1 … !5</value></data>
   <data name="win_this_week" xml:space="preserve"><value>Deze week</value></data>
   <data name="win_kanban_unavailable" xml:space="preserve"><value>Dit project heeft geen Kanban-weergave op de server.</value></data>
   <data name="win_drag_hint" xml:space="preserve"><value>Sleep kaarten tussen kolommen</value></data>
+  <data name="win_update_text" xml:space="preserve"><value>Taskunja {0} is klaar – klik om te downloaden en te installeren.</value></data>
+  <data name="win_update_installing" xml:space="preserve"><value>Update wordt geïnstalleerd – Taskunja start daarna vanzelf opnieuw.</value></data>
   <data name="today_summary_one" xml:space="preserve"><value>{0} taak vandaag</value></data>
   <data name="today_summary_other" xml:space="preserve"><value>{0} taken vandaag</value></data>
   <data name="overdue_summary_one" xml:space="preserve"><value>{0} te laat</value></data>

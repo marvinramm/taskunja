@@ -58,6 +58,10 @@ interface TaskDao {
     @Query("UPDATE tasks SET dirty = 1 WHERE projectId = :projectId")
     suspend fun markProjectDirty(projectId: Long)
 
+    /** Removes the local copies of all tasks in these projects (project deleted or archived on the server). */
+    @Query("DELETE FROM tasks WHERE projectId IN (:projectIds)")
+    suspend fun deleteByProjects(projectIds: List<Long>)
+
     @Query("DELETE FROM tasks")
     suspend fun clear()
 
@@ -87,6 +91,9 @@ interface ProjectDao {
 
     @Query("DELETE FROM projects WHERE syncStamp != :stamp")
     suspend fun deleteStale(stamp: Long)
+
+    @Query("DELETE FROM projects WHERE id IN (:ids)")
+    suspend fun deleteIds(ids: List<Long>)
 
     @Query("DELETE FROM projects")
     suspend fun clear()

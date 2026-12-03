@@ -97,6 +97,14 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 
 [Run]
 Filename: "{app}\Taskunja.exe"; Description: "{cm:LaunchProgram,Taskunja}"; Flags: nowait postinstall skipifsilent
+; In-app update (the app starts the setup with /SILENT /update=1 and exits): start the new version again.
+Filename: "{app}\Taskunja.exe"; Flags: nowait runasoriginaluser; Check: IsAppUpdate
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM Taskunja.exe"; Flags: runhidden; RunOnceId: "StopTaskunja"
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:update|0}') = '1';
+end;

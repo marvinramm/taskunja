@@ -18,6 +18,10 @@ public sealed class AppSettings
     public bool GlobalHotkey { get; set; } = true;
     public long LastSync { get; set; }
     public string? LastSyncError { get; set; }
+    /// <summary>Look for a new release on GitHub shortly after start.</summary>
+    public bool CheckUpdates { get; set; } = true;
+    /// <summary>Last version the update notification was shown for (every version is announced once).</summary>
+    public string? NotifiedUpdate { get; set; }
     /// <summary>Last view per project: "list" | "kanban" | "calendar" (key = project id).</summary>
     public Dictionary<string, string> ProjectViews { get; set; } = [];
 

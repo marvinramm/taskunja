@@ -24,7 +24,6 @@ public sealed partial class ShellView : UserControl
     private string _navSignature = "";
     private Action? _undo;
     private bool _suppressSelection;
-    private TaskRow? _menuRow;
 
     private enum Mode { List, Kanban, Calendar }
     private Mode _mode = Mode.List;
@@ -187,6 +186,7 @@ public sealed partial class ShellView : UserControl
         NavigationViewItem Build(Project p)
         {
             var item = new NavigationViewItem { Content = p.Title, Tag = "p:" + p.Id, Icon = Dot(p.HexColor) };
+            item.ContextRequested += ProjectItem_ContextRequested;
             if (counts.GetValueOrDefault(p.Id) is var c and > 0) item.InfoBadge = new InfoBadge { Value = c, Style = (Style)Application.Current.Resources["AttentionValueInfoBadgeStyle"], Opacity = 0.75 };
             foreach (var child in byParent.GetValueOrDefault(p.Id) ?? []) item.MenuItems.Add(Build(child));
             return item;
@@ -392,7 +392,7 @@ public sealed partial class ShellView : UserControl
     {
         if (args.InvokedItemContainer is not NavigationViewItem { Tag: string tag }) return;
         if (tag == "sync") await _app.SyncNowAsync();
-        else if (tag == "newproject") await NewProjectAsync();
+        else if (tag == "newproject") await ProjectDialogAsync(null, 0);
     }
 
     private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
@@ -451,24 +451,47 @@ public sealed partial class ShellView : UserControl
         if ((sender as FrameworkElement)?.Tag is TaskRow row) ToggleDone(row);
     }
 
-    /// <summary>Row the shared context menu was opened for.</summary>
-    private TaskRow? RowOf(object sender) => _menuRow;
-
-    private void RowMenu_Opening(object? sender, object e)
+    /// <summary>
+    /// Right click, press and hold, Shift+F10 or the menu key on a task row. Handled on the list (not with a
+    /// ContextFlyout in the item template) so it works for every row and the menu is only built when needed.
+    /// </summary>
+    private void TaskList_ContextRequested(UIElement sender, ContextRequestedEventArgs e)
     {
-        _menuRow = null;
-        if ((sender as MenuFlyout)?.Target is not FrameworkElement target) return;
-        _menuRow = target.DataContext as TaskRow;
-        // Fallback: find the list item container
-        DependencyObject? node = target;
-        while (_menuRow is null && node is not null)
-        {
-            if (node is ListViewItem item) _menuRow = TaskList.ItemFromContainer(item) as TaskRow;
-            node = VisualTreeHelper.GetParent(node);
-        }
+        ListViewItem? container = null;
+        for (var node = e.OriginalSource as DependencyObject; node is not null && container is null; node = VisualTreeHelper.GetParent(node))
+            container = node as ListViewItem;
+        if (container is null && TaskList.SelectedItem is TaskRow selected) container = TaskList.ContainerFromItem(selected) as ListViewItem;
+        if (container is null || TaskList.ItemFromContainer(container) is not TaskRow row) return;
+        e.Handled = true;
+        ShowMenu(TaskMenu(row), container, e);
     }
 
-    private void Ctx_Done(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) ToggleDone(r); }
+    private static void ShowMenu(MenuFlyout menu, FrameworkElement target, ContextRequestedEventArgs e)
+    {
+        if (e.TryGetPosition(target, out var point)) menu.ShowAt(target, new FlyoutShowOptions { Position = point });
+        else menu.ShowAt(target);
+    }
+
+    private static void AddItem(MenuFlyout menu, string text, string glyph, Action action)
+    {
+        var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
+        item.Click += (_, _) => action();
+        menu.Items.Add(item);
+    }
+
+    private MenuFlyout TaskMenu(TaskRow row)
+    {
+        var t = row.Task;
+        var menu = new MenuFlyout();
+        AddItem(menu, L.S("win_open"), "\uE8A7", () => { TaskList.SelectedItem = row; OpenDetail(row.Id); });
+        AddItem(menu, L.S(t.Done ? "mark_undone" : "action_done"), t.Done ? "\uE7A7" : "\uE73E", () => ToggleDone(row));
+        AddItem(menu, L.S("tab_today"), "\uE8D1", () => Reschedule(row, DateOnly.FromDateTime(DateTime.Now)));
+        AddItem(menu, L.S("tomorrow"), "\uE787", () => Reschedule(row, DateOnly.FromDateTime(DateTime.Now).AddDays(1)));
+        AddItem(menu, L.S(t.IsFavorite ? "remove_favorite" : "add_favorite"), t.IsFavorite ? "\uE735" : "\uE734", () => _app.Repo.ToggleFavorite(row.Id));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        AddItem(menu, L.S("delete"), "\uE74D", () => DeleteTask(row));
+        return menu;
+    }
 
     private void Reschedule(TaskRow row, DateOnly day)
     {
@@ -477,17 +500,86 @@ public sealed partial class ShellView : UserControl
         ShowUndo(L.S("task_rescheduled"), () => _app.Repo.Update(before));
     }
 
-    private void Ctx_Today(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Reschedule(r, DateOnly.FromDateTime(DateTime.Now)); }
-    private void Ctx_Tomorrow(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Reschedule(r, DateOnly.FromDateTime(DateTime.Now).AddDays(1)); }
-    private void Ctx_Favorite(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _app.Repo.ToggleFavorite(r.Id); }
-
-    private void Ctx_Delete(object sender, RoutedEventArgs e)
+    private void DeleteTask(TaskRow row)
     {
-        if (RowOf(sender) is not { } r) return;
-        var before = r.Task;
+        var before = row.Task;
         _app.Repo.Delete(before.Id);
         if (Detail.TaskId == before.Id) CloseDetail();
         ShowUndo(L.S("task_deleted"), () => _app.Repo.Restore(before));
+    }
+
+    // ---- project menu (right click on a project in the navigation pane) ---------------------
+
+    private void ProjectItem_ContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        // Subprojects sit inside their parent item: the innermost item handles the request.
+        if (e.Handled || sender is not NavigationViewItem { Tag: string tag } item || !tag.StartsWith("p:")) return;
+        if (_app.Repo.GetProject(long.Parse(tag[2..])) is not { IsSavedFilter: false } project) return;
+        e.Handled = true;
+        ShowMenu(ProjectMenu(project), item, e);
+    }
+
+    private MenuFlyout ProjectMenu(Project p)
+    {
+        var menu = new MenuFlyout();
+        AddItem(menu, L.S("edit_project"), "\uE70F", () => _ = ProjectDialogAsync(p, p.ParentId));
+        AddItem(menu, L.S("new_subproject"), "\uE8F4", () => _ = ProjectDialogAsync(null, p.Id));
+        AddItem(menu, L.S(p.IsFavorite ? "remove_favorite" : "add_favorite"), p.IsFavorite ? "\uE735" : "\uE734",
+            () => _ = SaveProjectAsync(p with { IsFavorite = !p.IsFavorite }));
+        AddItem(menu, L.S("archive_project"), "\uE7B8", () => _ = SaveProjectAsync(p with { IsArchived = true }, L.F("project_archived", p.Title)));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        AddItem(menu, L.S("delete"), "\uE74D", () => _ = DeleteProjectAsync(p));
+        return menu;
+    }
+
+    /// <summary>Saves a changed project on the server; archived projects disappear from the app like deleted ones.</summary>
+    private async Task SaveProjectAsync(Project changed, string? message = null)
+    {
+        if (_app.Client() is not { } api) { ShowUndo(L.S("project_needs_connection"), null); return; }
+        try
+        {
+            var saved = Mapping.ToProject(await api.UpdateProjectAsync(Mapping.ToUpdate(changed)));
+            // The response carries no views: keep the ones we know.
+            saved = saved with { ListViewId = changed.ListViewId, KanbanViewId = changed.KanbanViewId, DoneBucketId = changed.DoneBucketId };
+            if (saved.IsArchived) RemoveProjectLocally(saved.Id);
+            else _app.Repo.AddProject(saved);
+            RebuildNav();
+            if (message is not null) ShowUndo(message, null);
+        }
+        catch (Exception ex) { ShowUndo(AppServices.ErrorText(ex), null); }
+    }
+
+    private async Task DeleteProjectAsync(Project p)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = L.S("delete_project_title"),
+            Content = new TextBlock { Text = L.F("delete_project_text", p.Title), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = L.S("delete"),
+            CloseButtonText = L.S("cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        if (_app.Client() is not { } api) { ShowUndo(L.S("project_needs_connection"), null); return; }
+        try
+        {
+            await api.DeleteProjectAsync(p.Id);
+            RemoveProjectLocally(p.Id);
+            RebuildNav();
+            ShowUndo(L.F("project_deleted", p.Title), null);
+        }
+        catch (Exception ex) { ShowUndo(AppServices.ErrorText(ex), null); }
+    }
+
+    private void RemoveProjectLocally(long id)
+    {
+        var gone = _app.Repo.DescendantIds(id);
+        gone.Add(id);
+        var showing = Vm.Spec.Kind == ViewKind.Project && gone.Contains(Vm.Spec.Id);
+        if (Detail.TaskId != 0 && _app.Repo.Get(Detail.TaskId) is { } open && gone.Contains(open.ProjectId)) CloseDetail();
+        _app.Repo.RemoveProjectTree(id);
+        if (showing) Nav.SelectedItem = TodayItem;
     }
 
     private void TaskList_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -496,10 +588,8 @@ public sealed partial class ShellView : UserControl
         if (e.Key == VirtualKey.Space) { ToggleDone(row); e.Handled = true; }
         else if (e.Key == VirtualKey.Delete)
         {
-            var before = row.Task;
-            _app.Repo.Delete(before.Id);
+            DeleteTask(row);
             CloseDetail();
-            ShowUndo(L.S("task_deleted"), () => _app.Repo.Restore(before));
             e.Handled = true;
         }
     }
@@ -547,38 +637,59 @@ public sealed partial class ShellView : UserControl
         UpdateChrome();
     }
 
-    private async Task NewProjectAsync()
+    /// <summary>Create (<paramref name="existing"/> = null) or edit a project: title, parent and color.</summary>
+    private async Task ProjectDialogAsync(Project? existing, long parentId)
     {
-        var title = new TextBox { Header = L.S("title") };
-        var parent = new ComboBox { Header = L.S("no_parent_project"), HorizontalAlignment = HorizontalAlignment.Stretch };
+        var title = new TextBox { Header = L.S("title"), Text = existing?.Title ?? "" };
+        // A project cannot be moved below itself or one of its subprojects.
+        HashSet<long> excluded = existing is null ? [] : _app.Repo.DescendantIds(existing.Id);
+        if (existing is not null) excluded.Add(existing.Id);
+        var parent = new ComboBox { Header = L.S("parent_project"), HorizontalAlignment = HorizontalAlignment.Stretch };
         parent.Items.Add(new ComboBoxItem { Content = L.S("no_parent_project"), Tag = 0L });
-        foreach (var p in _app.Repo.Projects().Where(p => p.Id > 0)) parent.Items.Add(new ComboBoxItem { Content = p.Title, Tag = p.Id });
         parent.SelectedIndex = 0;
+        foreach (var p in _app.Repo.Projects().Where(p => p.Id > 0 && !excluded.Contains(p.Id)).OrderBy(p => p.Title, StringComparer.CurrentCultureIgnoreCase))
+        {
+            parent.Items.Add(new ComboBoxItem { Content = p.Title, Tag = p.Id });
+            if (p.Id == parentId) parent.SelectedIndex = parent.Items.Count - 1;
+        }
         var colors = new GridView { SelectionMode = ListViewSelectionMode.Single };
         foreach (var hex in Palette.Swatches)
-            colors.Items.Add(new GridViewItem { Tag = hex, Content = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Palette.Brush(hex) } });
-        var panel = new StackPanel { Spacing = 12 };
+        {
+            var swatch = new GridViewItem { Tag = hex, Content = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Palette.Brush(hex) } };
+            colors.Items.Add(swatch);
+            if (existing is not null && hex.Equals(existing.HexColor.TrimStart('#'), StringComparison.OrdinalIgnoreCase)) colors.SelectedItem = swatch;
+        }
+        var panel = new StackPanel { Spacing = 12, MinWidth = 320 };
         panel.Children.Add(title);
         panel.Children.Add(parent);
         panel.Children.Add(colors);
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = L.S("new_project"),
+            Title = L.S(existing is not null ? "edit_project" : parentId > 0 ? "new_subproject" : "new_project"),
             Content = panel,
-            PrimaryButtonText = L.S("create"),
+            PrimaryButtonText = L.S(existing is null ? "create" : "save"),
             CloseButtonText = L.S("cancel"),
             DefaultButton = ContentDialogButton.Primary,
         };
+        dialog.Opened += (_, _) => title.Focus(FocusState.Programmatic);
         if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(title.Text)) return;
-        if (_app.Client() is not { } api) return;
+        var color = (colors.SelectedItem as GridViewItem)?.Tag as string ?? existing?.HexColor ?? "";
+        var parentChoice = (long)((ComboBoxItem)parent.SelectedItem).Tag;
+
+        if (existing is not null)
+        {
+            await SaveProjectAsync(existing with { Title = title.Text.Trim(), HexColor = color, ParentId = parentChoice });
+            return;
+        }
+        if (_app.Client() is not { } api) { ShowUndo(L.S("project_needs_connection"), null); return; }
         try
         {
             var created = await api.CreateProjectAsync(new ProjectCreate
             {
                 Title = title.Text.Trim(),
-                HexColor = (colors.SelectedItem as GridViewItem)?.Tag as string ?? "",
-                ParentProjectId = (long)((ComboBoxItem)parent.SelectedItem).Tag,
+                HexColor = color,
+                ParentProjectId = parentChoice,
             });
             var views = await api.ProjectViewsAsync(created.Id);
             created.Views = views;

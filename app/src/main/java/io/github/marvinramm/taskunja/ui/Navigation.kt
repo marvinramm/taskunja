@@ -12,7 +12,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -26,6 +29,7 @@ import io.github.marvinramm.taskunja.data.local.ProjectEntity
 import io.github.marvinramm.taskunja.data.local.TaskEntity
 import io.github.marvinramm.taskunja.sync.SyncScheduler
 import io.github.marvinramm.taskunja.ui.components.SwipeTaskItem
+import io.github.marvinramm.taskunja.ui.components.TaskMenuActions
 import io.github.marvinramm.taskunja.ui.screens.HomeScreen
 import io.github.marvinramm.taskunja.ui.screens.LoginScreen
 import io.github.marvinramm.taskunja.ui.screens.ProjectScreen
@@ -55,6 +59,7 @@ fun TaskunjaNavHost(
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    UpdateDialogs(vm)
     if (session == null) {
         LoginScreen(onLoggedIn = {
             vm.sync()
@@ -167,6 +172,47 @@ fun LazyListScope.taskRows(
             onTomorrow = { vm.reschedule(task, LocalDate.now().plusDays(1)) },
             onClick = { nav.navigate(Routes.task(task.id)) },
             modifier = Modifier.animateItem(),
+            menuActions = TaskMenuActions(
+                onToday = { vm.reschedule(task, LocalDate.now()) },
+                onFavorite = { vm.toggleFavorite(task) },
+                onDelete = { vm.delete(task) },
+            ),
         )
+    }
+}
+
+/** Download progress and errors of an app update started from the notification or the settings. */
+@Composable
+private fun UpdateDialogs(vm: MainViewModel) {
+    val state by vm.update.collectAsStateWithLifecycle()
+    when (val s = state) {
+        is UpdateState.Downloading -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = {},
+            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.update_downloading)) },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.material3.Text("Taskunja ${s.info.version}")
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
+                    if (s.progress < 0f) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                    else androidx.compose.material3.LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { vm.cancelUpdate() }) {
+                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.cancel))
+                }
+            },
+        )
+        is UpdateState.Failed -> androidx.compose.material3.AlertDialog(
+            onDismissRequest = { vm.clearUpdateState() },
+            text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.update_failed, s.message)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { vm.clearUpdateState() }) {
+                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.ok))
+                }
+            },
+        )
+        else -> {}
     }
 }

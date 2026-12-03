@@ -36,6 +36,7 @@ data class AppSettings(
     val defaultProjectId: Long = 0,
     val lastSync: Long = 0,
     val lastSyncError: String? = null,
+    val checkUpdates: Boolean = true,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -56,6 +57,8 @@ class SettingsRepository(private val context: Context) {
         val defaultProject = longPreferencesKey("default_project")
         val lastSync = longPreferencesKey("last_sync")
         val lastSyncError = stringPreferencesKey("last_sync_error")
+        val checkUpdates = booleanPreferencesKey("check_updates")
+        val notifiedUpdate = stringPreferencesKey("notified_update")
     }
 
     /** In-memory copy for synchronous consumers such as the OkHttp interceptor. */
@@ -77,6 +80,7 @@ class SettingsRepository(private val context: Context) {
             defaultProjectId = p[K.defaultProject] ?: 0,
             lastSync = p[K.lastSync] ?: 0,
             lastSyncError = p[K.lastSyncError],
+            checkUpdates = p[K.checkUpdates] ?: true,
         )
     }
 
@@ -123,7 +127,15 @@ class SettingsRepository(private val context: Context) {
             it[K.defaultHour] = next.defaultHour
             it[K.syncInterval] = next.syncIntervalMinutes
             it[K.defaultProject] = next.defaultProjectId
+            it[K.checkUpdates] = next.checkUpdates
         }
+    }
+
+    /** Version the update notification was last shown for (each version is announced once). */
+    suspend fun notifiedUpdate(): String? = context.dataStore.data.first()[K.notifiedUpdate]
+
+    suspend fun setNotifiedUpdate(version: String) {
+        context.dataStore.edit { it[K.notifiedUpdate] = version }
     }
 
     suspend fun setSyncResult(time: Long, error: String?) {

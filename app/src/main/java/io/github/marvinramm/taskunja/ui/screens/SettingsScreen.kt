@@ -26,6 +26,8 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -63,6 +65,7 @@ import io.github.marvinramm.taskunja.R
 import io.github.marvinramm.taskunja.data.prefs.ThemeMode
 import io.github.marvinramm.taskunja.data.remote.ApiProvider
 import io.github.marvinramm.taskunja.ui.MainViewModel
+import io.github.marvinramm.taskunja.ui.UpdateState
 import io.github.marvinramm.taskunja.ui.components.ColorDot
 import io.github.marvinramm.taskunja.ui.components.ConfirmDialog
 import io.github.marvinramm.taskunja.ui.components.SectionHeader
@@ -78,6 +81,7 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
     val projects by vm.projects.collectAsStateWithLifecycle()
     val pending by vm.pendingCount.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val update by vm.update.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var confirmLogout by remember { mutableStateOf(false) }
     var projectMenu by remember { mutableStateOf(false) }
@@ -249,6 +253,28 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
                     supportingContent = { Text(stringResource(R.string.version_by, BuildConfig.VERSION_NAME)) },
                     leadingContent = { Icon(Icons.Outlined.Info, null) },
                 )
+                val available = update as? UpdateState.Available
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            if (available != null) stringResource(R.string.update_install, available.info.version)
+                            else stringResource(R.string.update_check),
+                            color = if (available != null) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified,
+                        )
+                    },
+                    supportingContent = when (update) {
+                        UpdateState.Checking -> { { Text(stringResource(R.string.update_checking)) } }
+                        UpdateState.UpToDate -> { { Text(stringResource(R.string.update_up_to_date)) } }
+                        else -> null
+                    },
+                    leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) },
+                    modifier = Modifier.clickable(enabled = update != UpdateState.Checking) {
+                        if (available != null) vm.installUpdate() else vm.checkForUpdate()
+                    },
+                )
+                SwitchRow(Icons.Outlined.NewReleases, stringResource(R.string.update_auto), stringResource(R.string.update_auto_desc), settings.checkUpdates) { v ->
+                    vm.updateSettings { it.copy(checkUpdates = v) }
+                }
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.source_code)) },
                     supportingContent = { Text("github.com/marvinramm/taskunja") },

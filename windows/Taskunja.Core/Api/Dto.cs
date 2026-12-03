@@ -97,6 +97,20 @@ public sealed class ProjectCreate
     public long ParentProjectId { get; set; }
 }
 
+/// <summary>Full project body for POST /projects/{id} (Vikunja overwrites every field it receives).</summary>
+public sealed class ProjectUpdate
+{
+    public long Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Identifier { get; set; } = "";
+    public string HexColor { get; set; } = "";
+    public long ParentProjectId { get; set; }
+    public bool IsArchived { get; set; }
+    public bool IsFavorite { get; set; }
+    public double Position { get; set; }
+}
+
 public sealed class LabelDto
 {
     public long Id { get; set; }
@@ -227,6 +241,7 @@ public sealed class MessageDto
 [JsonSerializable(typeof(ProjectDto))]
 [JsonSerializable(typeof(List<ProjectViewDto>))]
 [JsonSerializable(typeof(ProjectCreate))]
+[JsonSerializable(typeof(ProjectUpdate))]
 [JsonSerializable(typeof(List<LabelDto>))]
 [JsonSerializable(typeof(LabelDto))]
 [JsonSerializable(typeof(TaskDto))]

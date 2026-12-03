@@ -232,6 +232,37 @@ public sealed class TaskRepository(Store store)
         Changed?.Invoke();
     }
 
+    /// <summary>All subprojects (any depth) of <paramref name="projectId"/>.</summary>
+    public HashSet<long> DescendantIds(long projectId)
+    {
+        var all = Projects();
+        var result = new HashSet<long>();
+        var queue = new Queue<long>([projectId]);
+        while (queue.TryDequeue(out var parent))
+            foreach (var child in all.Where(p => p.ParentId == parent && result.Add(p.Id))) queue.Enqueue(child.Id);
+        return result;
+    }
+
+    /// <summary>
+    /// Removes a project, its subprojects and all their tasks locally – after it was deleted or archived on the server
+    /// (archived projects are not synced, so they would disappear with the next pull anyway).
+    /// </summary>
+    public void RemoveProjectTree(long projectId)
+    {
+        var ids = DescendantIds(projectId);
+        ids.Add(projectId);
+        List<long> removedTasks;
+        lock (_lock)
+        {
+            _projects = _projects.Where(p => !ids.Contains(p.Id)).ToList();
+            removedTasks = _tasks.Values.Where(t => ids.Contains(t.ProjectId)).Select(t => t.Id).ToList();
+            foreach (var id in removedTasks) _tasks.Remove(id);
+            store.ReplaceProjects(_projects);
+        }
+        foreach (var id in removedTasks) store.DeleteTask(id);
+        Changed?.Invoke();
+    }
+
     public void AddLabel(Label l)
     {
         lock (_lock) { _labels.RemoveAll(x => x.Id == l.Id); _labels.Add(l); }

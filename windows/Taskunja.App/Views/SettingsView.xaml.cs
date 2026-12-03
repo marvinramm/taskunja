@@ -55,6 +55,8 @@ public sealed partial class SettingsView : UserControl
             AutostartToggle.IsOn = s.StartWithWindows;
             TrayToggle.IsOn = s.CloseToTray;
             HotkeyToggle.IsOn = s.GlobalHotkey;
+            UpdateToggle.IsOn = s.CheckUpdates;
+            if (_app.Updater.Available is { } release) UpdateButton.Content = L.F("update_install", release.Version);
             var v = typeof(SettingsView).Assembly.GetName().Version;
             VersionText.Text = L.F("version_by", v is null ? "?" : $"{v.Major}.{v.Minor}.{v.Build}");
             UpdateSyncStatus();
@@ -123,12 +125,34 @@ public sealed partial class SettingsView : UserControl
             s.CloseToTray = TrayToggle.IsOn;
             s.GlobalHotkey = HotkeyToggle.IsOn;
             s.StartWithWindows = AutostartToggle.IsOn;
+            s.CheckUpdates = UpdateToggle.IsOn;
         });
         if (ReferenceEquals(sender, AutostartToggle))
         {
             try { Autostart.Set(AutostartToggle.IsOn); } catch (Exception) { }
         }
         _app.Repo.NotifyChanged(); // reminders reschedule
+    }
+
+    private async void UpdateCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_app.Updater.Available is not null)
+        {
+            if (UpdateService.CanSelfUpdate) await App.Current!.Window!.InstallUpdateAsync();
+            else await Windows.System.Launcher.LaunchUriAsync(new Uri("https://github.com/marvinramm/taskunja/releases/latest"));
+            return;
+        }
+        UpdateButton.IsEnabled = false;
+        UpdateStatus.Visibility = Visibility.Visible;
+        UpdateStatus.Text = L.S("update_checking");
+        try
+        {
+            var release = await _app.Updater.CheckAsync();
+            UpdateStatus.Text = release is null ? L.S("update_up_to_date") : L.S("update_available");
+            if (release is not null) UpdateButton.Content = L.F("update_install", release.Version);
+        }
+        catch (Exception ex) { UpdateStatus.Text = L.F("update_failed", ex.Message); }
+        finally { UpdateButton.IsEnabled = true; }
     }
 
     private async void SyncNow_Click(object sender, RoutedEventArgs e)

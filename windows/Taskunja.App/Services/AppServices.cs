@@ -34,6 +34,7 @@ public sealed class AppServices : IDisposable
     public SyncEngine Sync { get; }
     public AuthService Auth { get; }
     public ReminderService Reminders { get; }
+    public UpdateService Updater { get; }
 
     /// <summary>Raised after every sync with the error (null = success).</summary>
     public event Action<Exception?>? SyncFinished;
@@ -80,6 +81,7 @@ public sealed class AppServices : IDisposable
         Sync = new SyncEngine(Repo, Client);
         Auth = new AuthService(Settings);
         Reminders = new ReminderService(this);
+        Updater = new UpdateService(this);
 
         _debounce = new Timer(_ => _ = SyncNowAsync(), null, Timeout.Infinite, Timeout.Infinite);
         _periodic = new Timer(_ => _ = SyncNowAsync(), null, Timeout.Infinite, Timeout.Infinite);

@@ -49,6 +49,12 @@ interface VikunjaApi {
     @PUT("projects")
     suspend fun createProject(@Body body: ProjectCreate): ProjectDto
 
+    @POST("projects/{id}")
+    suspend fun updateProject(@Path("id") id: Long, @Body body: ProjectUpdate): ProjectDto
+
+    @DELETE("projects/{id}")
+    suspend fun deleteProject(@Path("id") id: Long): MessageDto
+
     @GET("projects/{id}/views")
     suspend fun projectViews(@Path("id") id: Long): List<ProjectViewDto>
 

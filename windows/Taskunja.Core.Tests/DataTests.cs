@@ -123,6 +123,27 @@ public sealed class SyncTests : IDisposable
         Assert.Equal("Open", reloaded.Tasks().Single().Title);
     }
 
+    [Fact] public void RemoveProjectTreeDropsSubprojectsAndTheirTasks()
+    {
+        _repo.AddProject(new Project { Id = 1, Title = "Keep" });
+        _repo.AddProject(new Project { Id = 2, Title = "Parent" });
+        _repo.AddProject(new Project { Id = 3, Title = "Child", ParentId = 2 });
+        _repo.AddProject(new Project { Id = 4, Title = "Grandchild", ParentId = 3 });
+        var keep = _repo.Create(new TaskItem { ProjectId = 1, Title = "a" });
+        _repo.Create(new TaskItem { ProjectId = 2, Title = "b" });
+        _repo.Create(new TaskItem { ProjectId = 4, Title = "c" });
+
+        Assert.Equal([3L, 4L], _repo.DescendantIds(2).Order());
+        _repo.RemoveProjectTree(2);
+
+        Assert.Equal(["Keep"], _repo.Projects().Select(p => p.Title));
+        Assert.Equal([keep], _repo.Tasks().Select(t => t.Id));
+        var reloaded = new TaskRepository(_store);
+        reloaded.Load();
+        Assert.Single(reloaded.Projects());
+        Assert.Single(reloaded.Tasks());
+    }
+
     [Fact] public async Task CreatedOfflineIsPushedAndGetsServerId()
     {
         await _sync.SyncAsync();

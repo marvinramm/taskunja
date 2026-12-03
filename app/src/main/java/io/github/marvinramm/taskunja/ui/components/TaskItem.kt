@@ -3,7 +3,9 @@ package io.github.marvinramm.taskunja.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,10 +25,17 @@ import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
@@ -35,6 +44,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,7 +111,7 @@ private fun Meta(icon: ImageVector, text: String?, color: Color) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun TaskRowContent(
     task: TaskEntity,
@@ -106,13 +120,14 @@ fun TaskRowContent(
     onToggle: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val variant = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -170,8 +185,16 @@ fun TaskRowContent(
     }
 }
 
+/** Actions of the long-press menu of a task row. */
+class TaskMenuActions(
+    val onToday: () -> Unit,
+    val onFavorite: () -> Unit,
+    val onDelete: () -> Unit,
+)
+
 /**
  * Task row with swipe gestures: swipe right = done, swipe left = move to tomorrow.
+ * A long press opens a menu with the same actions plus today, favorite and delete.
  */
 @Composable
 fun SwipeTaskItem(
@@ -182,7 +205,10 @@ fun SwipeTaskItem(
     onTomorrow: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    menuActions: TaskMenuActions? = null,
 ) {
+    var menu by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
     val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             when (value) {
@@ -214,7 +240,60 @@ fun SwipeTaskItem(
             }
         },
     ) {
-        TaskRowContent(task, projectName, projectColor, onToggle, onClick)
+        Box {
+            TaskRowContent(
+                task, projectName, projectColor, onToggle, onClick,
+                onLongClick = menuActions?.let {
+                    {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menu = true
+                    }
+                },
+            )
+            if (menuActions != null) {
+                TaskMenu(task, menu, onDismiss = { menu = false }, onToggle = onToggle, onTomorrow = onTomorrow, actions = menuActions)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskMenu(
+    task: TaskEntity,
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    onToggle: () -> Unit,
+    onTomorrow: () -> Unit,
+    actions: TaskMenuActions,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        fun run(action: () -> Unit) { onDismiss(); action() }
+        DropdownMenuItem(
+            text = { Text(stringResource(if (task.done) R.string.mark_undone else R.string.action_done)) },
+            leadingIcon = { Icon(if (task.done) Icons.AutoMirrored.Outlined.Undo else Icons.Filled.Check, null) },
+            onClick = { run(onToggle) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.tab_today)) },
+            leadingIcon = { Icon(Icons.Outlined.Today, null) },
+            onClick = { run(actions.onToday) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.tomorrow)) },
+            leadingIcon = { Icon(Icons.Outlined.Event, null) },
+            onClick = { run(onTomorrow) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(if (task.isFavorite) R.string.remove_favorite else R.string.add_favorite)) },
+            leadingIcon = { Icon(if (task.isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline, null) },
+            onClick = { run(actions.onFavorite) },
+        )
+        HorizontalDivider()
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+            leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            onClick = { run(actions.onDelete) },
+        )
     }
 }
 

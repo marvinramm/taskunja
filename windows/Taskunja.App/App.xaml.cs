@@ -40,16 +40,18 @@ public partial class App : Application
         Services.Reminders.Invoked += (action, id) => Dispatcher.TryEnqueue(() =>
         {
             if (action == "open") Window.ShowAndFocus(id);
+            else if (action == "update") _ = Window.InstallUpdateAsync();
         });
 
         var launch = AppInstance.GetCurrent().GetActivatedEventArgs();
         if (Program.NotificationArguments(launch) is { } toastArgs)
         {
             Services.Reminders.Handle(toastArgs);
-            if (toastArgs.TryGetValue("action", out var a) && a != "open") return; // button click: no window
+            if (toastArgs.TryGetValue("action", out var a) && a != "open") return; // button click: no window (update shows it itself)
         }
         if (Program.StartInBackground && Services.IsSignedIn) Window.HideToTray(initial: true);
         else Window.Activate();
+        Services.Updater.CheckAfterStart();
     }
 
     /// <summary>A second instance was started or a notification was clicked while running.</summary>

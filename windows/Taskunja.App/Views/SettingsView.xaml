@@ -167,6 +167,17 @@
                 </StackPanel>
             </Grid>
             <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE777;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('update_auto')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('update_auto_desc')}" Style="{StaticResource RowDesc}" />
+                    <TextBlock x:Name="UpdateStatus" Style="{StaticResource RowDesc}" Visibility="Collapsed" />
+                </StackPanel>
+                <Button x:Name="UpdateButton" Grid.Column="2" Content="{x:Bind svc:L.S('update_check')}" Click="UpdateCheck_Click" Margin="0,0,12,0" />
+                <ToggleSwitch x:Name="UpdateToggle" Grid.Column="3" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+            <Grid Style="{StaticResource RowStyle}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <FontIcon Glyph="&#xE765;" VerticalAlignment="Top" />
                 <StackPanel Grid.Column="1" Spacing="2">

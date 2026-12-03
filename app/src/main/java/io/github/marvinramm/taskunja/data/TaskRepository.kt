@@ -17,6 +17,7 @@ import io.github.marvinramm.taskunja.data.remote.CommentCreate
 import io.github.marvinramm.taskunja.data.remote.CommentDto
 import io.github.marvinramm.taskunja.data.remote.LabelDto
 import io.github.marvinramm.taskunja.data.remote.ProjectCreate
+import io.github.marvinramm.taskunja.data.remote.ProjectUpdate
 import io.github.marvinramm.taskunja.data.remote.TaskBucketRequest
 import io.github.marvinramm.taskunja.data.remote.VikunjaJson
 import io.github.marvinramm.taskunja.util.DateUtil
@@ -165,6 +166,54 @@ class TaskRepository(
         val entity = created.copy(views = views ?: created.views).toEntity(System.currentTimeMillis())
         db.projects().upsertAll(listOf(entity))
         entity
+    }
+
+    /** Saves title, color, parent, favorite and archived state of a project on the server. */
+    suspend fun updateProject(project: ProjectEntity): ProjectEntity = withContext(Dispatchers.IO) {
+        val saved = api.updateProject(
+            project.id,
+            ProjectUpdate(
+                id = project.id,
+                title = project.title,
+                description = project.description,
+                identifier = project.identifier,
+                hexColor = project.hexColor.removePrefix("#"),
+                parentProjectId = project.parentId,
+                isArchived = project.isArchived,
+                isFavorite = project.isFavorite,
+                position = project.position,
+            ),
+        )
+        // The response has no views: keep the ones we know.
+        val entity = saved.toEntity(System.currentTimeMillis()).copy(
+            listViewId = project.listViewId,
+            kanbanViewId = project.kanbanViewId,
+            doneBucketId = project.doneBucketId,
+        )
+        db.projects().upsertAll(listOf(entity))
+        if (entity.isArchived) removeLocally(project.id, keepProject = true)
+        onLocalChange()
+        entity
+    }
+
+    /** Deletes a project (with its tasks and subprojects) on the server and locally. */
+    suspend fun deleteProject(project: ProjectEntity) = withContext(Dispatchers.IO) {
+        api.deleteProject(project.id)
+        removeLocally(project.id, keepProject = false)
+        onLocalChange()
+    }
+
+    /** Drops the local tasks of a project and its subprojects; the subprojects themselves are removed as well. */
+    private suspend fun removeLocally(projectId: Long, keepProject: Boolean) {
+        val all = db.projects().all()
+        val ids = mutableListOf(projectId)
+        var i = 0
+        while (i < ids.size) {
+            val parent = ids[i++]
+            all.filter { it.parentId == parent && it.id !in ids }.forEach { ids += it.id }
+        }
+        tasks.deleteByProjects(ids)
+        db.projects().deleteIds(if (keepProject) ids - projectId else ids)
     }
 
     suspend fun createLabel(title: String, hexColor: String): LabelEntity = withContext(Dispatchers.IO) {

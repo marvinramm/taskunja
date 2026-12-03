@@ -102,6 +102,20 @@ data class ProjectCreate(
     @SerialName("parent_project_id") val parentProjectId: Long = 0,
 )
 
+/** Full project body for POST /projects/{id} (Vikunja overwrites every field it receives). */
+@Serializable
+data class ProjectUpdate(
+    val id: Long,
+    val title: String,
+    val description: String,
+    val identifier: String,
+    @SerialName("hex_color") val hexColor: String,
+    @SerialName("parent_project_id") val parentProjectId: Long,
+    @SerialName("is_archived") val isArchived: Boolean,
+    @SerialName("is_favorite") val isFavorite: Boolean,
+    val position: Double,
+)
+
 @Serializable
 data class LabelDto(
     val id: Long = 0,
