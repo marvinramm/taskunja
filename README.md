@@ -244,11 +244,15 @@ Ideas and bug reports are welcome in the [issues](https://github.com/marvinramm/
 
 ## 📄 License
 
-Copyright © 2026 **Marvin Ramm**
+Taskunja is **free and open source** software under the [Apache License 2.0](LICENSE).
 
-Taskunja is free and open source software under the [Apache License 2.0](LICENSE).
-You may use, modify and distribute it – also commercially – as long as you keep the copyright notice
-and the [NOTICE](NOTICE) file crediting the original author.
+| | |
+|---|---|
+| ✅ Private use | free |
+| ✅ Modifying and distributing it | free, as long as you keep the copyright notice and the [NOTICE](NOTICE) file crediting the original author |
+| ✅ **Commercial use** | **allowed**, under the same conditions |
+
+Copyright © 2026 Marvin Ramm
 
 Taskunja is an independent project and is not affiliated with or endorsed by the Vikunja project.
 Thanks to the Vikunja team for building such a great self-hosted task manager.
