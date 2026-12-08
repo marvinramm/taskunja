@@ -95,7 +95,8 @@ jobs:
         run: |
           $platform = if ('${{ matrix.arch }}' -eq 'x64') { 'x64' } else { 'ARM64' }
           # Release tags set the app version too (the in-app updater compares it with the newest release).
-          $version = if ($env:RELEASE_TAG) { @("-p:Version=$($env:RELEASE_TAG.TrimStart('v'))") } else { @() }
+          # @(...) keeps an array – a one-element "if" result would be a plain string and splat as characters.
+          $version = @(if ($env:RELEASE_TAG) { "-p:Version=$($env:RELEASE_TAG.TrimStart('v'))" })
           dotnet publish windows/Taskunja.App/Taskunja.App.csproj -c Release -r win-${{ matrix.arch }} -p:Platform=$platform -o publish @version
 
       - name: Build installer (Inno Setup)
