@@ -68,13 +68,13 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.lifecycle.lifecycleScope
 import io.github.marvinramm.taskunja.R
+import io.github.marvinramm.taskunja.data.local.ProjectEntity
 import io.github.marvinramm.taskunja.container
 import io.github.marvinramm.taskunja.data.ListSort
 import io.github.marvinramm.taskunja.data.TaskListMode
 import io.github.marvinramm.taskunja.data.prefs.AppSettings
 import io.github.marvinramm.taskunja.ui.components.ColorDot
 import io.github.marvinramm.taskunja.ui.components.SectionHeader
-import io.github.marvinramm.taskunja.ui.screens.descendantIds
 import io.github.marvinramm.taskunja.ui.screens.projectTree
 import io.github.marvinramm.taskunja.ui.theme.TaskunjaTheme
 import kotlinx.coroutines.launch
@@ -419,4 +419,15 @@ class WidgetConfigActivity : ComponentActivity() {
             finish()
         }
     }
+}
+
+/** Ids of all subprojects (at any depth) of project [id]. */
+private fun descendantIds(id: Long, projects: List<ProjectEntity>): Set<Long> {
+    val out = mutableSetOf<Long>()
+    val queue = ArrayDeque(listOf(id))
+    while (queue.isNotEmpty()) {
+        val parent = queue.removeFirst()
+        projects.filter { it.parentId == parent && out.add(it.id) }.forEach { queue += it.id }
+    }
+    return out
 }
