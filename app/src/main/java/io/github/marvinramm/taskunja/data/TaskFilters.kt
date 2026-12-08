@@ -34,9 +34,15 @@ data class ListOptions(
     val includeNoDate: Boolean = true,
     val sort: ListSort = ListSort.DUE,
     val minPriority: Int = 0,
-    /** Only tasks of these projects (empty = all projects). Not used by the single project list. */
+    /**
+     * Other lists: only tasks of these projects (empty = all projects).
+     * Project list: the projects shown (empty = just [projectId]).
+     */
     val projectIds: Set<Long> = emptySet(),
 ) {
+    /** Projects of a project list. */
+    fun selectedProjects(): Set<Long> = projectIds.ifEmpty { setOf(projectId) }
+
     companion object {
         /** Date based lists hide undated tasks unless the user opts in; all other lists show them. */
         fun defaultIncludeNoDate(mode: TaskListMode) = mode != TaskListMode.TODAY && mode != TaskListMode.UPCOMING
@@ -90,7 +96,7 @@ object TaskFilters {
             TaskListMode.ALL -> open
             TaskListMode.FAVORITES -> open.filter { it.isFavorite }
             TaskListMode.NO_DATE -> open.filter { it.dueDate == null }
-            TaskListMode.PROJECT -> open.filter { it.projectId == o.projectId }
+            TaskListMode.PROJECT -> o.selectedProjects().let { ids -> open.filter { it.projectId in ids } }
             TaskListMode.LABEL -> open.filter { t -> t.labels.any { it.id == o.labelId } }
         }.let { l ->
             // "Without date" switched off also hides undated tasks in project / label / favorite lists.

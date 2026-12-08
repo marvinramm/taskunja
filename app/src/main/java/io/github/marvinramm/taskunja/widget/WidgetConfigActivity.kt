@@ -114,9 +114,24 @@ class WidgetConfigActivity : ComponentActivity() {
                 cfg = cfg.copy(
                     list = list.copy(
                         mode = mode, projectId = projectId, labelId = labelId,
+                        // projectIds means something else in the project list, so start fresh when entering / leaving it.
+                        projectIds = if (modeChanged && TaskListMode.PROJECT in setOf(mode, list.mode)) emptySet() else list.projectIds,
                         includeNoDate = if (modeChanged) io.github.marvinramm.taskunja.data.ListOptions.defaultIncludeNoDate(mode) else list.includeNoDate,
                     )
                 )
+            }
+
+            /** Project list with several projects: ticking adds or removes one; none left goes back to "Today". */
+            fun toggleProject(id: Long) {
+                val current = if (list.mode == TaskListMode.PROJECT) list.selectedProjects() else emptySet()
+                val next = if (id in current) current - id else current + id
+                if (next.isEmpty()) {
+                    select(TaskListMode.TODAY)
+                    return
+                }
+                val primary = if (list.projectId in next) list.projectId else next.first()
+                select(TaskListMode.PROJECT, projectId = primary)
+                cfg = cfg.copy(list = cfg.list.copy(projectIds = if (next.size > 1) next else emptySet()))
             }
 
             TaskunjaTheme(settings) {
@@ -146,11 +161,12 @@ class WidgetConfigActivity : ComponentActivity() {
                         if (projects.any { it.id > 0 }) {
                             item { SectionHeader(stringResource(R.string.tab_projects)) }
                             items(projectTree(projects)) { (p, depth) ->
-                                Choice(
-                                    "  ".repeat(depth) + p.title,
-                                    selected = list.mode == TaskListMode.PROJECT && list.projectId == p.id,
+                                CheckItem(
+                                    p.title,
+                                    checked = list.mode == TaskListMode.PROJECT && p.id in list.selectedProjects(),
+                                    depth = depth,
                                     leading = { ColorDot(p.hexColor, 14) },
-                                ) { select(TaskListMode.PROJECT, projectId = p.id) }
+                                ) { toggleProject(p.id) }
                             }
                         }
                         if (labels.isNotEmpty()) {
@@ -284,8 +300,7 @@ class WidgetConfigActivity : ComponentActivity() {
                                     ) { Text(stringResource(label)) }
                                 }
                             }
-                            // The gradient is an image and cannot be made transparent.
-                            if (cfg.style != WidgetStyle.GRADIENT) {
+                            run {
                                 Text(
                                     stringResource(R.string.widget_opacity),
                                     style = MaterialTheme.typography.bodyLarge,

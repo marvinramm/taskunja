@@ -53,8 +53,11 @@ class TaskFiltersTest {
         // Today (with undated) limited to project 2
         assertEquals(listOf(3L), ids(ListOptions(TaskListMode.TODAY, includeNoDate = true, projectIds = setOf(2L))))
         assertEquals(listOf(2L, 1L, 6L), ids(ListOptions(TaskListMode.ALL, projectIds = setOf(1L))))
-        // The single project list ignores the selection
-        assertEquals(listOf(4L, 3L), ids(ListOptions(TaskListMode.PROJECT, projectId = 2, projectIds = setOf(1L))))
+    }
+
+    @Test fun projectListWithSeveralProjects() {
+        assertEquals(listOf(4L, 3L), ids(ListOptions(TaskListMode.PROJECT, projectId = 2)))
+        assertEquals(listOf(2L, 1L, 4L, 6L, 3L), ids(ListOptions(TaskListMode.PROJECT, projectId = 2, projectIds = setOf(1L, 2L))))
     }
 
     @Test fun titleSort() {
