@@ -82,7 +82,9 @@ jobs:
         shell: pwsh
         run: |
           $platform = if ('${{ matrix.arch }}' -eq 'x64') { 'x64' } else { 'ARM64' }
-          dotnet publish windows/Taskunja.App/Taskunja.App.csproj -c Release -r win-${{ matrix.arch }} -p:Platform=$platform -o publish
+          # Release tags set the app version too (the in-app updater compares it with the newest release).
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { @("-p:Version=$($env:GITHUB_REF_NAME.TrimStart('v'))") } else { @() }
+          dotnet publish windows/Taskunja.App/Taskunja.App.csproj -c Release -r win-${{ matrix.arch }} -p:Platform=$platform -o publish @version
 
       - name: Build installer (Inno Setup)
         shell: pwsh
