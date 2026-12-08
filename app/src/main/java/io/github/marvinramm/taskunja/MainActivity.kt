@@ -27,7 +27,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         handleIntent(intent)
         if (savedInstanceState == null) handleUpdateIntent(intent)
-        container.updates.checkOnce()
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
             TaskunjaTheme(settings) {
@@ -55,6 +54,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        container.updates.checkAfterOpen()
         if (container.apiProvider.isLoggedIn()) vm.sync(silent = true)
     }
 

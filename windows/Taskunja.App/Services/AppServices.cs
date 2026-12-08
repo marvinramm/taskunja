@@ -110,7 +110,7 @@ public sealed class AppServices : IDisposable
         Repo.Load();
         Reminders.Start();
         SchedulePeriodic();
-        Updates.CheckOnce();
+        Updates.StartChecking();
     }
 
     public void SchedulePeriodic()

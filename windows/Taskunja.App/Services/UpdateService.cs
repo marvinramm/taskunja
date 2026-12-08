@@ -17,6 +17,7 @@ public sealed class UpdateService(AppServices app)
 
     private static readonly HttpClient Http = CreateClient();
     private int _checked;
+    private long _lastCheckTicks;
     private int _installing;
     private Release? _latest;
 
@@ -39,28 +40,46 @@ public sealed class UpdateService(AppServices app)
     public string? AvailableVersion => _latest is { } r && r.Version > Current ? r.Version.ToString(3) : null;
 
     /// <summary>
-    /// Checks once per start, shortly after launch, if enabled in the settings. Every version is announced
-    /// only once, so an ignored notification does not come back on the next start.
+    /// Starts the automatic check: shortly after launch and then every few hours, because Taskunja keeps
+    /// running in the tray (closing the window does not end it). Every version is announced only once.
     /// </summary>
-    public void CheckOnce()
+    public void StartChecking()
     {
-        if (Program.Demo || !app.Settings.Current.CheckUpdates || Interlocked.Exchange(ref _checked, 1) == 1) return;
+        if (Program.Demo || Interlocked.Exchange(ref _checked, 1) == 1) return;
         _ = Task.Run(async () =>
         {
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
-                var version = await CheckNowAsync().ConfigureAwait(false);
-                if (version is null || app.Settings.Current.NotifiedUpdate == version) return;
-                app.Settings.Update(s => s.NotifiedUpdate = version);
-                app.Reminders.ShowNotification(new AppNotificationBuilder()
-                    .AddArgument("action", "update")
-                    .AddText(L.S("update_available_title"))
-                    .AddText(L.F("update_available_text", version))
-                    .AddButton(new AppNotificationButton(L.S("update_install")).AddArgument("action", "update")));
-            }
-            catch (Exception) { /* offline or GitHub unreachable: try again on the next start */ }
+            await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
+            await CheckAndNotifyAsync().ConfigureAwait(false);
+            using var timer = new PeriodicTimer(TimeSpan.FromHours(6));
+            while (await timer.WaitForNextTickAsync().ConfigureAwait(false)) await CheckAndNotifyAsync().ConfigureAwait(false);
         });
+    }
+
+    /// <summary>The window was opened again (e.g. from the tray): check if the last check is a while ago.</summary>
+    public void CheckSoon()
+    {
+        if (Program.Demo || _checked == 0) return;
+        if (DateTime.UtcNow - new DateTime(Interlocked.Read(ref _lastCheckTicks), DateTimeKind.Utc) < TimeSpan.FromMinutes(30)) return;
+        _ = Task.Run(CheckAndNotifyAsync);
+    }
+
+    private async Task CheckAndNotifyAsync()
+    {
+        if (!app.Settings.Current.CheckUpdates) return;
+        Interlocked.Exchange(ref _lastCheckTicks, DateTime.UtcNow.Ticks);
+        try
+        {
+            var version = await CheckNowAsync().ConfigureAwait(false);
+            if (version is null || app.Settings.Current.NotifiedUpdate == version) return;
+            var shown = app.Reminders.ShowNotification(new AppNotificationBuilder()
+                .AddArgument("action", "update")
+                .AddText(L.S("update_available_title"))
+                .AddText(L.F("update_available_text", version))
+                .AddButton(new AppNotificationButton(L.S("update_install")).AddArgument("action", "update")));
+            // Only remember the version once the notification really appeared.
+            if (shown) app.Settings.Update(s => s.NotifiedUpdate = version);
+        }
+        catch (Exception) { /* offline or GitHub unreachable: try again later */ }
     }
 
     /// <summary>Asks GitHub for the newest release; returns its version when it is newer than this app.</summary>

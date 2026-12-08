@@ -104,10 +104,17 @@ public sealed class ReminderService(AppServices app) : IDisposable
 
     public void ShowInfo(string text) => ShowNotification(new AppNotificationBuilder().AddText("Taskunja").AddText(text));
 
-    public void ShowNotification(AppNotificationBuilder builder)
+    /// <summary>Shows a notification; false when it could not be shown (not registered, or turned off in Windows).</summary>
+    public bool ShowNotification(AppNotificationBuilder builder)
     {
-        if (!_registered) return;
-        try { AppNotificationManager.Default.Show(builder.BuildNotification()); } catch (Exception) { }
+        if (!_registered) return false;
+        try
+        {
+            if (AppNotificationManager.Default.Setting != AppNotificationSetting.Enabled) return false;
+            AppNotificationManager.Default.Show(builder.BuildNotification());
+            return true;
+        }
+        catch (Exception) { return false; }
     }
 
     public void Dispose()

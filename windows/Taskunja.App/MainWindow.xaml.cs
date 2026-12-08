@@ -136,6 +136,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Show();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } p) p.Restore();
         Activate();
+        _app.Updates.CheckSoon();
         Native.SetForegroundWindow(_hwnd);
         if (taskId != 0) _shell?.OpenTask(taskId);
     }
