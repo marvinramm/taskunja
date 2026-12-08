@@ -3,6 +3,11 @@ package io.github.marvinramm.taskunja.widget
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -23,6 +28,7 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -213,7 +219,7 @@ private fun ColorProvider.withAlpha(context: Context, percent: Int): ColorProvid
 /** Resolved colors of one widget design. */
 private class WidgetColors(
     val background: ColorProvider?,
-    val backgroundImage: Int?,
+    val backgroundImage: ImageProvider?,
     val title: ColorProvider,
     val text: ColorProvider,
     val muted: ColorProvider,
@@ -250,9 +256,25 @@ private fun widgetColors(context: Context, style: WidgetStyle, opacity: Int): Wi
             fixed(0xFF2B2A33), fixed(0xFFFFFFFF), fixed(0xFFB4B0FF), fixed(0xFFFFC94D), fixed(0xFFFF8A80),
         )
         WidgetStyle.GRADIENT -> WidgetColors(
-            null, R.drawable.widget_bg_gradient, fixed(0xFFFFFFFF), fixed(0xFFFFFFFF), fixed(0xE6FFFFFF),
+            null,
+            // Fully opaque: the drawable (rounded on every Android version); otherwise a translucent bitmap.
+            if (opacity >= 100) ImageProvider(R.drawable.widget_bg_gradient) else ImageProvider(remember(opacity) { gradientBitmap(opacity) }),
+            fixed(0xFFFFFFFF), fixed(0xFFFFFFFF), fixed(0xE6FFFFFF),
             fixed(0x40FFFFFF), fixed(0xFFFFFFFF), fixed(0xFFFFFFFF), fixed(0xFFFFE082), fixed(0xFFFFD0D0),
         )
+    }
+}
+
+/** Same colors as widget_bg_gradient.xml (top left to bottom right), with [opacity] percent alpha. */
+private fun gradientBitmap(opacity: Int): Bitmap {
+    val size = 256
+    val alpha = (opacity.coerceIn(0, 100) * 255 / 100) shl 24
+    val colors = intArrayOf(0x4F46E5, 0x7C3AED, 0xC026D3).map { alpha or it }.toIntArray()
+    val paint = Paint().apply {
+        shader = LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), colors, null, Shader.TileMode.CLAMP)
+    }
+    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+        Canvas(it).drawRect(0f, 0f, size.toFloat(), size.toFloat(), paint)
     }
 }
 
@@ -292,7 +314,8 @@ class TaskListWidget : GlanceAppWidget() {
             val tasks = TaskFilters.apply(cfg.list, all)
             val ctx = LocalContext.current
             val title = cfg.title?.takeIf { it.isNotBlank() } ?: when (cfg.list.mode) {
-                TaskListMode.PROJECT -> projects.firstOrNull { it.id == cfg.list.projectId }?.title
+                TaskListMode.PROJECT -> cfg.list.selectedProjects().mapNotNull { id -> projects.firstOrNull { it.id == id }?.title }
+                    .takeIf { it.isNotEmpty() }?.joinToString(", ")
                 TaskListMode.LABEL -> labels.firstOrNull { it.id == cfg.list.labelId }?.title
                 else -> null
             } ?: defaultTitle(ctx, cfg.list.mode)
@@ -301,7 +324,7 @@ class TaskListWidget : GlanceAppWidget() {
                     title = title,
                     tasks = tasks,
                     cfg = cfg,
-                    projectNames = if (cfg.showProject && cfg.list.mode != TaskListMode.PROJECT) projects.associate { it.id to it.title } else emptyMap(),
+                    projectNames = if (cfg.showProject && (cfg.list.mode != TaskListMode.PROJECT || cfg.list.projectIds.size > 1)) projects.associate { it.id to it.title } else emptyMap(),
                     quickAddProject = if (cfg.list.mode == TaskListMode.PROJECT) cfg.list.projectId else 0,
                 )
             }
@@ -335,7 +358,7 @@ private fun TaskListContent(
     val colors = widgetColors(context, cfg.style, cfg.opacity)
     val scale = cfg.textSize.scale
     val base = when {
-        colors.backgroundImage != null -> GlanceModifier.fillMaxSize().background(ImageProvider(colors.backgroundImage))
+        colors.backgroundImage != null -> GlanceModifier.fillMaxSize().background(colors.backgroundImage)
         colors.background != null -> GlanceModifier.fillMaxSize().background(colors.background)
         else -> GlanceModifier.fillMaxSize()
     }
@@ -470,6 +493,8 @@ class TaskListWidgetReceiver : GlanceAppWidgetReceiver() {
 // ---------------------------------------------------------------------------------------------
 
 class CountWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.container.repository
         val initial = context.container.db.tasks().openTasks()
@@ -487,28 +512,38 @@ class CountWidget : GlanceAppWidget() {
 @Composable
 private fun CountContent(today: Int, overdue: Int) {
     val context = LocalContext.current
+    // Fit the text to the real widget height – a 1x1 cell is too small for number + two lines.
+    val height = LocalSize.current.height
+    val big = height >= 112.dp
+    val small = height < 80.dp
+    val numberSize = if (big) 34.sp else if (small) 24.sp else 28.sp
+    val lineSize = if (big) 12.sp else 11.sp
     Column(
         modifier = GlanceModifier.fillMaxSize()
             .background(GlanceTheme.colors.primaryContainer)
             .cornerRadius(24.dp)
-            .padding(10.dp)
+            .padding(if (big) 10.dp else 4.dp)
             .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = (today + overdue).toString(),
-            style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = 34.sp, fontWeight = FontWeight.Bold),
-        )
-        Text(
-            text = context.getString(R.string.widget_open_today),
-            style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = 12.sp),
+            style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = numberSize, fontWeight = FontWeight.Bold),
             maxLines = 1,
         )
+        // Small widgets have room for one line only: the overdue count wins.
+        if (!small || overdue == 0) {
+            Text(
+                text = context.getString(R.string.widget_open_today),
+                style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = lineSize),
+                maxLines = 1,
+            )
+        }
         if (overdue > 0) {
             Text(
                 text = context.getString(R.string.widget_overdue_count, overdue),
-                style = TextStyle(color = overdueColor, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = overdueColor, fontSize = lineSize, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
         }
