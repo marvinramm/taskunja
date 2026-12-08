@@ -1,10 +1,6 @@
 package io.github.marvinramm.taskunja.ui.screens
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,6 +59,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +103,7 @@ fun HomeScreen(
     onTabChange: (HomeTab) -> Unit,
 ) {
     val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val pending by vm.pendingCount.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val projects by vm.projects.collectAsStateWithLifecycle()
@@ -127,13 +125,9 @@ fun HomeScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = { vm.sync() }) {
+                    IconButton(onClick = { vm.refresh() }) {
                         BadgedBox(badge = { if (pending > 0) Badge { Text(pending.toString()) } }) {
-                            val rotation = if (syncing) {
-                                val t = rememberInfiniteTransition(label = "sync")
-                                t.animateFloat(360f, 0f, infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Restart), label = "rot").value
-                            } else 0f
-                            Icon(Icons.Outlined.Sync, stringResource(R.string.sync_now), Modifier.rotate(rotation))
+                            SyncIcon(spinning = syncing || refreshing, contentDescription = stringResource(R.string.sync_now))
                         }
                     }
                     IconButton(onClick = { nav.navigate(Routes.SETTINGS) }) {
@@ -161,8 +155,8 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         PullToRefreshBox(
-            isRefreshing = syncing,
-            onRefresh = { vm.sync() },
+            isRefreshing = refreshing,
+            onRefresh = { vm.refresh() },
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
             when (tab) {
@@ -432,4 +426,24 @@ private fun SearchTab(vm: MainViewModel, nav: NavHostController) {
             taskRows(results, byId, vm, nav, keyPrefix = "s")
         }
     }
+}
+
+/**
+ * Sync arrows that turn while [spinning] is true. Every started turn is completed, so even a sync that is done
+ * after 200 ms shows one full, smooth rotation instead of a barely visible twitch.
+ */
+@Composable
+fun SyncIcon(spinning: Boolean, contentDescription: String?) {
+    val rotation = remember { androidx.compose.animation.core.Animatable(0f) }
+    val active by androidx.compose.runtime.rememberUpdatedState(spinning)
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { active }.collect { on ->
+            if (!on) return@collect
+            do {
+                rotation.snapTo(0f)
+                rotation.animateTo(-360f, tween(900, easing = LinearEasing))
+            } while (active)
+        }
+    }
+    Icon(Icons.Outlined.Sync, contentDescription, Modifier.rotate(rotation.value))
 }
