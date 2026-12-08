@@ -27,6 +27,7 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.CheckBox
+import androidx.glance.appwidget.CheckboxDefaults
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -82,7 +83,29 @@ object WidgetKeys {
     val showLabels = booleanPreferencesKey("show_labels")
     val compact = booleanPreferencesKey("compact")
     val opacity = intPreferencesKey("opacity")
+    val projectIds = stringPreferencesKey("project_ids")
+    val style = stringPreferencesKey("style")
+    val textSize = stringPreferencesKey("text_size")
+    val showHeader = booleanPreferencesKey("show_header")
+    val showPriority = booleanPreferencesKey("show_priority")
     val taskId = ActionParameters.Key<Long>("task_id")
+}
+
+/** Color schemes of the task list widget. */
+enum class WidgetStyle(val key: String) {
+    SYSTEM("system"), TINTED("tinted"), CONTRAST("contrast"), LIGHT("light"), BLACK("black"), GRADIENT("gradient");
+
+    companion object {
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: SYSTEM
+    }
+}
+
+enum class WidgetTextSize(val key: String, val scale: Float) {
+    SMALL("small", 0.88f), NORMAL("normal", 1f), LARGE("large", 1.15f);
+
+    companion object {
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NORMAL
+    }
 }
 
 /** All settings of one task list widget. */
@@ -95,6 +118,11 @@ data class WidgetConfig(
     val compact: Boolean = false,
     /** Background opacity in percent. */
     val opacity: Int = 100,
+    val style: WidgetStyle = WidgetStyle.SYSTEM,
+    val textSize: WidgetTextSize = WidgetTextSize.NORMAL,
+    val showHeader: Boolean = true,
+    /** "!" / "‼" in front of high / urgent tasks. */
+    val showPriority: Boolean = true,
 ) {
     companion object {
         fun from(p: Preferences): WidgetConfig {
@@ -107,6 +135,7 @@ data class WidgetConfig(
                     includeNoDate = p[WidgetKeys.includeNoDate] ?: ListOptions.defaultIncludeNoDate(mode),
                     sort = ListSort.fromKey(p[WidgetKeys.sort]),
                     minPriority = p[WidgetKeys.minPriority] ?: 0,
+                    projectIds = p[WidgetKeys.projectIds].orEmpty().split(',').mapNotNull { it.trim().toLongOrNull() }.toSet(),
                 ),
                 title = p[WidgetKeys.title],
                 showProject = p[WidgetKeys.showProject] ?: true,
@@ -114,6 +143,10 @@ data class WidgetConfig(
                 showLabels = p[WidgetKeys.showLabels] ?: false,
                 compact = p[WidgetKeys.compact] ?: false,
                 opacity = p[WidgetKeys.opacity] ?: 100,
+                style = WidgetStyle.fromKey(p[WidgetKeys.style]),
+                textSize = WidgetTextSize.fromKey(p[WidgetKeys.textSize]),
+                showHeader = p[WidgetKeys.showHeader] ?: true,
+                showPriority = p[WidgetKeys.showPriority] ?: true,
             )
         }
     }
@@ -130,6 +163,11 @@ data class WidgetConfig(
         p[WidgetKeys.showLabels] = showLabels
         p[WidgetKeys.compact] = compact
         p[WidgetKeys.opacity] = opacity
+        p[WidgetKeys.projectIds] = list.projectIds.joinToString(",")
+        p[WidgetKeys.style] = style.key
+        p[WidgetKeys.textSize] = textSize.key
+        p[WidgetKeys.showHeader] = showHeader
+        p[WidgetKeys.showPriority] = showPriority
         if (title.isNullOrBlank()) p.remove(WidgetKeys.title) else p[WidgetKeys.title] = title
     }
 }
@@ -170,6 +208,52 @@ private fun ColorProvider.withAlpha(context: Context, percent: Int): ColorProvid
         return getColor(context.createConfigurationContext(cfg)).copy(alpha = percent / 100f)
     }
     return androidx.glance.color.ColorProvider(day = resolve(false), night = resolve(true))
+}
+
+/** Resolved colors of one widget design. */
+private class WidgetColors(
+    val background: ColorProvider?,
+    val backgroundImage: Int?,
+    val title: ColorProvider,
+    val text: ColorProvider,
+    val muted: ColorProvider,
+    val buttonBackground: ColorProvider,
+    val buttonIcon: ColorProvider,
+    val check: ColorProvider,
+    val star: ColorProvider,
+    val overdue: ColorProvider,
+)
+
+@Composable
+private fun widgetColors(context: Context, style: WidgetStyle, opacity: Int): WidgetColors {
+    val c = GlanceTheme.colors
+    fun fixed(argb: Long) = ColorProvider(Color(argb))
+    return when (style) {
+        WidgetStyle.SYSTEM -> WidgetColors(
+            c.widgetBackground.withAlpha(context, opacity), null, c.primary, c.onSurface, c.onSurfaceVariant,
+            c.primaryContainer, c.onPrimaryContainer, c.primary, c.tertiary, overdueColor,
+        )
+        WidgetStyle.TINTED -> WidgetColors(
+            c.primaryContainer.withAlpha(context, opacity), null, c.onPrimaryContainer, c.onPrimaryContainer, c.onPrimaryContainer,
+            c.primary, c.onPrimary, c.primary, c.tertiary, overdueColor,
+        )
+        WidgetStyle.CONTRAST -> WidgetColors(
+            c.inverseSurface.withAlpha(context, opacity), null, c.inversePrimary, c.inverseOnSurface, c.inverseOnSurface,
+            c.inversePrimary, c.inverseSurface, c.inversePrimary, c.inversePrimary, fixed(0xFFFF8A80),
+        )
+        WidgetStyle.LIGHT -> WidgetColors(
+            fixed(0xFFFFFFFF).withAlpha(context, opacity), null, fixed(0xFF4F46E5), fixed(0xFF1B1B21), fixed(0xFF5F5E6B),
+            fixed(0xFFE2E0FF), fixed(0xFF2A1FA8), fixed(0xFF4F46E5), fixed(0xFFFFB300), overdueColor,
+        )
+        WidgetStyle.BLACK -> WidgetColors(
+            fixed(0xFF000000).withAlpha(context, opacity), null, fixed(0xFFB4B0FF), fixed(0xFFFFFFFF), fixed(0xFFB8B6C4),
+            fixed(0xFF2B2A33), fixed(0xFFFFFFFF), fixed(0xFFB4B0FF), fixed(0xFFFFC94D), fixed(0xFFFF8A80),
+        )
+        WidgetStyle.GRADIENT -> WidgetColors(
+            null, R.drawable.widget_bg_gradient, fixed(0xFFFFFFFF), fixed(0xFFFFFFFF), fixed(0xE6FFFFFF),
+            fixed(0x40FFFFFF), fixed(0xFFFFFFFF), fixed(0xFFFFFFFF), fixed(0xFFFFE082), fixed(0xFFFFD0D0),
+        )
+    }
 }
 
 private fun openTaskIntent(context: Context, taskId: Long) = Intent(context, MainActivity::class.java).apply {
@@ -248,50 +332,58 @@ private fun TaskListContent(
     quickAddProject: Long,
 ) {
     val context = LocalContext.current
+    val colors = widgetColors(context, cfg.style, cfg.opacity)
+    val scale = cfg.textSize.scale
+    val base = when {
+        colors.backgroundImage != null -> GlanceModifier.fillMaxSize().background(ImageProvider(colors.backgroundImage))
+        colors.background != null -> GlanceModifier.fillMaxSize().background(colors.background)
+        else -> GlanceModifier.fillMaxSize()
+    }
     Column(
-        modifier = GlanceModifier.fillMaxSize()
-            .background(GlanceTheme.colors.widgetBackground.withAlpha(context, cfg.opacity))
+        modifier = base
             .cornerRadius(24.dp)
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                style = TextStyle(color = GlanceTheme.colors.primary, fontWeight = FontWeight.Bold, fontSize = 16.sp),
-                maxLines = 1,
-                modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
-            )
-            Text(
-                text = tasks.size.toString(),
-                style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-                modifier = GlanceModifier.padding(end = 8.dp),
-            )
-            Box(
-                modifier = GlanceModifier.size(32.dp).cornerRadius(16.dp)
-                    .background(GlanceTheme.colors.primaryContainer)
-                    .clickable(actionStartActivity(quickAddIntent(context, quickAddProject))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_add),
-                    contentDescription = context.getString(R.string.new_task),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimaryContainer),
-                    modifier = GlanceModifier.size(20.dp),
+        if (cfg.showHeader) {
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    style = TextStyle(color = colors.title, fontWeight = FontWeight.Bold, fontSize = (16 * scale).sp),
+                    maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
                 )
+                Text(
+                    text = tasks.size.toString(),
+                    style = TextStyle(color = colors.muted, fontSize = (13 * scale).sp),
+                    modifier = GlanceModifier.padding(end = 8.dp),
+                )
+                Box(
+                    modifier = GlanceModifier.size(32.dp).cornerRadius(16.dp)
+                        .background(colors.buttonBackground)
+                        .clickable(actionStartActivity(quickAddIntent(context, quickAddProject))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_add),
+                        contentDescription = context.getString(R.string.new_task),
+                        colorFilter = ColorFilter.tint(colors.buttonIcon),
+                        modifier = GlanceModifier.size(20.dp),
+                    )
+                }
             }
+            Spacer(GlanceModifier.height(if (cfg.compact) 2.dp else 6.dp))
         }
-        Spacer(GlanceModifier.height(if (cfg.compact) 2.dp else 6.dp))
         if (tasks.isEmpty()) {
             Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = context.getString(R.string.all_done),
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 14.sp),
+                    style = TextStyle(color = colors.muted, fontSize = (14 * scale).sp),
                 )
             }
         } else {
             LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
                 items(tasks, itemId = { it.id }) { task ->
-                    TaskRow(task, projectNames[task.projectId], cfg)
+                    TaskRow(task, projectNames[task.projectId], cfg, colors)
                 }
             }
         }
@@ -299,8 +391,9 @@ private fun TaskListContent(
 }
 
 @Composable
-private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig) {
+private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig, colors: WidgetColors) {
     val context = LocalContext.current
+    val scale = cfg.textSize.scale
     val overdue = task.dueDate != null && task.dueDate < DateUtil.startOfDay()
     Row(
         modifier = GlanceModifier.fillMaxWidth().padding(vertical = if (cfg.compact) 0.dp else 3.dp),
@@ -309,12 +402,14 @@ private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig) {
         CheckBox(
             checked = false,
             onCheckedChange = actionRunCallback<ToggleDoneAction>(actionParametersOf(WidgetKeys.taskId to task.id)),
+            colors = CheckboxDefaults.colors(checkedColor = colors.check, uncheckedColor = colors.muted),
         )
         Column(
             modifier = GlanceModifier.defaultWeight()
                 .clickable(actionStartActivity(openTaskIntent(context, task.id)))
         ) {
             val prefix = when {
+                !cfg.showPriority -> ""
                 task.priority >= 4 -> "‼ "
                 task.priority == 3 -> "! "
                 else -> ""
@@ -323,8 +418,8 @@ private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig) {
                 text = prefix + task.title,
                 maxLines = if (cfg.compact) 1 else 2,
                 style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = if (cfg.compact) 13.sp else 14.sp,
+                    color = colors.text,
+                    fontSize = ((if (cfg.compact) 13 else 14) * scale).sp,
                     fontWeight = FontWeight.Medium,
                 ),
             )
@@ -338,8 +433,8 @@ private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig) {
                     text = meta,
                     maxLines = 1,
                     style = TextStyle(
-                        color = if (overdue && cfg.showDate) overdueColor else GlanceTheme.colors.onSurfaceVariant,
-                        fontSize = 12.sp,
+                        color = if (overdue && cfg.showDate) colors.overdue else colors.muted,
+                        fontSize = (12 * scale).sp,
                     ),
                 )
             }
@@ -349,12 +444,12 @@ private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig) {
             Text(
                 text = DateUtil.friendly(task.dueDate),
                 maxLines = 1,
-                style = TextStyle(color = if (overdue) overdueColor else GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
+                style = TextStyle(color = if (overdue) colors.overdue else colors.muted, fontSize = (11 * scale).sp),
             )
         }
         if (task.isFavorite) {
             Spacer(GlanceModifier.width(4.dp))
-            Text("★", style = TextStyle(color = GlanceTheme.colors.tertiary, fontSize = 13.sp))
+            Text("★", style = TextStyle(color = colors.star, fontSize = (13 * scale).sp))
         }
     }
 }

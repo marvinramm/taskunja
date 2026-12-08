@@ -27,10 +27,12 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import io.github.marvinramm.taskunja.BuildConfig
+import io.github.marvinramm.taskunja.update.UpdateState
 import io.github.marvinramm.taskunja.R
 import io.github.marvinramm.taskunja.data.prefs.ThemeMode
 import io.github.marvinramm.taskunja.data.remote.ApiProvider
@@ -78,6 +81,7 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
     val projects by vm.projects.collectAsStateWithLifecycle()
     val pending by vm.pendingCount.collectAsStateWithLifecycle()
     val syncing by vm.syncing.collectAsStateWithLifecycle()
+    val update by vm.update.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var confirmLogout by remember { mutableStateOf(false) }
     var projectMenu by remember { mutableStateOf(false) }
@@ -239,6 +243,40 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
                     leadingContent = { Icon(Icons.Outlined.Sync, null) },
                     modifier = Modifier.clickable(enabled = !syncing) { vm.sync() },
                 )
+            }
+
+            // Updates (GitHub releases)
+            item {
+                SectionHeader(stringResource(R.string.updates))
+                val available = update as? UpdateState.Available
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            if (available != null) stringResource(R.string.update_install)
+                            else stringResource(R.string.update_check),
+                            color = if (available != null) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified,
+                        )
+                    },
+                    supportingContent = {
+                        Text(
+                            when (val u = update) {
+                                UpdateState.Checking -> stringResource(R.string.update_checking)
+                                UpdateState.UpToDate -> stringResource(R.string.update_up_to_date)
+                                is UpdateState.Available -> stringResource(R.string.update_available_text, u.version)
+                                is UpdateState.Downloading -> stringResource(R.string.update_downloading, u.version)
+                                is UpdateState.Failed -> stringResource(R.string.update_failed, u.message)
+                                UpdateState.Idle -> stringResource(R.string.update_installed_version, BuildConfig.VERSION_NAME)
+                            }
+                        )
+                    },
+                    leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) },
+                    modifier = Modifier.clickable(enabled = update != UpdateState.Checking && update !is UpdateState.Downloading) {
+                        if (available != null) vm.installUpdate() else vm.checkForUpdate()
+                    },
+                )
+                SwitchRow(Icons.Outlined.NewReleases, stringResource(R.string.update_auto), stringResource(R.string.update_auto_desc), settings.checkUpdates) { v ->
+                    vm.updateSettings { it.copy(checkUpdates = v) }
+                }
             }
 
             // About

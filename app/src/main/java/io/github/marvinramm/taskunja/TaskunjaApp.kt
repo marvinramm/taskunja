@@ -33,7 +33,7 @@ class AppContainer(private val context: Context) {
 
     val syncManager = SyncManager(db, apiProvider, settings) { refreshDerivedState() }
 
-    val updates = UpdateManager(context, appScope)
+    val updates = UpdateManager(context, appScope, settings)
 
     private var refreshJob: Job? = null
 

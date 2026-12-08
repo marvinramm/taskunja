@@ -6,7 +6,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -60,6 +74,7 @@ import io.github.marvinramm.taskunja.data.TaskListMode
 import io.github.marvinramm.taskunja.data.prefs.AppSettings
 import io.github.marvinramm.taskunja.ui.components.ColorDot
 import io.github.marvinramm.taskunja.ui.components.SectionHeader
+import io.github.marvinramm.taskunja.ui.screens.descendantIds
 import io.github.marvinramm.taskunja.ui.screens.projectTree
 import io.github.marvinramm.taskunja.ui.theme.TaskunjaTheme
 import kotlinx.coroutines.launch
@@ -195,9 +210,48 @@ class WidgetConfigActivity : ComponentActivity() {
                             }
                         }
 
+                        // ---- Which projects (all lists except a single project) ----
+                        if (list.mode != TaskListMode.PROJECT && projects.any { it.id > 0 }) {
+                            item {
+                                Text(
+                                    stringResource(R.string.widget_projects),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                                )
+                                Text(
+                                    stringResource(R.string.widget_projects_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                )
+                                CheckItem(stringResource(R.string.widget_projects_all), checked = list.projectIds.isEmpty()) {
+                                    cfg = cfg.copy(list = list.copy(projectIds = emptySet()))
+                                }
+                            }
+                            items(projectTree(projects), key = { "wp${it.first.id}" }) { (p, depth) ->
+                                CheckItem(
+                                    p.title,
+                                    checked = p.id in list.projectIds,
+                                    depth = depth,
+                                    leading = { ColorDot(p.hexColor, 14) },
+                                ) {
+                                    // Ticking a project includes its subprojects; unticking removes them again.
+                                    val ids = descendantIds(p.id, projects) + p.id
+                                    val next = if (p.id in list.projectIds) list.projectIds - ids else list.projectIds + ids
+                                    cfg = cfg.copy(list = list.copy(projectIds = next))
+                                }
+                            }
+                        }
+
                         // ---- Look ----
                         item {
                             SectionHeader(stringResource(R.string.widget_appearance))
+                            Text(
+                                stringResource(R.string.widget_style),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                            StylePicker(cfg.style) { cfg = cfg.copy(style = it) }
                             OutlinedTextField(
                                 value = cfg.title.orEmpty(),
                                 onValueChange = { cfg = cfg.copy(title = it) },
@@ -208,20 +262,44 @@ class WidgetConfigActivity : ComponentActivity() {
                             SwitchItem(stringResource(R.string.widget_show_date), null, cfg.showDate) { cfg = cfg.copy(showDate = it) }
                             SwitchItem(stringResource(R.string.widget_show_project), null, cfg.showProject) { cfg = cfg.copy(showProject = it) }
                             SwitchItem(stringResource(R.string.widget_show_labels), null, cfg.showLabels) { cfg = cfg.copy(showLabels = it) }
+                            SwitchItem(stringResource(R.string.widget_show_priority), stringResource(R.string.widget_show_priority_desc), cfg.showPriority) { cfg = cfg.copy(showPriority = it) }
+                            SwitchItem(stringResource(R.string.widget_show_header), stringResource(R.string.widget_show_header_desc), cfg.showHeader) { cfg = cfg.copy(showHeader = it) }
                             SwitchItem(stringResource(R.string.widget_compact), stringResource(R.string.widget_compact_desc), cfg.compact) { cfg = cfg.copy(compact = it) }
                             Text(
-                                stringResource(R.string.widget_opacity),
+                                stringResource(R.string.widget_text_size),
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                                val values = listOf(100, 85, 60, 30, 0)
-                                values.forEachIndexed { i, v ->
+                                val sizes = listOf(
+                                    WidgetTextSize.SMALL to R.string.widget_text_small,
+                                    WidgetTextSize.NORMAL to R.string.widget_text_normal,
+                                    WidgetTextSize.LARGE to R.string.widget_text_large,
+                                )
+                                sizes.forEachIndexed { i, (size, label) ->
                                     SegmentedButton(
-                                        selected = cfg.opacity == v,
-                                        onClick = { cfg = cfg.copy(opacity = v) },
-                                        shape = SegmentedButtonDefaults.itemShape(i, values.size),
-                                    ) { Text("$v %") }
+                                        selected = cfg.textSize == size,
+                                        onClick = { cfg = cfg.copy(textSize = size) },
+                                        shape = SegmentedButtonDefaults.itemShape(i, sizes.size),
+                                    ) { Text(stringResource(label)) }
+                                }
+                            }
+                            // The gradient is an image and cannot be made transparent.
+                            if (cfg.style != WidgetStyle.GRADIENT) {
+                                Text(
+                                    stringResource(R.string.widget_opacity),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                )
+                                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                                    val values = listOf(100, 85, 60, 30, 0)
+                                    values.forEachIndexed { i, v ->
+                                        SegmentedButton(
+                                            selected = cfg.opacity == v,
+                                            onClick = { cfg = cfg.copy(opacity = v) },
+                                            shape = SegmentedButtonDefaults.itemShape(i, values.size),
+                                        ) { Text("$v %") }
+                                    }
                                 }
                             }
                         }
@@ -250,6 +328,72 @@ class WidgetConfigActivity : ComponentActivity() {
             colors = ListItemDefaults.colors(),
             modifier = Modifier.clickable(onClick = onClick),
         )
+    }
+
+    @Composable
+    private fun CheckItem(
+        title: String,
+        checked: Boolean,
+        depth: Int = 0,
+        leading: (@Composable () -> Unit)? = null,
+        onClick: () -> Unit,
+    ) {
+        ListItem(
+            headlineContent = { Text(title) },
+            leadingContent = leading,
+            trailingContent = { Checkbox(checked = checked, onCheckedChange = { onClick() }) },
+            modifier = Modifier.clickable(onClick = onClick).padding(start = (depth * 20).dp),
+        )
+    }
+
+    /** Small previews of the widget designs. */
+    @Composable
+    private fun StylePicker(selected: WidgetStyle, onSelect: (WidgetStyle) -> Unit) {
+        val cs = MaterialTheme.colorScheme
+        val options = listOf(
+            Triple(WidgetStyle.SYSTEM, R.string.widget_style_system, SolidColor(cs.surfaceContainerHigh) to cs.primary),
+            Triple(WidgetStyle.TINTED, R.string.widget_style_tinted, SolidColor(cs.primaryContainer) to cs.onPrimaryContainer),
+            Triple(WidgetStyle.CONTRAST, R.string.widget_style_contrast, SolidColor(cs.inverseSurface) to cs.inversePrimary),
+            Triple(WidgetStyle.LIGHT, R.string.widget_style_light, SolidColor(Color.White) to Color(0xFF4F46E5)),
+            Triple(WidgetStyle.BLACK, R.string.widget_style_black, SolidColor(Color.Black) to Color(0xFFB4B0FF)),
+            Triple(
+                WidgetStyle.GRADIENT, R.string.widget_style_gradient,
+                Brush.linearGradient(listOf(Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFFC026D3))) to Color.White,
+            ),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(options) { (style, label, look) ->
+                val (brush, foreground) = look
+                val shape = RoundedCornerShape(14.dp)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onSelect(style) }.padding(4.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.size(width = 76.dp, height = 54.dp)
+                            .clip(shape)
+                            .background(brush)
+                            .border(
+                                if (style == selected) 3.dp else 1.dp,
+                                if (style == selected) cs.primary else cs.outlineVariant,
+                                shape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("Aa", color = foreground, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        stringResource(label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (style == selected) cs.primary else cs.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+        }
     }
 
     @Composable

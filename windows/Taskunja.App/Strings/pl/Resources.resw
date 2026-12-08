@@ -224,6 +224,31 @@ Priorytet: !1 … !5</value></data>
   <data name="widget_compact" xml:space="preserve"><value>Kompaktowy</value></data>
   <data name="widget_compact_desc" xml:space="preserve"><value>Jedna linia na zadanie – zmieści się więcej</value></data>
   <data name="widget_opacity" xml:space="preserve"><value>Krycie tła</value></data>
+  <data name="widget_projects" xml:space="preserve"><value>Pokazywane projekty</value></data>
+  <data name="widget_projects_all" xml:space="preserve"><value>Wszystkie projekty</value></data>
+  <data name="widget_projects_desc" xml:space="preserve"><value>Tylko zadania z zaznaczonych projektów – zaznaczenie obejmuje podprojekty</value></data>
+  <data name="widget_style" xml:space="preserve"><value>Wygląd</value></data>
+  <data name="widget_style_system" xml:space="preserve"><value>Standardowy</value></data>
+  <data name="widget_style_tinted" xml:space="preserve"><value>Kolorowy</value></data>
+  <data name="widget_style_contrast" xml:space="preserve"><value>Kontrast</value></data>
+  <data name="widget_style_light" xml:space="preserve"><value>Jasny</value></data>
+  <data name="widget_style_black" xml:space="preserve"><value>Czarny</value></data>
+  <data name="widget_style_gradient" xml:space="preserve"><value>Gradient</value></data>
+  <data name="widget_text_size" xml:space="preserve"><value>Rozmiar tekstu</value></data>
+  <data name="widget_text_small" xml:space="preserve"><value>Mały</value></data>
+  <data name="widget_text_normal" xml:space="preserve"><value>Normalny</value></data>
+  <data name="widget_text_large" xml:space="preserve"><value>Duży</value></data>
+  <data name="widget_show_header" xml:space="preserve"><value>Pokaż nagłówek</value></data>
+  <data name="widget_show_header_desc" xml:space="preserve"><value>Tytuł, liczba zadań i przycisk +</value></data>
+  <data name="widget_show_priority" xml:space="preserve"><value>Pokaż znaczniki priorytetu</value></data>
+  <data name="widget_show_priority_desc" xml:space="preserve"><value>! dla wysokiego i ‼ dla pilnego</value></data>
+  <data name="updates" xml:space="preserve"><value>Aktualizacje</value></data>
+  <data name="update_installed_version" xml:space="preserve"><value>Zainstalowana wersja: {0}</value></data>
+  <data name="update_check" xml:space="preserve"><value>Sprawdź aktualizacje</value></data>
+  <data name="update_checking" xml:space="preserve"><value>Sprawdzanie…</value></data>
+  <data name="update_up_to_date" xml:space="preserve"><value>Taskunja jest aktualna</value></data>
+  <data name="update_auto" xml:space="preserve"><value>Szukaj aktualizacji po uruchomieniu</value></data>
+  <data name="update_auto_desc" xml:space="preserve"><value>Jedno powiadomienie na każdą nową wersję w GitHub</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>otwarte dziś</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} zaległych</value></data>
   <data name="all_done" xml:space="preserve"><value>Wszystko zrobione 🎉</value></data>

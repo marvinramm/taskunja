@@ -13,10 +13,14 @@ import androidx.core.content.FileProvider
 import io.github.marvinramm.taskunja.BuildConfig
 import io.github.marvinramm.taskunja.MainActivity
 import io.github.marvinramm.taskunja.R
+import io.github.marvinramm.taskunja.data.prefs.SettingsRepository
 import io.github.marvinramm.taskunja.notify.Notifications
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -28,12 +32,26 @@ import okhttp3.Request
 import java.io.File
 import java.util.concurrent.TimeUnit
 
+/** What the settings screen shows about updates. */
+sealed interface UpdateState {
+    data object Idle : UpdateState
+    data object Checking : UpdateState
+    data object UpToDate : UpdateState
+    data class Available(val version: String) : UpdateState
+    data class Downloading(val version: String) : UpdateState
+    data class Failed(val message: String) : UpdateState
+}
+
 /**
  * Looks for a newer Taskunja release on GitHub once per app start and offers it in a notification.
  * Tapping the notification downloads the APK and opens the system installer (Android always asks the
  * user to confirm an install – that step cannot be skipped).
  */
-class UpdateManager(private val context: Context, private val scope: CoroutineScope) {
+class UpdateManager(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val settings: SettingsRepository,
+) {
 
     data class Release(val version: String, val apkUrl: String)
 
@@ -46,15 +64,26 @@ class UpdateManager(private val context: Context, private val scope: CoroutineSc
     @Volatile private var installing = false
     @Volatile private var latest: Release? = null
 
-    /** Checks once per process start, a few seconds after the app opened (never in debug builds). */
+    private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    val state: StateFlow<UpdateState> = _state.asStateFlow()
+
+    /**
+     * Checks once per process start, a few seconds after the app opened (never in debug builds, and only
+     * when enabled in the settings). Every version is announced only once, so an ignored notification
+     * does not come back on the next start.
+     */
     fun checkOnce() {
         if (checked || BuildConfig.DEBUG) return
         checked = true
         scope.launch(Dispatchers.IO) {
+            if (!settings.snapshot().checkUpdates) return@launch
             delay(4_000)
             val release = runCatching { fetchLatest() }.getOrNull() ?: return@launch
             if (isNewer(release.version, currentVersion())) {
                 latest = release
+                if (_state.value == UpdateState.Idle) _state.value = UpdateState.Available(release.version)
+                if (settings.notifiedUpdate() == release.version) return@launch
+                settings.setNotifiedUpdate(release.version)
                 notify(
                     base()
                         .setContentTitle(context.getString(R.string.update_available_title))
@@ -68,6 +97,24 @@ class UpdateManager(private val context: Context, private val scope: CoroutineSc
         }
     }
 
+    /** Manual check from the settings. */
+    fun checkNow() {
+        val s = _state.value
+        if (s == UpdateState.Checking || s is UpdateState.Downloading) return
+        _state.value = UpdateState.Checking
+        scope.launch(Dispatchers.IO) {
+            _state.value = runCatching { fetchLatest() }.fold(
+                onSuccess = { release ->
+                    if (isNewer(release.version, currentVersion())) {
+                        latest = release
+                        UpdateState.Available(release.version)
+                    } else UpdateState.UpToDate
+                },
+                onFailure = { UpdateState.Failed(it.message ?: it.javaClass.simpleName) },
+            )
+        }
+    }
+
     /** Downloads the newest APK and starts the installer. Called when the update notification is tapped. */
     fun install() {
         if (installing) return
@@ -77,6 +124,7 @@ class UpdateManager(private val context: Context, private val scope: CoroutineSc
             try {
                 val release = latest ?: fetchLatest()
                 version = release.version
+                _state.value = UpdateState.Downloading(version)
                 notify(
                     base()
                         .setContentTitle(context.getString(R.string.update_downloading, version))
@@ -100,8 +148,10 @@ class UpdateManager(private val context: Context, private val scope: CoroutineSc
                         .setAutoCancel(true)
                         .setContentIntent(PendingIntent.getActivity(context, 0, installIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 )
+                _state.value = UpdateState.Available(version)
                 withContext(Dispatchers.Main) { runCatching { context.startActivity(installIntent) } }
             } catch (e: Exception) {
+                _state.value = UpdateState.Failed(e.message ?: e.javaClass.simpleName)
                 notify(
                     base()
                         .setContentTitle(context.getString(R.string.update_failed, e.message ?: e.javaClass.simpleName))

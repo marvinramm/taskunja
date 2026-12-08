@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.marvinramm.taskunja.R
 import io.github.marvinramm.taskunja.container
+import io.github.marvinramm.taskunja.update.UpdateState
 import io.github.marvinramm.taskunja.data.local.LabelEntity
 import io.github.marvinramm.taskunja.data.local.ProjectEntity
 import io.github.marvinramm.taskunja.data.local.TaskEntity
@@ -13,6 +14,7 @@ import io.github.marvinramm.taskunja.data.prefs.Session
 import io.github.marvinramm.taskunja.data.remote.userMessage
 import io.github.marvinramm.taskunja.sync.SyncScheduler
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +56,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun sync(silent: Boolean = false) = viewModelScope.launch {
         val r = c.syncManager.sync()
         if (!silent) r.exceptionOrNull()?.let { emit(UiEvent.Message(it.userMessage())) }
+    }
+
+    /** True while a sync the user started (button, pull to refresh) runs – shown for at least a moment. */
+    val refreshing = MutableStateFlow(false)
+
+    /**
+     * Sync started by the user. A sync often takes only a few hundred milliseconds, so the refresh indicator
+     * stays visible for at least [MIN_REFRESH_MS]; otherwise it vanishes before it can be seen.
+     */
+    fun refresh(also: suspend () -> Unit = {}) {
+        if (refreshing.value) return
+        refreshing.value = true
+        viewModelScope.launch {
+            val start = System.currentTimeMillis()
+            try {
+                val r = c.syncManager.sync()
+                also()
+                r.exceptionOrNull()?.let { emit(UiEvent.Message(it.userMessage())) }
+                val left = MIN_REFRESH_MS - (System.currentTimeMillis() - start)
+                if (left > 0) kotlinx.coroutines.delay(left)
+            } finally {
+                refreshing.value = false
+            }
+        }
     }
 
     fun setDone(task: TaskEntity, done: Boolean) = viewModelScope.launch {
@@ -113,6 +139,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun archiveProject(p: ProjectEntity) =
         projectAction(str(R.string.project_archived)) { repo.updateProject(p.id, mapOf("is_archived" to JsonPrimitive(true))) }
+
+    // ---- app updates ---------------------------------------------------------------------
+
+    val update: StateFlow<UpdateState> = c.updates.state
+    fun checkForUpdate() = c.updates.checkNow()
+    fun installUpdate() = c.updates.install()
+
+    companion object {
+        const val MIN_REFRESH_MS = 900L
+    }
 
     fun deleteProject(p: ProjectEntity) = projectAction(str(R.string.project_deleted)) { repo.deleteProject(p.id) }
 

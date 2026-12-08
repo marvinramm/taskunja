@@ -224,6 +224,31 @@ Prioriteit: !1 … !5</value></data>
   <data name="widget_compact" xml:space="preserve"><value>Compact</value></data>
   <data name="widget_compact_desc" xml:space="preserve"><value>Eén regel per taak – er past meer op</value></data>
   <data name="widget_opacity" xml:space="preserve"><value>Achtergronddekking</value></data>
+  <data name="widget_projects" xml:space="preserve"><value>Getoonde projecten</value></data>
+  <data name="widget_projects_all" xml:space="preserve"><value>Alle projecten</value></data>
+  <data name="widget_projects_desc" xml:space="preserve"><value>Alleen taken uit de aangevinkte projecten – aanvinken neemt subprojecten mee</value></data>
+  <data name="widget_style" xml:space="preserve"><value>Ontwerp</value></data>
+  <data name="widget_style_system" xml:space="preserve"><value>Standaard</value></data>
+  <data name="widget_style_tinted" xml:space="preserve"><value>Kleurrijk</value></data>
+  <data name="widget_style_contrast" xml:space="preserve"><value>Contrast</value></data>
+  <data name="widget_style_light" xml:space="preserve"><value>Licht</value></data>
+  <data name="widget_style_black" xml:space="preserve"><value>Zwart</value></data>
+  <data name="widget_style_gradient" xml:space="preserve"><value>Verloop</value></data>
+  <data name="widget_text_size" xml:space="preserve"><value>Tekstgrootte</value></data>
+  <data name="widget_text_small" xml:space="preserve"><value>Klein</value></data>
+  <data name="widget_text_normal" xml:space="preserve"><value>Normaal</value></data>
+  <data name="widget_text_large" xml:space="preserve"><value>Groot</value></data>
+  <data name="widget_show_header" xml:space="preserve"><value>Koptekst tonen</value></data>
+  <data name="widget_show_header_desc" xml:space="preserve"><value>Titel, aantal taken en +-knop</value></data>
+  <data name="widget_show_priority" xml:space="preserve"><value>Prioriteitstekens tonen</value></data>
+  <data name="widget_show_priority_desc" xml:space="preserve"><value>! voor hoog en ‼ voor dringend</value></data>
+  <data name="updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="update_installed_version" xml:space="preserve"><value>Geïnstalleerde versie: {0}</value></data>
+  <data name="update_check" xml:space="preserve"><value>Naar updates zoeken</value></data>
+  <data name="update_checking" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="update_up_to_date" xml:space="preserve"><value>Taskunja is up-to-date</value></data>
+  <data name="update_auto" xml:space="preserve"><value>Na het starten naar updates zoeken</value></data>
+  <data name="update_auto_desc" xml:space="preserve"><value>Eén melding per nieuwe versie op GitHub</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>open vandaag</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} te laat</value></data>
   <data name="all_done" xml:space="preserve"><value>Alles klaar 🎉</value></data>

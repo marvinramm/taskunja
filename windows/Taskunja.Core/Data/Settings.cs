@@ -16,6 +16,10 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; } = true;
     public bool StartWithWindows { get; set; }
     public bool GlobalHotkey { get; set; } = true;
+    /// <summary>Look for a new release on GitHub after the start (one notification per version).</summary>
+    public bool CheckUpdates { get; set; } = true;
+    /// <summary>Last version announced in a notification, so every release is offered only once.</summary>
+    public string? NotifiedUpdate { get; set; }
     public long LastSync { get; set; }
     public string? LastSyncError { get; set; }
     /// <summary>Last view per project: "list" | "kanban" | "calendar" (key = project id).</summary>

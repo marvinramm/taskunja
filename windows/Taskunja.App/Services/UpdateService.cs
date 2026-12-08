@@ -35,27 +35,39 @@ public sealed class UpdateService(AppServices app)
     private static bool CanInstall =>
         File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe")) && !File.Exists(Path.Combine(AppContext.BaseDirectory, "portable"));
 
-    /// <summary>Checks once per start, shortly after launch, and notifies only if a newer version exists.</summary>
+    /// <summary>Newer version found by the last check ("0.7.0"), or null.</summary>
+    public string? AvailableVersion => _latest is { } r && r.Version > Current ? r.Version.ToString(3) : null;
+
+    /// <summary>
+    /// Checks once per start, shortly after launch, if enabled in the settings. Every version is announced
+    /// only once, so an ignored notification does not come back on the next start.
+    /// </summary>
     public void CheckOnce()
     {
-        if (Program.Demo || Interlocked.Exchange(ref _checked, 1) == 1) return;
+        if (Program.Demo || !app.Settings.Current.CheckUpdates || Interlocked.Exchange(ref _checked, 1) == 1) return;
         _ = Task.Run(async () =>
         {
             try
             {
                 await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
-                var release = await FetchLatestAsync().ConfigureAwait(false);
-                if (release.Version <= Current) return;
-                _latest = release;
-                var text = L.F("update_available_text", release.Version.ToString(3));
+                var version = await CheckNowAsync().ConfigureAwait(false);
+                if (version is null || app.Settings.Current.NotifiedUpdate == version) return;
+                app.Settings.Update(s => s.NotifiedUpdate = version);
                 app.Reminders.ShowNotification(new AppNotificationBuilder()
                     .AddArgument("action", "update")
                     .AddText(L.S("update_available_title"))
-                    .AddText(text)
+                    .AddText(L.F("update_available_text", version))
                     .AddButton(new AppNotificationButton(L.S("update_install")).AddArgument("action", "update")));
             }
             catch (Exception) { /* offline or GitHub unreachable: try again on the next start */ }
         });
+    }
+
+    /// <summary>Asks GitHub for the newest release; returns its version when it is newer than this app.</summary>
+    public async Task<string?> CheckNowAsync()
+    {
+        _latest = await FetchLatestAsync().ConfigureAwait(false);
+        return AvailableVersion;
     }
 
     /// <summary>Downloads and runs the new setup, then closes Taskunja (the setup restarts it).</summary>

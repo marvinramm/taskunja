@@ -34,6 +34,8 @@ data class ListOptions(
     val includeNoDate: Boolean = true,
     val sort: ListSort = ListSort.DUE,
     val minPriority: Int = 0,
+    /** Only tasks of these projects (empty = all projects). Not used by the single project list. */
+    val projectIds: Set<Long> = emptySet(),
 ) {
     companion object {
         /** Date based lists hide undated tasks unless the user opts in; all other lists show them. */
@@ -95,6 +97,8 @@ object TaskFilters {
             if (!o.includeNoDate && o.mode in setOf(TaskListMode.PROJECT, TaskListMode.LABEL, TaskListMode.FAVORITES, TaskListMode.ALL)) {
                 l.filter { it.dueDate != null }
             } else l
+        }.let { l ->
+            if (o.projectIds.isNotEmpty() && o.mode != TaskListMode.PROJECT) l.filter { it.projectId in o.projectIds } else l
         }
         return list.sortedWith(
             when (o.sort) {

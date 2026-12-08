@@ -224,6 +224,31 @@ Priorität: !1 … !5</value></data>
   <data name="widget_compact" xml:space="preserve"><value>Kompakt</value></data>
   <data name="widget_compact_desc" xml:space="preserve"><value>Eine Zeile pro Aufgabe – passt mehr drauf</value></data>
   <data name="widget_opacity" xml:space="preserve"><value>Hintergrund-Deckkraft</value></data>
+  <data name="widget_projects" xml:space="preserve"><value>Angezeigte Projekte</value></data>
+  <data name="widget_projects_all" xml:space="preserve"><value>Alle Projekte</value></data>
+  <data name="widget_projects_desc" xml:space="preserve"><value>Nur Aufgaben aus den angehakten Projekten – beim Anhaken werden Unterprojekte mit ausgewählt</value></data>
+  <data name="widget_style" xml:space="preserve"><value>Design</value></data>
+  <data name="widget_style_system" xml:space="preserve"><value>Standard</value></data>
+  <data name="widget_style_tinted" xml:space="preserve"><value>Farbig</value></data>
+  <data name="widget_style_contrast" xml:space="preserve"><value>Kontrast</value></data>
+  <data name="widget_style_light" xml:space="preserve"><value>Hell</value></data>
+  <data name="widget_style_black" xml:space="preserve"><value>Schwarz</value></data>
+  <data name="widget_style_gradient" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="widget_text_size" xml:space="preserve"><value>Schriftgröße</value></data>
+  <data name="widget_text_small" xml:space="preserve"><value>Klein</value></data>
+  <data name="widget_text_normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="widget_text_large" xml:space="preserve"><value>Groß</value></data>
+  <data name="widget_show_header" xml:space="preserve"><value>Kopfzeile anzeigen</value></data>
+  <data name="widget_show_header_desc" xml:space="preserve"><value>Titel, Anzahl und Plus-Button</value></data>
+  <data name="widget_show_priority" xml:space="preserve"><value>Prioritäts-Ausrufezeichen anzeigen</value></data>
+  <data name="widget_show_priority_desc" xml:space="preserve"><value>! bei hoher und ‼ bei dringender Priorität</value></data>
+  <data name="updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="update_installed_version" xml:space="preserve"><value>Installierte Version: {0}</value></data>
+  <data name="update_check" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="update_checking" xml:space="preserve"><value>Wird geprüft…</value></data>
+  <data name="update_up_to_date" xml:space="preserve"><value>Taskunja ist aktuell</value></data>
+  <data name="update_auto" xml:space="preserve"><value>Nach dem Start nach Updates suchen</value></data>
+  <data name="update_auto_desc" xml:space="preserve"><value>Eine Benachrichtigung pro neuer Version auf GitHub</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>heute offen</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} überfällig</value></data>
   <data name="all_done" xml:space="preserve"><value>Alles erledigt 🎉</value></data>

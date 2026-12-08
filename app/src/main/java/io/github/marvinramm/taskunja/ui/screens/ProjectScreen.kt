@@ -168,6 +168,7 @@ fun ProjectScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarH
     val kanban by pvm.kanbanMode.collectAsStateWithLifecycle()
     val sort by pvm.sort.collectAsStateWithLifecycle()
     val loading by pvm.loading.collectAsStateWithLifecycle()
+    val refreshing by vm.refreshing.collectAsStateWithLifecycle()
     val error by pvm.error.collectAsStateWithLifecycle()
     val projects by vm.projects.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -260,8 +261,8 @@ fun ProjectScreen(vm: MainViewModel, nav: NavHostController, snackbar: SnackbarH
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         PullToRefreshBox(
-            isRefreshing = loading,
-            onRefresh = { vm.sync(); pvm.refresh() },
+            isRefreshing = loading || refreshing,
+            onRefresh = { vm.refresh(also = { pvm.refresh().join() }) },
             modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
             if (kanban) {
