@@ -60,7 +60,7 @@ class UpdateManager(
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
-    @Volatile private var checked = false
+    @Volatile private var lastAutoCheck = 0L
     @Volatile private var installing = false
     @Volatile private var latest: Release? = null
 
@@ -68,13 +68,15 @@ class UpdateManager(
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
     /**
-     * Checks once per process start, a few seconds after the app opened (never in debug builds, and only
-     * when enabled in the settings). Every version is announced only once, so an ignored notification
-     * does not come back on the next start.
+     * Runs whenever the app comes to the front – at most every [AUTO_CHECK_INTERVAL_MS], because the app
+     * process often keeps running in the background (widgets, sync) and a once-per-process check would
+     * hardly ever happen. Never in debug builds, and only when enabled in the settings. Every version is
+     * announced only once, so an ignored notification does not come back.
      */
-    fun checkOnce() {
-        if (checked || BuildConfig.DEBUG) return
-        checked = true
+    fun checkAfterOpen() {
+        val now = System.currentTimeMillis()
+        if (BuildConfig.DEBUG || now - lastAutoCheck < AUTO_CHECK_INTERVAL_MS) return
+        lastAutoCheck = now
         scope.launch(Dispatchers.IO) {
             if (!settings.snapshot().checkUpdates) return@launch
             delay(4_000)
@@ -83,8 +85,7 @@ class UpdateManager(
                 latest = release
                 if (_state.value == UpdateState.Idle) _state.value = UpdateState.Available(release.version)
                 if (settings.notifiedUpdate() == release.version) return@launch
-                settings.setNotifiedUpdate(release.version)
-                notify(
+                val shown = notify(
                     base()
                         .setContentTitle(context.getString(R.string.update_available_title))
                         .setContentText(context.getString(R.string.update_available_text, release.version))
@@ -93,6 +94,8 @@ class UpdateManager(
                         .setContentIntent(installRequestIntent())
                         .addAction(R.drawable.ic_check, context.getString(R.string.update_install), installRequestIntent())
                 )
+                // Only remember the version once the notification really appeared (permission granted etc.).
+                if (shown) settings.setNotifiedUpdate(release.version)
             }
         }
     }
@@ -184,11 +187,16 @@ class UpdateManager(
         .setOnlyAlertOnce(true)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)
 
-    private fun notify(builder: NotificationCompat.Builder) {
+    /** Shows the notification; false when notifications are blocked for Taskunja or its update channel. */
+    private fun notify(builder: NotificationCompat.Builder): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, builder.build())
+        ) return false
+        val nm = NotificationManagerCompat.from(context)
+        if (!nm.areNotificationsEnabled()) return false
+        val channel = nm.getNotificationChannel(Notifications.CHANNEL_UPDATES)
+        if (channel != null && channel.importance == android.app.NotificationManager.IMPORTANCE_NONE) return false
+        return runCatching { nm.notify(NOTIFICATION_ID, builder.build()) }.isSuccess
     }
 
     private fun fetchLatest(): Release {
@@ -217,6 +225,7 @@ class UpdateManager(
         private const val NOTIFICATION_ID = 0x7A51_0001
         private const val LATEST_RELEASE_URL = "https://api.github.com/repos/marvinramm/taskunja/releases/latest"
         private const val USER_AGENT = "Taskunja-Android"
+        private const val AUTO_CHECK_INTERVAL_MS = 30 * 60 * 1000L
 
         fun currentVersion(): String = BuildConfig.VERSION_NAME.substringBefore('-')
 
