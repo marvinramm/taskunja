@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Taskunja.App.Services;
 using Taskunja.App.ViewModels;
 using Taskunja.Core;
+using Taskunja.Core.Logic;
 using Taskunja.Core.Api;
 using Windows.ApplicationModel.DataTransfer;
 
@@ -181,7 +182,11 @@ public sealed partial class KanbanView : UserControl
     private Border Card(TaskItem t, Bucket bucket)
     {
         var panel = new StackPanel { Spacing = 6 };
-        panel.Children.Add(new TextBlock
+        var titleRow = new Grid { ColumnDefinitions = { new ColumnDefinition { Width = GridLength.Auto }, new ColumnDefinition() } };
+        // Task color as a dot in front of the title.
+        if (Palette.Brush(t.HexColor) is { } taskColor)
+            titleRow.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 9, Height = 9, Fill = taskColor, Margin = new Thickness(0, 6, 7, 0), VerticalAlignment = VerticalAlignment.Top });
+        var titleText = new TextBlock
         {
             Text = t.Title,
             TextWrapping = TextWrapping.Wrap,
@@ -190,7 +195,10 @@ public sealed partial class KanbanView : UserControl
             Opacity = t.Done ? 0.6 : 1,
             TextDecorations = t.Done ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None,
             FontWeight = t.Priority >= 3 ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
-        });
+        };
+        Grid.SetColumn(titleText, 1);
+        titleRow.Children.Add(titleText);
+        panel.Children.Add(titleRow);
 
         var meta = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         if (t.DueDate is { } d)
@@ -207,6 +215,7 @@ public sealed partial class KanbanView : UserControl
                 },
             });
         }
+        if (HtmlText.HasText(t.Description)) meta.Children.Add(new FontIcon { Glyph = "\uE8E4", FontSize = 11, Foreground = Palette.Secondary });
         if (t.IsRepeating) meta.Children.Add(new FontIcon { Glyph = "", FontSize = 11, Foreground = Palette.Secondary });
         if (t.CommentCount > 0) meta.Children.Add(Counter("", t.CommentCount));
         if (t.AttachmentCount > 0) meta.Children.Add(Counter("", t.AttachmentCount));

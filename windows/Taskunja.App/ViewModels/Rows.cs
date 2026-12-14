@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Taskunja.App.Services;
 using Taskunja.Core;
+using Taskunja.Core.Logic;
 using Windows.UI;
 
 namespace Taskunja.App.ViewModels;
@@ -133,6 +134,9 @@ public sealed partial class TaskRow : RowBase
     public Visibility DueVisibility => Task.DueDate is null ? Visibility.Collapsed : Visibility.Visible;
     public Brush DueBrush => IsOverdue ? Palette.Brush(Palette.Overdue) : Palette.Secondary;
 
+    public Brush ColorBrush => Palette.Brush(Task.HexColor) ?? Palette.Secondary;
+    public Visibility ColorVisibility => Palette.Parse(Task.HexColor) is null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility DescriptionVisibility => HtmlText.HasText(Task.Description) ? Visibility.Visible : Visibility.Collapsed;
     public Visibility RepeatVisibility => Task.IsRepeating ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ReminderVisibility => Task.Reminders.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string CommentText => Task.CommentCount.ToString();

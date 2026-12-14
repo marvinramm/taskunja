@@ -18,6 +18,8 @@ public sealed partial class TaskDetailPane : UserControl
     private readonly AppServices _app = AppServices.Instance;
     private readonly DispatcherQueueTimer _saveTimer;
     private TaskItem? _draft;
+    /// <summary>Description text as last seen (with "\n"), to recognise Enter for the bullet list.</summary>
+    private string _descriptionText = "";
     private bool _dirty;
     private bool _loading;
     private CancellationTokenSource? _onlineCts;
@@ -130,7 +132,8 @@ public sealed partial class TaskDetailPane : UserControl
         try
         {
             TitleBox.Text = t.Title;
-            DescriptionBox.Text = HtmlText.ToPlain(t.Description);
+            _descriptionText = HtmlText.ToPlain(t.Description);
+            DescriptionBox.Text = _descriptionText;
             ProjectBox.Items.Clear();
             var projects = _app.Repo.Projects().Where(p => p.Id > 0).OrderBy(p => p.Position).ToList();
             foreach (var p in projects) ProjectBox.Items.Add(new ComboBoxItem { Content = p.Title, Tag = p.Id });
@@ -346,9 +349,18 @@ public sealed partial class TaskDetailPane : UserControl
 
     private void Description_TextChanged(object sender, TextChangedEventArgs e)
     {
+        // "- " at the start of a line becomes a bullet, Enter continues the list.
+        var typed = HtmlText.Normalize(DescriptionBox.Text);
+        var (text, cursor) = HtmlText.FormatInput(_descriptionText, typed, DescriptionBox.SelectionStart);
+        _descriptionText = text; // set first: changing the text below raises this event again
+        if (text != typed)
+        {
+            DescriptionBox.Text = text;
+            DescriptionBox.SelectionStart = Math.Min(cursor, DescriptionBox.Text.Length);
+        }
         // Only rewrite the (HTML) description when the visible text really changed.
-        if (_draft is null || DescriptionBox.Text.Replace("\r", "") == HtmlText.ToPlain(_draft.Description)) return;
-        Edit(t => t with { Description = HtmlText.FromPlain(DescriptionBox.Text) });
+        if (_draft is null || text == HtmlText.ToPlain(_draft.Description)) return;
+        Edit(t => t with { Description = HtmlText.FromPlain(text) });
     }
 
     private void Done_Click(object sender, RoutedEventArgs e) =>

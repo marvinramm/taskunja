@@ -8,18 +8,15 @@ object HtmlText {
         if (html.isNullOrBlank()) return ""
         if (!html.contains('<')) return html
         val prepared = html
-            .replace(Regex("(?i)<li[^>]*>"), "<br>• ")
+            // Vikunja's editor wraps list items in <p>; keep bullet and text on one line.
+            .replace(Regex("(?i)<li[^>]*>\\s*(<p[^>]*>)?"), "<br>• ")
+            .replace(Regex("(?i)(</p>\\s*)?</li>"), "")
+            .replace(Regex("(?i)(<[uo]l[^>]*>)\\s*<br>"), "$1")
             .replace(Regex("(?i)<input[^>]*checked[^>]*>"), "☑ ")
             .replace(Regex("(?i)<input[^>]*>"), "☐ ")
         return Html.fromHtml(prepared, Html.FROM_HTML_MODE_COMPACT).toString().trim()
     }
 
-    fun fromPlain(text: String): String {
-        if (text.isBlank()) return ""
-        return text.trim().split(Regex("\n{2,}")).joinToString("") { para ->
-            "<p>" + para.split("\n").joinToString("<br>") { escape(it) } + "</p>"
-        }
-    }
-
-    private fun escape(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    /** Plain text (with "• " bullet lines) -> HTML. */
+    fun fromPlain(text: String): String = DescriptionText.toHtml(text)
 }

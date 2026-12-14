@@ -110,6 +110,9 @@ import io.github.marvinramm.taskunja.ui.theme.PriorityColors
 import io.github.marvinramm.taskunja.ui.theme.parseHex
 import io.github.marvinramm.taskunja.util.DateUtil
 import io.github.marvinramm.taskunja.util.HtmlText
+import io.github.marvinramm.taskunja.util.DescriptionText
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 
 private enum class DateField { DUE, START, END, REMINDER }
 
@@ -422,7 +425,7 @@ fun TaskDetailScreen(vm: MainViewModel, nav: NavHostController, snackbar: Snackb
 
             // Description
             item(key = "desc") {
-                var text by remember(task.id) { mutableStateOf(HtmlText.toPlain(task.description)) }
+                var text by remember(task.id) { mutableStateOf(TextFieldValue(HtmlText.toPlain(task.description))) }
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.AutoMirrored.Outlined.Notes, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -431,7 +434,13 @@ fun TaskDetailScreen(vm: MainViewModel, nav: NavHostController, snackbar: Snackb
                     }
                     OutlinedTextField(
                         value = text,
-                        onValueChange = { v -> text = v; dvm.edit { it.copy(description = HtmlText.fromPlain(v)) } },
+                        onValueChange = { v ->
+                            // "- " becomes a bullet point, Enter continues the list.
+                            val (formatted, cursor) = DescriptionText.formatInput(text.text, v.text, v.selection.end)
+                            val changed = formatted != text.text
+                            text = if (formatted == v.text) v else TextFieldValue(formatted, TextRange(cursor))
+                            if (changed) dvm.edit { it.copy(description = HtmlText.fromPlain(formatted)) }
+                        },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         minLines = 4,
                         placeholder = { Text(stringResource(R.string.description_hint)) },

@@ -37,14 +37,21 @@
                 </Button>
 
                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="{x:Bind Title, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
-                               Opacity="{x:Bind TitleOpacity, Mode=OneWay}" TextDecorations="{x:Bind TitleDecorations, Mode=OneWay}"
-                               FontWeight="{x:Bind TitleWeight, Mode=OneWay}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <!-- Task color as a dot in front of the title -->
+                        <Ellipse Width="9" Height="9" Margin="0,6,7,0" VerticalAlignment="Top"
+                                 Fill="{x:Bind ColorBrush, Mode=OneWay}" Visibility="{x:Bind ColorVisibility, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Title, Mode=OneWay}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                                   Opacity="{x:Bind TitleOpacity, Mode=OneWay}" TextDecorations="{x:Bind TitleDecorations, Mode=OneWay}"
+                                   FontWeight="{x:Bind TitleWeight, Mode=OneWay}" />
+                    </Grid>
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind DueVisibility, Mode=OneWay}">
                             <FontIcon Glyph="&#xE787;" Style="{StaticResource MetaIconStyle}" Foreground="{x:Bind DueBrush, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind DueText, Mode=OneWay}" Style="{StaticResource MetaTextStyle}" Foreground="{x:Bind DueBrush, Mode=OneWay}" />
                         </StackPanel>
+                        <FontIcon Glyph="&#xE8E4;" Style="{StaticResource MetaIconStyle}" Visibility="{x:Bind DescriptionVisibility, Mode=OneWay}" />
                         <FontIcon Glyph="&#xE8EE;" Style="{StaticResource MetaIconStyle}" Visibility="{x:Bind RepeatVisibility, Mode=OneWay}" />
                         <FontIcon Glyph="&#xEA8F;" Style="{StaticResource MetaIconStyle}" Visibility="{x:Bind ReminderVisibility, Mode=OneWay}" />
                         <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind CommentVisibility, Mode=OneWay}">

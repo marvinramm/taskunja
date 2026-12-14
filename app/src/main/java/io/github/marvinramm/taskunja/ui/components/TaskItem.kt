@@ -32,6 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
+import io.github.marvinramm.taskunja.util.DescriptionText
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AttachFile
@@ -142,6 +144,11 @@ fun TaskRowContent(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Task color (set in the task details) as a dot in front of the title.
+                parseHex(task.hexColor)?.let { c ->
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(c))
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.bodyLarge,
@@ -166,6 +173,7 @@ fun TaskRowContent(
                     val overdue = !task.done && due < System.currentTimeMillis()
                     Meta(Icons.Outlined.Event, DateUtil.friendly(due), if (overdue) OverdueColor else variant)
                 }
+                if (DescriptionText.hasText(task.description)) Meta(Icons.AutoMirrored.Outlined.Notes, null, variant)
                 if (task.isRepeating) Meta(Icons.Outlined.Repeat, null, variant)
                 if (task.reminders.isNotEmpty()) Meta(Icons.Outlined.NotificationsNone, null, variant)
                 if (task.commentCount > 0) Meta(Icons.AutoMirrored.Outlined.Comment, task.commentCount.toString(), variant)
