@@ -249,6 +249,16 @@ Priority: !1 … !5</value></data>
   <data name="update_up_to_date" xml:space="preserve"><value>Taskunja is up to date</value></data>
   <data name="update_auto" xml:space="preserve"><value>Look for updates after start</value></data>
   <data name="update_auto_desc" xml:space="preserve"><value>One notification per new version on GitHub</value></data>
+  <data name="sounds" xml:space="preserve"><value>Sound &amp; vibration</value></data>
+  <data name="done_sound" xml:space="preserve"><value>Sound when completing</value></data>
+  <data name="done_sound_desc" xml:space="preserve"><value>Plays a short sound when a task is done</value></data>
+  <data name="done_tone" xml:space="preserve"><value>Sound</value></data>
+  <data name="done_vibrate" xml:space="preserve"><value>Vibrate when completing</value></data>
+  <data name="done_vibrate_desc" xml:space="preserve"><value>Short vibration when a task is done</value></data>
+  <data name="tone_chime" xml:space="preserve"><value>Chime</value></data>
+  <data name="tone_pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="tone_bell" xml:space="preserve"><value>Bell</value></data>
+  <data name="tone_success" xml:space="preserve"><value>Success</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>open today</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} overdue</value></data>
   <data name="all_done" xml:space="preserve"><value>All done 🎉</value></data>

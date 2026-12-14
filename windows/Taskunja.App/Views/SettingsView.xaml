@@ -101,6 +101,19 @@
                 <ToggleSwitch x:Name="DueToggle" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
             </Grid>
 
+            <!-- Sound when a task is ticked off -->
+            <TextBlock Text="{x:Bind svc:L.S('sounds')}" Style="{StaticResource Section}" />
+            <Grid Style="{StaticResource RowStyle}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE767;" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind svc:L.S('done_sound')}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{x:Bind svc:L.S('done_sound_desc')}" Style="{StaticResource RowDesc}" />
+                </StackPanel>
+                <ComboBox x:Name="ToneBox" Grid.Column="2" MinWidth="150" Margin="0,0,12,0" VerticalAlignment="Center" SelectionChanged="Tone_Changed" />
+                <ToggleSwitch x:Name="DoneSoundToggle" Grid.Column="3" OnContent="" OffContent="" MinWidth="0" Toggled="Toggle_Changed" />
+            </Grid>
+
             <!-- Windows integration -->
             <TextBlock Text="Windows" Style="{StaticResource Section}" />
             <Grid Style="{StaticResource RowStyle}">

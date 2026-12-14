@@ -240,6 +240,16 @@
     <string name="update_up_to_date">Taskunja jest aktualna</string>
     <string name="update_auto">Szukaj aktualizacji po uruchomieniu</string>
     <string name="update_auto_desc">Jedno powiadomienie na każdą nową wersję w GitHub</string>
+    <string name="sounds">Dźwięk i wibracje</string>
+    <string name="done_sound">Dźwięk po ukończeniu</string>
+    <string name="done_sound_desc">Odtwarza krótki dźwięk po ukończeniu zadania</string>
+    <string name="done_tone">Dźwięk</string>
+    <string name="done_vibrate">Wibracja po ukończeniu</string>
+    <string name="done_vibrate_desc">Krótka wibracja po ukończeniu zadania</string>
+    <string name="tone_chime">Dzwonek</string>
+    <string name="tone_pop">Pyk</string>
+    <string name="tone_bell">Dzwon</string>
+    <string name="tone_success">Sukces</string>
     <string name="widget_open_today">otwarte dziś</string>
     <string name="widget_overdue_count">%d zaległych</string>
     <string name="all_done">Wszystko zrobione 🎉</string>

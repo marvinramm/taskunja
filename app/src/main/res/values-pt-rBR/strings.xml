@@ -240,6 +240,16 @@
     <string name="update_up_to_date">O Taskunja está atualizado</string>
     <string name="update_auto">Procurar atualizações ao iniciar</string>
     <string name="update_auto_desc">Uma notificação por nova versão no GitHub</string>
+    <string name="sounds">Som e vibração</string>
+    <string name="done_sound">Som ao concluir</string>
+    <string name="done_sound_desc">Toca um som curto ao concluir uma tarefa</string>
+    <string name="done_tone">Som</string>
+    <string name="done_vibrate">Vibrar ao concluir</string>
+    <string name="done_vibrate_desc">Vibração curta ao concluir uma tarefa</string>
+    <string name="tone_chime">Sino</string>
+    <string name="tone_pop">Pop</string>
+    <string name="tone_bell">Campainha</string>
+    <string name="tone_success">Sucesso</string>
     <string name="widget_open_today">abertas hoje</string>
     <string name="widget_overdue_count">%d atrasadas</string>
     <string name="all_done">Tudo pronto 🎉</string>

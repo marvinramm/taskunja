@@ -110,6 +110,7 @@ import io.github.marvinramm.taskunja.ui.theme.PriorityColors
 import io.github.marvinramm.taskunja.ui.theme.parseHex
 import io.github.marvinramm.taskunja.util.DateUtil
 import io.github.marvinramm.taskunja.util.HtmlText
+import io.github.marvinramm.taskunja.container
 import io.github.marvinramm.taskunja.util.DescriptionText
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -228,6 +229,7 @@ fun TaskDetailScreen(vm: MainViewModel, nav: NavHostController, snackbar: Snackb
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     TaskCheck(task.done, task.priority, onToggle = {
                         val done = !task.done
+                        if (done) context.container.doneFeedback.taskDone()
                         dvm.edit { it.copy(done = done, doneAt = if (done) System.currentTimeMillis() else null) }
                     }, modifier = Modifier.padding(start = 4.dp))
                     var title by remember(task.id) { mutableStateOf(task.title) }

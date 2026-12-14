@@ -249,6 +249,16 @@ Prioridad: !1 … !5</value></data>
   <data name="update_up_to_date" xml:space="preserve"><value>Taskunja está actualizada</value></data>
   <data name="update_auto" xml:space="preserve"><value>Buscar actualizaciones al iniciar</value></data>
   <data name="update_auto_desc" xml:space="preserve"><value>Una notificación por cada versión nueva en GitHub</value></data>
+  <data name="sounds" xml:space="preserve"><value>Sonido y vibración</value></data>
+  <data name="done_sound" xml:space="preserve"><value>Sonido al completar</value></data>
+  <data name="done_sound_desc" xml:space="preserve"><value>Reproduce un sonido corto al completar una tarea</value></data>
+  <data name="done_tone" xml:space="preserve"><value>Sonido</value></data>
+  <data name="done_vibrate" xml:space="preserve"><value>Vibrar al completar</value></data>
+  <data name="done_vibrate_desc" xml:space="preserve"><value>Vibración corta al completar una tarea</value></data>
+  <data name="tone_chime" xml:space="preserve"><value>Campanilla</value></data>
+  <data name="tone_pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="tone_bell" xml:space="preserve"><value>Campana</value></data>
+  <data name="tone_success" xml:space="preserve"><value>Éxito</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>pendientes hoy</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} vencidas</value></data>
   <data name="all_done" xml:space="preserve"><value>Todo hecho 🎉</value></data>

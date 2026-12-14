@@ -339,7 +339,7 @@ public sealed partial class TaskCalendar : UserControl
             menu.Items.Add(item);
         }
         Item(L.S("win_open"), "", () => TaskInvoked?.Invoke(t.Id));
-        Item(L.S("action_done"), "", () => _app.Repo.SetDone(t.Id, true));
+        Item(L.S("action_done"), "", () => { _app.Repo.SetDone(t.Id, true); _app.Sounds.TaskDone(); });
         Item(L.S("tab_today"), "", () => MoveTo(t.Id, Today));
         Item(L.S("tomorrow"), "", () => MoveTo(t.Id, Today.AddDays(1)));
         menu.Items.Add(new MenuFlyoutSeparator());

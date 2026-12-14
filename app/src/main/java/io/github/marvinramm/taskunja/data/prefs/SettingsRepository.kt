@@ -38,6 +38,10 @@ data class AppSettings(
     val lastSyncError: String? = null,
     /** Look for a new GitHub release after the start (one notification per version). */
     val checkUpdates: Boolean = true,
+    /** Sound / vibration when a task is ticked off. */
+    val doneSound: Boolean = true,
+    val doneTone: String = "chime",
+    val doneVibrate: Boolean = true,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -59,6 +63,9 @@ class SettingsRepository(private val context: Context) {
         val lastSync = longPreferencesKey("last_sync")
         val lastSyncError = stringPreferencesKey("last_sync_error")
         val checkUpdates = booleanPreferencesKey("check_updates")
+        val doneSound = booleanPreferencesKey("done_sound")
+        val doneTone = stringPreferencesKey("done_tone")
+        val doneVibrate = booleanPreferencesKey("done_vibrate")
         val notifiedUpdate = stringPreferencesKey("notified_update")
     }
 
@@ -82,6 +89,9 @@ class SettingsRepository(private val context: Context) {
             lastSync = p[K.lastSync] ?: 0,
             lastSyncError = p[K.lastSyncError],
             checkUpdates = p[K.checkUpdates] ?: true,
+            doneSound = p[K.doneSound] ?: true,
+            doneTone = p[K.doneTone] ?: "chime",
+            doneVibrate = p[K.doneVibrate] ?: true,
         )
     }
 
@@ -129,6 +139,9 @@ class SettingsRepository(private val context: Context) {
             it[K.syncInterval] = next.syncIntervalMinutes
             it[K.defaultProject] = next.defaultProjectId
             it[K.checkUpdates] = next.checkUpdates
+            it[K.doneSound] = next.doneSound
+            it[K.doneTone] = next.doneTone
+            it[K.doneVibrate] = next.doneVibrate
         }
     }
 

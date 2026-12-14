@@ -249,6 +249,16 @@ Priorytet: !1 … !5</value></data>
   <data name="update_up_to_date" xml:space="preserve"><value>Taskunja jest aktualna</value></data>
   <data name="update_auto" xml:space="preserve"><value>Szukaj aktualizacji po uruchomieniu</value></data>
   <data name="update_auto_desc" xml:space="preserve"><value>Jedno powiadomienie na każdą nową wersję w GitHub</value></data>
+  <data name="sounds" xml:space="preserve"><value>Dźwięk i wibracje</value></data>
+  <data name="done_sound" xml:space="preserve"><value>Dźwięk po ukończeniu</value></data>
+  <data name="done_sound_desc" xml:space="preserve"><value>Odtwarza krótki dźwięk po ukończeniu zadania</value></data>
+  <data name="done_tone" xml:space="preserve"><value>Dźwięk</value></data>
+  <data name="done_vibrate" xml:space="preserve"><value>Wibracja po ukończeniu</value></data>
+  <data name="done_vibrate_desc" xml:space="preserve"><value>Krótka wibracja po ukończeniu zadania</value></data>
+  <data name="tone_chime" xml:space="preserve"><value>Dzwonek</value></data>
+  <data name="tone_pop" xml:space="preserve"><value>Pyk</value></data>
+  <data name="tone_bell" xml:space="preserve"><value>Dzwon</value></data>
+  <data name="tone_success" xml:space="preserve"><value>Sukces</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>otwarte dziś</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} zaległych</value></data>
   <data name="all_done" xml:space="preserve"><value>Wszystko zrobione 🎉</value></data>

@@ -61,6 +61,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import io.github.marvinramm.taskunja.BuildConfig
+import io.github.marvinramm.taskunja.feedback.DoneTone
+import io.github.marvinramm.taskunja.container
+import androidx.compose.material3.RadioButton
+import androidx.compose.material.icons.outlined.Vibration
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import io.github.marvinramm.taskunja.update.UpdateState
 import io.github.marvinramm.taskunja.R
 import io.github.marvinramm.taskunja.data.prefs.ThemeMode
@@ -86,6 +92,7 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
     var confirmLogout by remember { mutableStateOf(false) }
     var projectMenu by remember { mutableStateOf(false) }
     var hourMenu by remember { mutableStateOf(false) }
+    var toneMenu by remember { mutableStateOf(false) }
     var intervalMenu by remember { mutableStateOf(false) }
 
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
@@ -180,6 +187,41 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
                             DropdownMenuItem(text = { Text("%02d:00".format(h)) }, onClick = { hourMenu = false; vm.updateSettings { it.copy(defaultHour = h) } })
                         }
                     }
+                }
+            }
+
+            // Sound & vibration when a task is ticked off
+            item {
+                SectionHeader(stringResource(R.string.sounds))
+                SwitchRow(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.done_sound), stringResource(R.string.done_sound_desc), settings.doneSound) { v ->
+                    vm.updateSettings { it.copy(doneSound = v) }
+                }
+                if (settings.doneSound) {
+                    Box {
+                        val tone = DoneTone.of(settings.doneTone)
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.done_tone)) },
+                            supportingContent = { Text(stringResource(tone.label)) },
+                            leadingContent = { Icon(Icons.Outlined.MusicNote, null) },
+                            modifier = Modifier.clickable { toneMenu = true },
+                        )
+                        DropdownMenu(expanded = toneMenu, onDismissRequest = { toneMenu = false }) {
+                            DoneTone.entries.forEach { t ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(t.label)) },
+                                    leadingIcon = { RadioButton(selected = t == tone, onClick = null) },
+                                    onClick = {
+                                        toneMenu = false
+                                        context.container.doneFeedback.play(t) // preview
+                                        vm.updateSettings { it.copy(doneTone = t.key) }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                SwitchRow(Icons.Outlined.Vibration, stringResource(R.string.done_vibrate), stringResource(R.string.done_vibrate_desc), settings.doneVibrate) { v ->
+                    vm.updateSettings { it.copy(doneVibrate = v) }
                 }
             }
 

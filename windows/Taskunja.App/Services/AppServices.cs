@@ -35,6 +35,7 @@ public sealed class AppServices : IDisposable
     public AuthService Auth { get; }
     public ReminderService Reminders { get; }
     public UpdateService Updates { get; }
+    public SoundService Sounds { get; }
 
     /// <summary>Raised after every sync with the error (null = success).</summary>
     public event Action<Exception?>? SyncFinished;
@@ -82,6 +83,7 @@ public sealed class AppServices : IDisposable
         Auth = new AuthService(Settings);
         Reminders = new ReminderService(this);
         Updates = new UpdateService(this);
+        Sounds = new SoundService(this);
 
         _debounce = new Timer(_ => _ = SyncNowAsync(), null, Timeout.Infinite, Timeout.Infinite);
         _periodic = new Timer(_ => _ = SyncNowAsync(), null, Timeout.Infinite, Timeout.Infinite);

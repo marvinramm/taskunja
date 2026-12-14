@@ -83,6 +83,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setDone(task: TaskEntity, done: Boolean) = viewModelScope.launch {
+        if (done) c.doneFeedback.taskDone()
         repo.setDone(task.id, done)
         if (done) emit(UiEvent.Completed(task))
     }

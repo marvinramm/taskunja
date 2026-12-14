@@ -275,6 +275,7 @@ public sealed partial class KanbanView : UserControl
             var done = new MenuFlyoutItem { Text = L.S("action_done"), Icon = new FontIcon { Glyph = "" } };
             done.Click += async (_, _) =>
             {
+                _app.Sounds.TaskDone();
                 if (_project is { DoneBucketId: > 0 } p && p.DoneBucketId != current.Id) await MoveAsync(t.Id, p.DoneBucketId);
                 else _app.Repo.SetDone(t.Id, true);
             };

@@ -249,6 +249,16 @@ Prioriteit: !1 … !5</value></data>
   <data name="update_up_to_date" xml:space="preserve"><value>Taskunja is up-to-date</value></data>
   <data name="update_auto" xml:space="preserve"><value>Na het starten naar updates zoeken</value></data>
   <data name="update_auto_desc" xml:space="preserve"><value>Eén melding per nieuwe versie op GitHub</value></data>
+  <data name="sounds" xml:space="preserve"><value>Geluid en trillen</value></data>
+  <data name="done_sound" xml:space="preserve"><value>Geluid bij afvinken</value></data>
+  <data name="done_sound_desc" xml:space="preserve"><value>Speelt een kort geluid af als een taak klaar is</value></data>
+  <data name="done_tone" xml:space="preserve"><value>Geluid</value></data>
+  <data name="done_vibrate" xml:space="preserve"><value>Trillen bij afvinken</value></data>
+  <data name="done_vibrate_desc" xml:space="preserve"><value>Korte trilling als een taak klaar is</value></data>
+  <data name="tone_chime" xml:space="preserve"><value>Klokje</value></data>
+  <data name="tone_pop" xml:space="preserve"><value>Plop</value></data>
+  <data name="tone_bell" xml:space="preserve"><value>Bel</value></data>
+  <data name="tone_success" xml:space="preserve"><value>Succes</value></data>
   <data name="widget_open_today" xml:space="preserve"><value>open vandaag</value></data>
   <data name="widget_overdue_count" xml:space="preserve"><value>{0} te laat</value></data>
   <data name="all_done" xml:space="preserve"><value>Alles klaar 🎉</value></data>

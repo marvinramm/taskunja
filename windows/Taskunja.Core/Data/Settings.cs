@@ -20,6 +20,9 @@ public sealed class AppSettings
     public bool CheckUpdates { get; set; } = true;
     /// <summary>Last version announced in a notification, so every release is offered only once.</summary>
     public string? NotifiedUpdate { get; set; }
+    /// <summary>Sound when a task is ticked off, and which one (see SoundService.Tones).</summary>
+    public bool DoneSound { get; set; } = true;
+    public string DoneTone { get; set; } = "chime";
     public long LastSync { get; set; }
     public string? LastSyncError { get; set; }
     /// <summary>Last view per project: "list" | "kanban" | "calendar" (key = project id).</summary>

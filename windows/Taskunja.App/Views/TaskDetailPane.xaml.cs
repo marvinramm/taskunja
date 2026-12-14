@@ -363,8 +363,11 @@ public sealed partial class TaskDetailPane : UserControl
         Edit(t => t with { Description = HtmlText.FromPlain(text) });
     }
 
-    private void Done_Click(object sender, RoutedEventArgs e) =>
+    private void Done_Click(object sender, RoutedEventArgs e)
+    {
+        if (_draft is { Done: false }) _app.Sounds.TaskDone();
         Edit(t => t with { Done = !t.Done, DoneAt = t.Done ? null : DateTimeOffset.Now });
+    }
 
     private void Favorite_Click(object sender, RoutedEventArgs e) => Edit(t => t with { IsFavorite = !t.IsFavorite });
 

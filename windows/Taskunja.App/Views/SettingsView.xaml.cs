@@ -25,6 +25,7 @@ public sealed partial class SettingsView : UserControl
         foreach (var tag in L.Supported) LanguageBox.Items.Add(L.NativeName(tag));
         foreach (var h in Hours) DefaultHourBox.Items.Add(new TimeOnly(h, 0).ToString("t"));
         foreach (var m in Intervals) IntervalBox.Items.Add(L.F("every_n_minutes", m));
+        foreach (var t in SoundService.Tones) ToneBox.Items.Add(L.S("tone_" + t));
         ThemeLabel.Text = L.S("win_theme");
         _app.SyncFinished += _ => DispatcherQueue.TryEnqueue(UpdateSyncStatus);
     }
@@ -56,6 +57,9 @@ public sealed partial class SettingsView : UserControl
             TrayToggle.IsOn = s.CloseToTray;
             HotkeyToggle.IsOn = s.GlobalHotkey;
             UpdateToggle.IsOn = s.CheckUpdates;
+            DoneSoundToggle.IsOn = s.DoneSound;
+            ToneBox.SelectedIndex = Math.Max(0, Array.IndexOf(SoundService.Tones, s.DoneTone));
+            ToneBox.IsEnabled = s.DoneSound;
             ShowUpdateState(_app.Updates.AvailableVersion);
             var v = typeof(SettingsView).Assembly.GetName().Version;
             VersionText.Text = L.F("version_by", v is null ? "?" : $"{v.Major}.{v.Minor}.{v.Build}");
@@ -108,6 +112,14 @@ public sealed partial class SettingsView : UserControl
         _app.Settings.Update(s => s.DefaultHour = Hours[DefaultHourBox.SelectedIndex]);
     }
 
+    private void Tone_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || ToneBox.SelectedIndex < 0) return;
+        var tone = SoundService.Tones[ToneBox.SelectedIndex];
+        _app.Settings.Update(s => s.DoneTone = tone);
+        _app.Sounds.Play(tone); // preview
+    }
+
     private void Interval_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading || IntervalBox.SelectedIndex < 0) return;
@@ -126,7 +138,9 @@ public sealed partial class SettingsView : UserControl
             s.GlobalHotkey = HotkeyToggle.IsOn;
             s.StartWithWindows = AutostartToggle.IsOn;
             s.CheckUpdates = UpdateToggle.IsOn;
+            s.DoneSound = DoneSoundToggle.IsOn;
         });
+        ToneBox.IsEnabled = DoneSoundToggle.IsOn;
         if (ReferenceEquals(sender, AutostartToggle))
         {
             try { Autostart.Set(AutostartToggle.IsOn); } catch (Exception) { }

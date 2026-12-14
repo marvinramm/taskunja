@@ -444,7 +444,7 @@ public sealed partial class ShellView : UserControl
         if (!before.Done)
         {
             ShowUndo(L.F(before.IsRepeating ? "task_done_repeat" : "task_done", before.Title), () => _app.Repo.Update(before));
-            ElementSoundPlayer.Play(ElementSoundKind.Invoke);
+            _app.Sounds.TaskDone();
         }
     }
 

@@ -240,6 +240,16 @@
     <string name="update_up_to_date">Taskunja is up-to-date</string>
     <string name="update_auto">Na het starten naar updates zoeken</string>
     <string name="update_auto_desc">Eén melding per nieuwe versie op GitHub</string>
+    <string name="sounds">Geluid en trillen</string>
+    <string name="done_sound">Geluid bij afvinken</string>
+    <string name="done_sound_desc">Speelt een kort geluid af als een taak klaar is</string>
+    <string name="done_tone">Geluid</string>
+    <string name="done_vibrate">Trillen bij afvinken</string>
+    <string name="done_vibrate_desc">Korte trilling als een taak klaar is</string>
+    <string name="tone_chime">Klokje</string>
+    <string name="tone_pop">Plop</string>
+    <string name="tone_bell">Bel</string>
+    <string name="tone_success">Succes</string>
     <string name="widget_open_today">open vandaag</string>
     <string name="widget_overdue_count">%d te laat</string>
     <string name="all_done">Alles klaar 🎉</string>

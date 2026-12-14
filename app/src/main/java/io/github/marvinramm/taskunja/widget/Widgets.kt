@@ -480,6 +480,7 @@ private fun TaskRow(task: TaskEntity, projectName: String?, cfg: WidgetConfig, c
 class ToggleDoneAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = parameters[WidgetKeys.taskId] ?: return
+        context.container.doneFeedback.taskDone()
         context.container.repository.setDone(id, true)
     }
 }
