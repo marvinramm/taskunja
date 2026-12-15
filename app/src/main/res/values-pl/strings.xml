@@ -292,4 +292,5 @@
         <item quantity="many">%d zaległych</item>
         <item quantity="other">%d zaległego</item>
     </plurals>
+    <string name="open_source_licenses">Licencje open source</string>
 </resources>

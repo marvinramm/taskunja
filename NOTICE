@@ -10,3 +10,7 @@ this NOTICE file (or its content) and the attribution to the original author.
 
 "Vikunja" is the name of an independent open source project. Taskunja is a third-party
 client and is not affiliated with or endorsed by the Vikunja project.
+
+Third-party software in the apps:
+Android: app/src/main/assets/third_party_notices.txt (in the app: Settings > Open-source licenses)
+Windows: windows/THIRD-PARTY-NOTICES.txt (installed next to Taskunja.exe)

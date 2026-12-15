@@ -63,6 +63,7 @@ import androidx.navigation.NavHostController
 import io.github.marvinramm.taskunja.BuildConfig
 import io.github.marvinramm.taskunja.feedback.DoneTone
 import io.github.marvinramm.taskunja.container
+import io.github.marvinramm.taskunja.showThirdPartyNotices
 import androidx.compose.material3.RadioButton
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.MusicNote
@@ -340,6 +341,11 @@ fun SettingsScreen(vm: MainViewModel, nav: NavHostController) {
                     supportingContent = { Text(stringResource(R.string.license_desc)) },
                     leadingContent = { Icon(Icons.Outlined.Gavel, null) },
                     modifier = Modifier.clickable { open("$GITHUB_URL/blob/main/LICENSE") },
+                )
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.open_source_licenses)) },
+                    leadingContent = { Icon(Icons.Outlined.Gavel, null) },
+                    modifier = Modifier.clickable { showThirdPartyNotices(context) },
                 )
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.widgets)) },

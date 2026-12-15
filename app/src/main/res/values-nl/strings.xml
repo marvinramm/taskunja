@@ -288,4 +288,5 @@
         <item quantity="one">%d te laat</item>
         <item quantity="other">%d te laat</item>
     </plurals>
+    <string name="open_source_licenses">Opensourcelicenties</string>
 </resources>

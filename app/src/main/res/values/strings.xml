@@ -289,4 +289,5 @@
         <item quantity="one">%d overdue</item>
         <item quantity="other">%d overdue</item>
     </plurals>
+    <string name="open_source_licenses">Open-source licenses</string>
 </resources>

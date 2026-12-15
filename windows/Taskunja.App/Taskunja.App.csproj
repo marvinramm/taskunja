@@ -66,6 +66,10 @@
     <Content Include="Assets\**\*.png;Assets\**\*.ico;Assets\Sounds\*.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Licenses of the shipped libraries; the installer copies the whole output folder. -->
+    <Content Include="..\THIRD-PARTY-NOTICES.txt;..\..\LICENSE;..\..\NOTICE" Link="%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

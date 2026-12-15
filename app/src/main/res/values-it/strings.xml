@@ -290,4 +290,5 @@
         <item quantity="many">%d scadute</item>
         <item quantity="other">%d scadute</item>
     </plurals>
+    <string name="open_source_licenses">Licenze open source</string>
 </resources>

@@ -290,4 +290,5 @@
         <item quantity="many">%d vencidas</item>
         <item quantity="other">%d vencidas</item>
     </plurals>
+    <string name="open_source_licenses">Licencias de código abierto</string>
 </resources>

@@ -290,4 +290,5 @@
         <item quantity="many">%d atrasadas</item>
         <item quantity="other">%d atrasadas</item>
     </plurals>
+    <string name="open_source_licenses">Licenças de código aberto</string>
 </resources>

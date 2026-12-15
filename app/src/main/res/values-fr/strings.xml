@@ -290,4 +290,5 @@
         <item quantity="many">%d en retard</item>
         <item quantity="other">%d en retard</item>
     </plurals>
+    <string name="open_source_licenses">Licences open source</string>
 </resources>

@@ -288,4 +288,5 @@
         <item quantity="one">%d überfällig</item>
         <item quantity="other">%d überfällig</item>
     </plurals>
+    <string name="open_source_licenses">Open-Source-Lizenzen</string>
 </resources>
