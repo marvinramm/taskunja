@@ -30,6 +30,8 @@ jobs:
       HAS_KEYSTORE: ${{ secrets.TASKUNJA_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check for blocked words
+        run: bash .github/scripts/check-release.sh
 
       - uses: actions/setup-java@v4
         with:
