@@ -1,12 +1,15 @@
 using System.Net.NetworkInformation;
+#if WINDOWS
 using System.Security.Cryptography;
 using System.Text;
+#endif
 using Taskunja.Core;
 using Taskunja.Core.Api;
 using Taskunja.Core.Data;
 
 namespace Taskunja.App.Services;
 
+#if WINDOWS
 /// <summary>Encrypts the session token for the current Windows user (DPAPI).</summary>
 internal sealed class DpapiProtector : ISecretProtector
 {
@@ -22,7 +25,12 @@ internal sealed class DpapiProtector : ISecretProtector
     }
 }
 
-/// <summary>Application wide services (manual composition – no DI container needed).</summary>
+#endif
+
+/// <summary>
+/// Application wide services (manual composition – no DI container needed).
+/// This file is compiled into the Windows and the Linux app.
+/// </summary>
 public sealed class AppServices : IDisposable
 {
     public static AppServices Instance { get; private set; } = null!;
@@ -48,11 +56,15 @@ public sealed class AppServices : IDisposable
     public AppServices()
     {
         Instance = this;
+#if WINDOWS
         // Portable mode: a "portable" file next to the exe keeps all data in .\data
         var exeDir = AppContext.BaseDirectory;
         DataDir = File.Exists(Path.Combine(exeDir, "portable"))
             ? Path.Combine(exeDir, "data")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Taskunja");
+#else
+        DataDir = LinuxPaths.DataDir;
+#endif
         if (Program.Demo)
         {
             // Fresh sample data on every demo start
@@ -61,7 +73,12 @@ public sealed class AppServices : IDisposable
         }
         Directory.CreateDirectory(DataDir);
 
-        Settings = new SettingsStore(Path.Combine(DataDir, "settings.json"), new DpapiProtector());
+#if WINDOWS
+        ISecretProtector protector = new DpapiProtector();
+#else
+        ISecretProtector protector = LinuxPaths.CreateProtector(DataDir);
+#endif
+        Settings = new SettingsStore(Path.Combine(DataDir, "settings.json"), protector);
         Settings.Load();
         Store = new Store(Path.Combine(DataDir, "taskunja.db"));
         if (Program.Demo)

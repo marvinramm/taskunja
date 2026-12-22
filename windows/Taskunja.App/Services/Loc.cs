@@ -1,5 +1,7 @@
 using System.Globalization;
+#if WINDOWS
 using Microsoft.Windows.ApplicationModel.Resources;
+#endif
 
 namespace Taskunja.App.Services;
 
@@ -7,13 +9,16 @@ namespace Taskunja.App.Services;
 /// Localized strings (generated from tools/strings.py). Uses the system language unless the user picked one.
 /// Usable from XAML via x:Bind: <c>Text="{x:Bind svc:L.S('tab_today')}"</c>.
 /// </summary>
-public static class L
+public static partial class L
 {
+#if WINDOWS
     private static ResourceMap? _map;
     private static ResourceContext? _ctx;
+#endif
 
     public static string[] Supported { get; } = ["en-US", "de", "es", "fr", "it", "nl", "pt-BR", "pl"];
 
+#if WINDOWS
     public static void Init(string language)
     {
         var rm = new ResourceManager();
@@ -35,6 +40,7 @@ public static class L
         try { return _map?.GetValue(key, _ctx)?.ValueAsString ?? key; }
         catch (Exception) { return key; }
     }
+#endif
 
     public static string F(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, S(key), args);
 

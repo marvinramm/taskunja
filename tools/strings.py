@@ -1,5 +1,6 @@
 # Single source of truth for all app translations.
-# Run:  python tools/strings.py   -> regenerates app/src/main/res/values*/strings.xml
+# Run:  python tools/strings.py   -> regenerates app/src/main/res/values*/strings.xml,
+#       windows/Taskunja.App/Strings/*/Resources.resw and linux/Taskunja.Linux/Strings/*.json
 # Columns: key, en, de, es, fr, it, nl, pt-BR, pl
 import os
 
@@ -309,6 +310,7 @@ S = [
 ("update_downloading", "Downloading Taskunja %s…", "Taskunja %s wird heruntergeladen…", "Descargando Taskunja %s…", "Téléchargement de Taskunja %s…", "Download di Taskunja %s…", "Taskunja %s wordt gedownload…", "Baixando o Taskunja %s…", "Pobieranie Taskunja %s…"),
 ("update_ready", "Taskunja %s downloaded – tap to install", "Taskunja %s heruntergeladen – zum Installieren tippen", "Taskunja %s descargada: toca para instalar", "Taskunja %s téléchargée – touche pour installer", "Taskunja %s scaricata: tocca per installare", "Taskunja %s gedownload – tik om te installeren", "Taskunja %s baixado – toque para instalar", "Pobrano Taskunja %s – dotknij, aby zainstalować"),
 ("update_failed", "Update failed: %s", "Update fehlgeschlagen: %s", "Error al actualizar: %s", "Échec de la mise à jour : %s", "Aggiornamento non riuscito: %s", "Update mislukt: %s", "Falha na atualização: %s", "Aktualizacja nie powiodła się: %s"),
+("open_source_licenses", "Open-source licenses", "Open-Source-Lizenzen", "Licencias de código abierto", "Licences open source", "Licenze open source", "Opensourcelicenties", "Licenças de código aberto", "Licencje open source"),
 ]
 
 # Plurals: key -> lang -> {quantity: text}
@@ -368,6 +370,7 @@ def main():
             f.write("\n".join(lines) + "\n")
         print("wrote", os.path.relpath(out, os.path.join(root, "..", "..", "..", "..")))
     write_windows()
+    write_linux()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -452,6 +455,48 @@ def write_windows():
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
+        print("wrote", os.path.normpath(os.path.relpath(out, os.path.join(root, "..", "..", ".."))))
+
+
+
+# ---------------------------------------------------------------------------------------------
+# Linux app (.json, embedded). Shares all keys above; a key listed here replaces the Windows text.
+# ---------------------------------------------------------------------------------------------
+LNX = [
+("win_autostart", "Start at login", "Bei der Anmeldung starten", "Iniciar al abrir sesión", "Démarrer à l'ouverture de session", "Avvia all'accesso", "Starten bij aanmelden", "Iniciar ao entrar na sessão", "Uruchamiaj po zalogowaniu"),
+("win_autostart_desc", "Starts quietly in the background", "Startet unauffällig im Hintergrund", "Se inicia discretamente en segundo plano", "Démarre discrètement en arrière-plan", "Si avvia silenziosamente in background", "Start stil op de achtergrond", "Inicia discretamente em segundo plano", "Uruchamia się po cichu w tle"),
+("win_close_to_tray", "Keep running in the background", "Im Hintergrund weiterlaufen", "Seguir en segundo plano", "Rester en arrière-plan", "Resta in background", "Op de achtergrond blijven draaien", "Continuar em segundo plano", "Działaj dalej w tle"),
+("win_close_to_tray_desc", "Closing the window hides it, reminders keep working. Start Taskunja again to show it, Ctrl+Q quits.", "Schließen versteckt das Fenster, Erinnerungen funktionieren weiter. Erneutes Starten zeigt es wieder, Strg+Q beendet Taskunja.", "Cerrar oculta la ventana y los recordatorios siguen funcionando. Vuelve a abrir Taskunja para mostrarla, Ctrl+Q la cierra del todo.", "Fermer masque la fenêtre, les rappels continuent de fonctionner. Relance Taskunja pour l'afficher, Ctrl+Q quitte.", "Chiudere nasconde la finestra, i promemoria continuano a funzionare. Riavvia Taskunja per mostrarla, Ctrl+Q esce.", "Sluiten verbergt het venster, herinneringen blijven werken. Start Taskunja opnieuw om het te tonen, Ctrl+Q sluit af.", "Fechar oculta a janela e os lembretes continuam funcionando. Abra o Taskunja de novo para mostrá-la, Ctrl+Q encerra.", "Zamknięcie ukrywa okno, przypomnienia nadal działają. Uruchom Taskunja ponownie, aby je pokazać, Ctrl+Q kończy."),
+("win_still_running", "Taskunja keeps running in the background so reminders arrive on time.", "Taskunja läuft im Hintergrund weiter, damit Erinnerungen pünktlich kommen.", "Taskunja sigue en segundo plano para que los recordatorios lleguen a tiempo.", "Taskunja reste en arrière-plan pour que les rappels arrivent à temps.", "Taskunja resta in background così i promemoria arrivano in tempo.", "Taskunja blijft op de achtergrond draaien zodat herinneringen op tijd komen.", "O Taskunja continua em segundo plano para que os lembretes cheguem na hora.", "Taskunja działa dalej w tle, aby przypomnienia przychodziły na czas."),
+("win_about_desc", "Fast and lightweight Linux client for Vikunja", "Schneller und sparsamer Linux Client für Vikunja", "Cliente de Linux rápido y ligero para Vikunja", "Client Linux rapide et léger pour Vikunja", "Client Linux veloce e leggero per Vikunja", "Snelle en lichte Linux-client voor Vikunja", "Cliente Linux rápido e leve para o Vikunja", "Szybki i lekki klient Linux dla Vikunja"),
+("lnx_hotkey_command", "Not available on this desktop. Create a shortcut in the system settings with this command: %s", "Auf diesem Desktop nicht verfügbar. Lege in den Systemeinstellungen ein Tastenkürzel mit diesem Befehl an: %s", "No disponible en este escritorio. Crea un atajo en los ajustes del sistema con este comando: %s", "Indisponible sur ce bureau. Crée un raccourci dans les paramètres système avec cette commande : %s", "Non disponibile su questo desktop. Crea una scorciatoia nelle impostazioni di sistema con questo comando: %s", "Niet beschikbaar op dit bureaublad. Maak in de systeeminstellingen een sneltoets met deze opdracht: %s", "Indisponível neste ambiente. Crie um atalho nas configurações do sistema com este comando: %s", "Niedostępne w tym środowisku. Utwórz skrót w ustawieniach systemu z tym poleceniem: %s"),
+("lnx_update_page", "Open download page", "Downloadseite öffnen", "Abrir página de descarga", "Ouvrir la page de téléchargement", "Apri pagina di download", "Downloadpagina openen", "Abrir página de download", "Otwórz stronę pobierania"),
+("lnx_update_text", "Taskunja %s is available.", "Taskunja %s ist da.", "Taskunja %s ya está disponible.", "Taskunja %s est disponible.", "Taskunja %s è disponibile.", "Taskunja %s is beschikbaar.", "O Taskunja %s está disponível.", "Dostępna jest Taskunja %s."),
+("lnx_cut", "Cut", "Ausschneiden", "Cortar", "Couper", "Taglia", "Knippen", "Recortar", "Wytnij"),
+("lnx_copy", "Copy", "Kopieren", "Copiar", "Copier", "Copia", "Kopiëren", "Copiar", "Kopiuj"),
+("lnx_paste", "Paste", "Einfügen", "Pegar", "Coller", "Incolla", "Plakken", "Colar", "Wklej"),
+("lnx_hour", "hour", "Stunde", "hora", "heure", "ora", "uur", "hora", "godzina"),
+("lnx_minute", "minute", "Minute", "minuto", "minute", "minuto", "minuut", "minuto", "minuta"),
+]
+
+
+def write_linux():
+    import json
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "linux", "Taskunja.Linux", "Strings")
+    os.makedirs(root, exist_ok=True)
+    for i, lang in enumerate(LANGS):
+        texts = {}
+        for row in S + WIN + LNX:
+            assert len(row) == 1 + len(LANGS), row[0]
+            texts[row[0]] = net_placeholders(row[1 + i])
+        for key, per_lang in PLURALS.items():
+            forms = per_lang[lang]
+            texts[key + "_one"] = net_placeholders(forms["one"])
+            texts[key + "_other"] = net_placeholders(forms.get("many", forms["other"]))
+        out = os.path.join(root, RESW_FOLDER[lang] + ".json")
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(texts, f, ensure_ascii=False, indent=1)
+            f.write("\n")
         print("wrote", os.path.normpath(os.path.relpath(out, os.path.join(root, "..", "..", ".."))))
 
 

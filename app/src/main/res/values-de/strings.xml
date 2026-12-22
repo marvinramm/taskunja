@@ -280,6 +280,7 @@
     <string name="update_downloading">Taskunja %s wird heruntergeladen…</string>
     <string name="update_ready">Taskunja %s heruntergeladen – zum Installieren tippen</string>
     <string name="update_failed">Update fehlgeschlagen: %s</string>
+    <string name="open_source_licenses">Open-Source-Lizenzen</string>
     <plurals name="today_summary">
         <item quantity="one">%d Aufgabe heute</item>
         <item quantity="other">%d Aufgaben heute</item>
@@ -288,5 +289,4 @@
         <item quantity="one">%d überfällig</item>
         <item quantity="other">%d überfällig</item>
     </plurals>
-    <string name="open_source_licenses">Open-Source-Lizenzen</string>
 </resources>

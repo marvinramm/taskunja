@@ -289,6 +289,7 @@ Prioridad: !1 … !5</value></data>
   <data name="update_downloading" xml:space="preserve"><value>Descargando Taskunja {0}…</value></data>
   <data name="update_ready" xml:space="preserve"><value>Taskunja {0} descargada: toca para instalar</value></data>
   <data name="update_failed" xml:space="preserve"><value>Error al actualizar: {0}</value></data>
+  <data name="open_source_licenses" xml:space="preserve"><value>Licencias de código abierto</value></data>
   <data name="win_tray_open" xml:space="preserve"><value>Abrir Taskunja</value></data>
   <data name="win_tray_exit" xml:space="preserve"><value>Salir</value></data>
   <data name="win_still_running" xml:space="preserve"><value>Taskunja sigue en el área de notificación para que los recordatorios lleguen a tiempo.</value></data>

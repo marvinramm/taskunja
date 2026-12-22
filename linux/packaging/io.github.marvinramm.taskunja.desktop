@@ -1,0 +1,37 @@
+[Desktop Entry]
+Type=Application
+Name=Taskunja
+GenericName=Task manager
+GenericName[de]=Aufgabenverwaltung
+Comment=Fast, offline-first client for Vikunja
+Comment[de]=Schneller Vikunja Client, der auch offline funktioniert
+Exec=taskunja
+Icon=io.github.marvinramm.taskunja
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=tasks;todo;reminder;kanban;vikunja;aufgaben;
+StartupWMClass=io.github.marvinramm.taskunja
+StartupNotify=false
+Actions=new-task;quit;
+
+[Desktop Action new-task]
+Name=New task
+Name[de]=Neue Aufgabe
+Name[es]=Nueva tarea
+Name[fr]=Nouvelle tâche
+Name[it]=Nuova attività
+Name[nl]=Nieuwe taak
+Name[pt_BR]=Nova tarefa
+Name[pl]=Nowe zadanie
+Exec=taskunja --quick-add
+
+[Desktop Action quit]
+Name=Quit
+Name[de]=Beenden
+Name[es]=Salir
+Name[fr]=Quitter
+Name[it]=Esci
+Name[nl]=Afsluiten
+Name[pt_BR]=Sair
+Name[pl]=Zakończ
+Exec=taskunja --quit

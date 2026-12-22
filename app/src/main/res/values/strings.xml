@@ -281,6 +281,7 @@
     <string name="update_downloading">Downloading Taskunja %s…</string>
     <string name="update_ready">Taskunja %s downloaded – tap to install</string>
     <string name="update_failed">Update failed: %s</string>
+    <string name="open_source_licenses">Open-source licenses</string>
     <plurals name="today_summary">
         <item quantity="one">%d task today</item>
         <item quantity="other">%d tasks today</item>
@@ -289,5 +290,4 @@
         <item quantity="one">%d overdue</item>
         <item quantity="other">%d overdue</item>
     </plurals>
-    <string name="open_source_licenses">Open-source licenses</string>
 </resources>

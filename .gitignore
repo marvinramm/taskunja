@@ -12,6 +12,11 @@
 *.keystore
 keystore.properties
 
+# Linux app
+linux/**/bin/
+linux/**/obj/
+/dist/
+
 # Windows app
 windows/**/bin/
 windows/**/obj/

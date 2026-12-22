@@ -29,7 +29,7 @@ public sealed class AuthService(SettingsStore settings)
                 var routes = await authed.RoutesAsync(ct).ConfigureAwait(false);
                 var created = await authed.CreateTokenAsync(new ApiTokenCreate
                 {
-                    Title = $"Taskunja Windows ({Environment.MachineName})",
+                    Title = $"Taskunja {VikunjaClient.PlatformName} ({Environment.MachineName})",
                     Permissions = routes.ToDictionary(r => r.Key, r => r.Value.Keys.ToList()),
                     ExpiresAt = "2099-12-31T23:59:59Z",
                 }, ct).ConfigureAwait(false);

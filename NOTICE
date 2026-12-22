@@ -14,3 +14,4 @@ client and is not affiliated with or endorsed by the Vikunja project.
 Third-party software in the apps:
 Android: app/src/main/assets/third_party_notices.txt (in the app: Settings > Open-source licenses)
 Windows: windows/THIRD-PARTY-NOTICES.txt (installed next to Taskunja.exe)
+Linux: linux/THIRD-PARTY-NOTICES.txt (installed in /usr/lib/taskunja, in the app: Settings > About)

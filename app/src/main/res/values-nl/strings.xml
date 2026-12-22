@@ -280,6 +280,7 @@
     <string name="update_downloading">Taskunja %s wordt gedownload…</string>
     <string name="update_ready">Taskunja %s gedownload – tik om te installeren</string>
     <string name="update_failed">Update mislukt: %s</string>
+    <string name="open_source_licenses">Opensourcelicenties</string>
     <plurals name="today_summary">
         <item quantity="one">%d taak vandaag</item>
         <item quantity="other">%d taken vandaag</item>
@@ -288,5 +289,4 @@
         <item quantity="one">%d te laat</item>
         <item quantity="other">%d te laat</item>
     </plurals>
-    <string name="open_source_licenses">Opensourcelicenties</string>
 </resources>

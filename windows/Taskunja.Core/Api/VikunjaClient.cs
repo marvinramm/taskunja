@@ -24,6 +24,9 @@ public sealed class VikunjaClient
     private readonly Func<string?> _token;
     public string ApiUrl { get; }
 
+    /// <summary>Used in the user agent and in the title of the API token Taskunja creates.</summary>
+    public static string PlatformName => OperatingSystem.IsWindows() ? "Windows" : "Linux";
+
     private static readonly HttpMessageHandler SharedHandler = new SocketsHttpHandler
     {
         AutomaticDecompression = DecompressionMethods.All,
@@ -41,7 +44,7 @@ public sealed class VikunjaClient
             Timeout = TimeSpan.FromSeconds(60),
         };
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Taskunja-Windows/1.0");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"Taskunja-{PlatformName}/1.0");
     }
 
     /// <summary>"tasks.example.com" → "https://tasks.example.com/api/v1/"</summary>

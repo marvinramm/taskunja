@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.marvinramm.taskunja</id>
+  <name>Taskunja</name>
+  <summary>Fast, offline-first client for Vikunja</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.marvinramm">
+    <name>Marvin Ramm</name>
+  </developer>
+  <description>
+    <p>Taskunja shows and edits the tasks of your Vikunja server. Every change is saved on your computer first and synced in the background, so it also works offline.</p>
+    <ul>
+      <li>Today, upcoming, calendar, list and Kanban views with drag and drop</li>
+      <li>Quick Add Magic: type a sentence and get date, time, labels, project and priority</li>
+      <li>Reminders with Done and Snooze buttons</li>
+      <li>8 languages, light and dark theme</li>
+    </ul>
+    <p>Taskunja is an independent project and is not affiliated with the Vikunja project.</p>
+  </description>
+  <launchable type="desktop-id">io.github.marvinramm.taskunja.desktop</launchable>
+  <url type="homepage">https://github.com/marvinramm/taskunja</url>
+  <url type="bugtracker">https://github.com/marvinramm/taskunja/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/marvinramm/taskunja/main/docs/screenshots/linux-today-dark.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="@VERSION@" date="@DATE@" />
+  </releases>
+</component>
