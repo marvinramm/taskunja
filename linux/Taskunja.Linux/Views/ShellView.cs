@@ -621,22 +621,15 @@ public sealed class ShellView : UserControl, IDisposable
         if (_app.Repo.Get(before.Id) is null) _app.Repo.ApplyServerTask(before);
         _app.Repo.SetDone(before.Id, !before.Done);
         if (before.Done) return;
-        ShowMessage(L.F(before.IsRepeating ? "task_done_repeat" : "task_done", before.Title), () => Undo(before));
+        ShowMessage(L.F(before.IsRepeating ? "task_done_repeat" : "task_done", before.Title), () => _app.Repo.Undo(before));
         _app.Sounds.TaskDone();
-    }
-
-    /// <summary>Restores the old content; the id may have changed by a sync since then.</summary>
-    private void Undo(TaskItem before)
-    {
-        var id = _app.Repo.Resolve(before.Id);
-        _app.Repo.Update(before with { Id = id, Raw = _app.Repo.Get(id)?.Raw ?? before.Raw });
     }
 
     private void Reschedule(TaskRow row, int days)
     {
         var before = row.Task;
         _app.Repo.Reschedule(before.Id, DateOnly.FromDateTime(DateTime.Now).AddDays(days));
-        ShowMessage(L.S("task_rescheduled"), () => Undo(before));
+        ShowMessage(L.S("task_rescheduled"), () => _app.Repo.Undo(before));
     }
 
     private void Delete(TaskRow row)

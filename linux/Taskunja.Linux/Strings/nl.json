@@ -170,6 +170,8 @@
  "sync_now": "Nu synchroniseren",
  "syncing": "Synchroniseren…",
  "last_sync": "Laatste synchronisatie: {0}",
+ "sync_rejected": "De server heeft de wijziging van ‘{0}’ geweigerd: {1}",
+ "sync_rejected_more": "De server heeft wijzigingen van ‘{0}’ en {1} andere geweigerd: {2}",
  "never_synced": "Nog niet gesynchroniseerd",
  "pending_changes": "{0} wijzigingen wachten op upload",
  "about": "Over",

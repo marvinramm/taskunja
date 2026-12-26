@@ -443,7 +443,7 @@ public sealed partial class ShellView : UserControl
         _app.Repo.SetDone(before.Id, !before.Done);
         if (!before.Done)
         {
-            ShowUndo(L.F(before.IsRepeating ? "task_done_repeat" : "task_done", before.Title), () => _app.Repo.Update(before));
+            ShowUndo(L.F(before.IsRepeating ? "task_done_repeat" : "task_done", before.Title), () => _app.Repo.Undo(before));
             _app.Sounds.TaskDone();
         }
     }
@@ -609,7 +609,7 @@ public sealed partial class ShellView : UserControl
     {
         var before = row.Task;
         _app.Repo.Reschedule(before.Id, day);
-        ShowUndo(L.S("task_rescheduled"), () => _app.Repo.Update(before));
+        ShowUndo(L.S("task_rescheduled"), () => _app.Repo.Undo(before));
     }
 
     private void Ctx_Today(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) Reschedule(r, DateOnly.FromDateTime(DateTime.Now)); }

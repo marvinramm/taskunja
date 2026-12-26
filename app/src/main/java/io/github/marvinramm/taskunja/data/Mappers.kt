@@ -60,6 +60,16 @@ fun JsonObject.toTaskEntity(stamp: Long = 0): TaskEntity {
 fun TaskEntity.baseJson(): JsonObject? =
     raw?.let { runCatching { VikunjaJson.parseToJsonElement(it).jsonObject }.getOrNull() }
 
+/** The task as the server last sent it, without local changes; null if it is not known. */
+fun TaskEntity.serverVersion(): TaskEntity? = baseJson()?.toTaskEntity(syncStamp)
+
+/** Labels are sent in a call of their own: put them into the stored server version as well. */
+fun TaskEntity.withServerLabels(labels: List<LabelRef>): TaskEntity {
+    val base = baseJson() ?: return copy(labels = labels)
+    val array = buildJsonArray { labels.forEach { add(VikunjaJson.encodeToJsonElement(LabelDto.serializer(), it.toDto())) } }
+    return copy(labels = labels, raw = JsonObject(base + ("labels" to array)).toString())
+}
+
 private fun dateJson(millis: Long?) = millis?.let { JsonPrimitive(DateUtil.format(it)) } ?: JsonNull
 
 /** Builds the request body for create/update. Fields Taskunja does not edit are taken over from the last server state. */

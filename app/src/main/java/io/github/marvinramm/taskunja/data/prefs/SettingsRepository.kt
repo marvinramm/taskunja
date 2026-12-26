@@ -152,14 +152,11 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[K.notifiedUpdate] = version }
     }
 
-    suspend fun setSyncResult(time: Long, error: String?) {
+    /** [synced] is also true if the server refused single changes and only those are in [error]. */
+    suspend fun setSyncResult(time: Long, error: String?, synced: Boolean = error == null) {
         context.dataStore.edit {
-            if (error == null) {
-                it[K.lastSync] = time
-                it.remove(K.lastSyncError)
-            } else {
-                it[K.lastSyncError] = error
-            }
+            if (synced) it[K.lastSync] = time
+            if (error == null) it.remove(K.lastSyncError) else it[K.lastSyncError] = error
         }
     }
 

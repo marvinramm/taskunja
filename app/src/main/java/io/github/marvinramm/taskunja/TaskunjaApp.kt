@@ -32,7 +32,7 @@ class AppContainer(private val context: Context) {
 
     val repository = TaskRepository(context, db, apiProvider, settings) { onLocalChange() }
 
-    val syncManager = SyncManager(db, apiProvider, settings) { refreshDerivedState() }
+    val syncManager = SyncManager(context, db, apiProvider, settings) { refreshDerivedState() }
 
     val updates = UpdateManager(context, appScope, settings)
 

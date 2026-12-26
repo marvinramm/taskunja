@@ -172,6 +172,8 @@
     <string name="sync_now">Nu synchroniseren</string>
     <string name="syncing">Synchroniseren…</string>
     <string name="last_sync">Laatste synchronisatie: %s</string>
+    <string name="sync_rejected">De server heeft de wijziging van ‘%1$s’ geweigerd: %2$s</string>
+    <string name="sync_rejected_more">De server heeft wijzigingen van ‘%1$s’ en %2$d andere geweigerd: %3$s</string>
     <string name="never_synced">Nog niet gesynchroniseerd</string>
     <string name="pending_changes">%d wijzigingen wachten op upload</string>
     <string name="about">Over</string>

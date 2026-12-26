@@ -360,7 +360,7 @@ public sealed partial class TaskCalendar : UserControl
             _app.Repo.Update(before with { StartDate = s + delta, EndDate = e + delta });
         }
         else _app.Repo.Reschedule(id, day);
-        Rescheduled?.Invoke(L.S("task_rescheduled"), () => _app.Repo.Update(before));
+        Rescheduled?.Invoke(L.S("task_rescheduled"), () => _app.Repo.Undo(before));
     }
 
     private async Task NewTaskAsync(DateOnly day)

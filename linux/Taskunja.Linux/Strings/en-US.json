@@ -170,6 +170,8 @@
  "sync_now": "Sync now",
  "syncing": "Syncing…",
  "last_sync": "Last sync: {0}",
+ "sync_rejected": "The server refused the change to “{0}”: {1}",
+ "sync_rejected_more": "The server refused changes to “{0}” and {1} more: {2}",
  "never_synced": "Not synced yet",
  "pending_changes": "{0} changes waiting to be uploaded",
  "about": "About",

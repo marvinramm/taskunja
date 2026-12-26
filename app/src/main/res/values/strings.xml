@@ -173,6 +173,8 @@
     <string name="sync_now">Sync now</string>
     <string name="syncing">Syncing…</string>
     <string name="last_sync">Last sync: %s</string>
+    <string name="sync_rejected">The server refused the change to “%1$s”: %2$s</string>
+    <string name="sync_rejected_more">The server refused changes to “%1$s” and %2$d more: %3$s</string>
     <string name="never_synced">Not synced yet</string>
     <string name="pending_changes">%d changes waiting to be uploaded</string>
     <string name="about">About</string>

@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.marvinramm.taskunja.container
+import io.github.marvinramm.taskunja.data.SyncRejectedException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -18,6 +19,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val result = applicationContext.container.syncManager.sync()
         val error = result.exceptionOrNull() ?: return Result.success()
+        if (error is SyncRejectedException) return Result.success() // tried again with the next sync
         return if (error is IOException && runAttemptCount < 5) Result.retry() else Result.failure()
     }
 }

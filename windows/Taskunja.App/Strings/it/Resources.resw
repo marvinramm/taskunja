@@ -181,6 +181,8 @@ Priorità: !1 … !5</value></data>
   <data name="sync_now" xml:space="preserve"><value>Sincronizza ora</value></data>
   <data name="syncing" xml:space="preserve"><value>Sincronizzazione…</value></data>
   <data name="last_sync" xml:space="preserve"><value>Ultima sincronizzazione: {0}</value></data>
+  <data name="sync_rejected" xml:space="preserve"><value>Il server ha rifiutato la modifica a «{0}»: {1}</value></data>
+  <data name="sync_rejected_more" xml:space="preserve"><value>Il server ha rifiutato modifiche a «{0}» e altre {1}: {2}</value></data>
   <data name="never_synced" xml:space="preserve"><value>Non ancora sincronizzato</value></data>
   <data name="pending_changes" xml:space="preserve"><value>{0} modifiche in attesa di caricamento</value></data>
   <data name="about" xml:space="preserve"><value>Informazioni</value></data>

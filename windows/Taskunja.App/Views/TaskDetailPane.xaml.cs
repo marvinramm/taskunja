@@ -18,6 +18,8 @@ public sealed partial class TaskDetailPane : UserControl
     private readonly AppServices _app = AppServices.Instance;
     private readonly DispatcherQueueTimer _saveTimer;
     private TaskItem? _draft;
+    /// <summary>The draft without the edits that are not saved yet.</summary>
+    private TaskItem? _base;
     /// <summary>Description text as last seen (with "\n"), to recognise Enter for the bullet list.</summary>
     private string _descriptionText = "";
     private bool _dirty;
@@ -69,7 +71,7 @@ public sealed partial class TaskDetailPane : UserControl
         Flush();
         var task = _app.Repo.Get(_app.Repo.Resolve(id));
         if (task is null) return;
-        _draft = task;
+        _draft = _base = task;
         _dirty = false;
         Placeholder.Visibility = Visibility.Collapsed;
         Scroller.Visibility = Visibility.Visible;
@@ -87,7 +89,7 @@ public sealed partial class TaskDetailPane : UserControl
         if (fresh is null) return;
         if (!fresh.Equals(_draft) || fresh.Id != _draft.Id)
         {
-            _draft = fresh;
+            _draft = _base = fresh;
             Populate(fresh);
         }
     }
@@ -97,7 +99,10 @@ public sealed partial class TaskDetailPane : UserControl
         _saveTimer.Stop();
         if (_draft is null || !_dirty) return;
         _dirty = false;
-        _app.Repo.Update(_draft);
+        // The task may have received its server id or new sync data since the draft was loaded.
+        var before = _base ?? _draft;
+        _draft = _base = _draft with { Id = _app.Repo.Resolve(_draft.Id) };
+        _app.Repo.Edit(before, _draft);
     }
 
     private void Edit(Func<TaskItem, TaskItem> change)

@@ -172,6 +172,8 @@
     <string name="sync_now">Sincronizar agora</string>
     <string name="syncing">Sincronizando…</string>
     <string name="last_sync">Última sincronização: %s</string>
+    <string name="sync_rejected">O servidor recusou a alteração em “%1$s”: %2$s</string>
+    <string name="sync_rejected_more">O servidor recusou alterações em “%1$s” e mais %2$d: %3$s</string>
     <string name="never_synced">Ainda não sincronizado</string>
     <string name="pending_changes">%d alterações aguardando envio</string>
     <string name="about">Sobre</string>

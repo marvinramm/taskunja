@@ -142,14 +142,17 @@ public sealed class AppServices : IDisposable
     {
         if (!IsSignedIn || Program.Demo) return null;
         var error = await Sync.SyncAsync().ConfigureAwait(false);
-        if (error is null && Sync.ServerDefaultProjectId > 0 && Settings.Current.DefaultProjectId == 0)
+        var synced = error is null or RejectedException;
+        var known = Settings.Current.LastSyncError;
+        if (synced && Sync.ServerDefaultProjectId > 0 && Settings.Current.DefaultProjectId == 0)
             Settings.Update(s => s.DefaultProjectId = Sync.ServerDefaultProjectId);
         Settings.Update(s =>
         {
-            if (error is null) { s.LastSync = DateTimeOffset.Now.ToUnixTimeMilliseconds(); s.LastSyncError = null; }
-            else s.LastSyncError = ErrorText(error);
+            if (synced) s.LastSync = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+            s.LastSyncError = error is null ? null : ErrorText(error);
         });
-        SyncFinished?.Invoke(error);
+        // A refused change is tried again with every sync: announce it once, the settings keep showing it.
+        SyncFinished?.Invoke(error is RejectedException && Settings.Current.LastSyncError == known ? null : error);
         return error;
     }
 
@@ -158,6 +161,8 @@ public sealed class AppServices : IDisposable
         OfflineException => L.S("win_offline"),
         ApiException { Status: System.Net.HttpStatusCode.Unauthorized } => L.S("win_session_expired"),
         ApiException a => a.Message,
+        RejectedException { Count: 1 } r => L.F("sync_rejected", r.TaskTitle, r.Message),
+        RejectedException r => L.F("sync_rejected_more", r.TaskTitle, r.Count - 1, r.Message),
         _ => e.Message,
     };
 

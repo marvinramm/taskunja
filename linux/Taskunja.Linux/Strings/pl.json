@@ -170,6 +170,8 @@
  "sync_now": "Synchronizuj teraz",
  "syncing": "Synchronizowanie…",
  "last_sync": "Ostatnia synchronizacja: {0}",
+ "sync_rejected": "Serwer odrzucił zmianę w „{0}”: {1}",
+ "sync_rejected_more": "Serwer odrzucił zmiany w „{0}” i {1} innych: {2}",
  "never_synced": "Jeszcze nie zsynchronizowano",
  "pending_changes": "{0} zmian czeka na wysłanie",
  "about": "O aplikacji",

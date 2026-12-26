@@ -3,6 +3,7 @@ package io.github.marvinramm.taskunja.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.room.withTransaction
 import io.github.marvinramm.taskunja.data.local.AppDatabase
 import io.github.marvinramm.taskunja.data.local.LabelEntity
 import io.github.marvinramm.taskunja.data.local.LabelRef
@@ -114,6 +115,27 @@ class TaskRepository(
     suspend fun update(task: TaskEntity) {
         val old = tasks.get(task.id)
         save(task, labelsChanged = old?.labels != task.labels)
+    }
+
+    /**
+     * Saves what the user changed between [before] and [after]. Changes that a sync brought in meanwhile stay.
+     */
+    suspend fun edit(before: TaskEntity, after: TaskEntity) = db.withTransaction {
+        val id = IdRemap.resolve(after.id) ?: after.id
+        val current = tasks.get(id)
+        when {
+            current != null -> update(TaskMerge.apply(before, after, current))
+            // Done tasks leave the local database after a sync, but may still be open in the details.
+            id > 0 && db.projects().get(after.projectId) != null -> save(after.copy(id = id), labelsChanged = before.labels != after.labels)
+        }
+    }
+
+    /** Brings back [before]. A sync may have replaced the task or, once it was done, removed it. */
+    suspend fun undo(before: TaskEntity) {
+        val id = IdRemap.resolve(before.id) ?: before.id
+        val current = tasks.get(id)
+        // Without a server version every field is sent, so the old state reaches the server in any case.
+        save(before.copy(id = id, raw = current?.raw), labelsChanged = current != null && current.labels != before.labels)
     }
 
     suspend fun setDone(id: Long, done: Boolean) {

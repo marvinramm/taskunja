@@ -74,6 +74,8 @@ public sealed class TaskDetailPane : UserControl
     private readonly ProgressBar _online = new ProgressBar { IsIndeterminate = true, IsVisible = false }.Cls("thin");
 
     private TaskItem? _draft;
+    /// <summary>The draft without the edits that are not saved yet.</summary>
+    private TaskItem? _base;
     private List<Project> _projects = [];
     /// <summary>Description text as last seen, to recognise Enter for the bullet list.</summary>
     private string _descriptionText = "";
@@ -219,7 +221,7 @@ public sealed class TaskDetailPane : UserControl
         Flush();
         var task = _app.Repo.Get(_app.Repo.Resolve(id));
         if (task is null) return;
-        _draft = task;
+        _draft = _base = task;
         _dirty = false;
         _scroller.Offset = default;
         _reminder.View.IsVisible = false;
@@ -236,7 +238,7 @@ public sealed class TaskDetailPane : UserControl
         var fresh = _app.Repo.Get(_app.Repo.Resolve(_draft.Id));
         if (fresh is null || fresh.Equals(_draft)) return;
         var sync = fresh with { Dirty = _draft.Dirty, LabelsDirty = _draft.LabelsDirty };
-        _draft = fresh;
+        _draft = _base = fresh;
         // After a sync usually only the "not synced" flag differs: leave the inputs (and the cursor) alone.
         if (sync.Equals(_draft with { Dirty = sync.Dirty, LabelsDirty = sync.LabelsDirty }) && SameInputs(fresh)) UpdateStatic(fresh);
         else Populate(fresh);
@@ -255,10 +257,9 @@ public sealed class TaskDetailPane : UserControl
         if (_draft is null || !_dirty) return;
         _dirty = false;
         // The task may have received its server id or new sync data since the draft was loaded.
-        var id = _app.Repo.Resolve(_draft.Id);
-        if (_app.Repo.Get(id) is not { } current) return;
-        _draft = _draft with { Id = id, Raw = current.Raw, Identifier = current.Identifier, Index = current.Index, LabelsDirty = current.LabelsDirty };
-        _app.Repo.Update(_draft);
+        var before = _base ?? _draft;
+        _draft = _base = _draft with { Id = _app.Repo.Resolve(_draft.Id) };
+        _app.Repo.Edit(before, _draft);
     }
 
     private void Edit(Func<TaskItem, TaskItem> change)

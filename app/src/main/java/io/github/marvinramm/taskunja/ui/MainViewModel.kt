@@ -100,7 +100,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Restores the previous state (undo for complete / reschedule). */
-    fun restore(task: TaskEntity) = viewModelScope.launch { repo.update(task) }
+    fun restore(task: TaskEntity) = viewModelScope.launch { repo.undo(task) }
 
     fun delete(task: TaskEntity) = viewModelScope.launch {
         repo.delete(task.id)

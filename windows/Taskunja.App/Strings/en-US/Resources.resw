@@ -181,6 +181,8 @@ Priority: !1 … !5</value></data>
   <data name="sync_now" xml:space="preserve"><value>Sync now</value></data>
   <data name="syncing" xml:space="preserve"><value>Syncing…</value></data>
   <data name="last_sync" xml:space="preserve"><value>Last sync: {0}</value></data>
+  <data name="sync_rejected" xml:space="preserve"><value>The server refused the change to “{0}”: {1}</value></data>
+  <data name="sync_rejected_more" xml:space="preserve"><value>The server refused changes to “{0}” and {1} more: {2}</value></data>
   <data name="never_synced" xml:space="preserve"><value>Not synced yet</value></data>
   <data name="pending_changes" xml:space="preserve"><value>{0} changes waiting to be uploaded</value></data>
   <data name="about" xml:space="preserve"><value>About</value></data>

@@ -243,6 +243,8 @@ public sealed class MessageDto
 [JsonSerializable(typeof(ApiTokenDto))]
 [JsonSerializable(typeof(MessageDto))]
 [JsonSerializable(typeof(Dictionary<string, Dictionary<string, JsonElement>>))]
+[JsonSerializable(typeof(JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 [JsonSerializable(typeof(List<LabelRef>))]
 [JsonSerializable(typeof(List<StoredReminder>))]
 public sealed partial class ApiJson : JsonSerializerContext;

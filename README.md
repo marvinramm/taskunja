@@ -41,7 +41,7 @@
 | | |
 |---|---|
 | 📱🖥️ **Android + Windows + Linux** | An app for each platform – same features, same Quick Add Magic, same 8 languages. |
-| ⚡ **Offline first** | Every change is saved instantly on your device and synced in the background. No spinner, no waiting. |
+| ⚡ **Offline first** | Every change is saved instantly on your device and synced in the background, field by field, so edits made on two devices do not overwrite each other. No spinner, no waiting. |
 | 🧩 **Real widgets** | Check off tasks right from your home screen. Pick any list, project or label, show tasks without a due date, sort, filter by priority, go compact or translucent. |
 | 🪄 **Quick Add Magic** | Type `Call Anna tomorrow 6pm *errands +Home !3` and Taskunja sets date, time, labels, project and priority for you – with a live preview. |
 | 🎨 **Material You** | Dynamic colors from your wallpaper, light/dark/system theme and a pure-black AMOLED mode. |

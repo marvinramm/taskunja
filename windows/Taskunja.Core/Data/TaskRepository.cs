@@ -109,6 +109,29 @@ public sealed class TaskRepository(Store store)
         Save(task, labelsChanged: old is not null && !old.Labels.SequenceEqual(task.Labels));
     }
 
+    /// <summary>
+    /// Saves what the user changed between <paramref name="before"/> and <paramref name="after"/>. Changes that
+    /// a sync brought in meanwhile stay.
+    /// </summary>
+    public void Edit(TaskItem before, TaskItem after)
+    {
+        var id = Resolve(after.Id);
+        if (Get(id) is { } current) Update(TaskMerge.Apply(before, after, current));
+        // Done tasks leave the local store after a sync, but may still be open in the detail pane.
+        else if (id > 0 && GetProject(after.ProjectId) is not null)
+            Save(after with { Id = id }, labelsChanged: !before.Labels.SequenceEqual(after.Labels));
+    }
+
+    /// <summary>
+    /// Brings back <paramref name="before"/>. A sync may have replaced the task or, once it was done, removed it.
+    /// </summary>
+    public void Undo(TaskItem before)
+    {
+        var id = Resolve(before.Id);
+        // Without a server version every field is sent, so the old state reaches the server in any case.
+        Update(before with { Id = id, Raw = Get(id)?.Raw });
+    }
+
     public void SetDone(long id, bool done)
     {
         if (Get(id) is not { } t) return;
@@ -159,33 +182,46 @@ public sealed class TaskRepository(Store store)
         lock (_lock) return _tasks.Values.Where(t => t.Dirty || t.LabelsDirty || t.PendingDelete).OrderByDescending(t => t.Id).ToList();
     }
 
-    /// <summary>Stores a server version unless the task was edited again in the meantime.</summary>
-    internal void ApplyPushed(TaskItem before, TaskItem after)
+    /// <summary>
+    /// <paramref name="pushed"/> is what the server has now. Edits made since <paramref name="before"/> was sent
+    /// are put on top of it and pushed next round.
+    /// </summary>
+    private static TaskItem Rebase(TaskItem before, TaskItem? latest, TaskItem pushed)
     {
-        lock (_lock)
+        if (latest is null || latest.Equals(before)) return pushed;
+        return TaskMerge.Apply(before, latest, pushed) with
         {
-            if (_tasks.TryGetValue(before.Id, out var latest) && !latest.Equals(before)) return;
-            _tasks[after.Id] = after;
-        }
-        store.UpsertTask(after);
+            Dirty = true,
+            LabelsDirty = pushed.LabelsDirty || !before.Labels.SequenceEqual(latest.Labels),
+            PendingDelete = latest.PendingDelete,
+        };
     }
 
-    internal void ReplaceCreated(TaskItem local, TaskItem created)
+    internal void ApplyPushed(TaskItem before, TaskItem pushed)
     {
         TaskItem result;
         lock (_lock)
         {
-            var latest = _tasks.GetValueOrDefault(local.Id);
-            result = latest is not null && !latest.Equals(local)
-                // Edited while the create request was running: keep edits, push them next round.
-                ? latest with { Id = created.Id, Raw = created.Raw, Identifier = created.Identifier, Index = created.Index }
-                : created;
+            result = Rebase(before, _tasks.GetValueOrDefault(before.Id), pushed);
+            _tasks[result.Id] = result;
+        }
+        store.UpsertTask(result);
+    }
+
+    /// <summary>Gives a task created offline its server id. Returns the stored task.</summary>
+    internal TaskItem ReplaceCreated(TaskItem local, TaskItem created)
+    {
+        TaskItem result;
+        lock (_lock)
+        {
+            result = Rebase(local, _tasks.GetValueOrDefault(local.Id), created);
             _tasks.Remove(local.Id);
             _tasks[result.Id] = result;
         }
         _idRemap[local.Id] = created.Id;
         store.DeleteTask(local.Id);
         store.UpsertTask(result);
+        return result;
     }
 
     internal void Remove(long id)

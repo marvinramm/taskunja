@@ -65,6 +65,20 @@ public static class Mapping
         try { return JsonNode.Parse(t.Raw) as JsonObject; } catch (JsonException) { return null; }
     }
 
+    /// <summary>The task as the server last sent it, without local changes; null if it is not known.</summary>
+    public static TaskItem? ServerVersion(TaskItem t) =>
+        BaseJson(t) is { } o ? ToTask(JsonSerializer.SerializeToElement(o, ApiJson.Default.JsonObject)) : null;
+
+    /// <summary>Labels are sent in a call of their own: put them into the stored server version as well.</summary>
+    public static TaskItem WithServerLabels(TaskItem t, IReadOnlyList<LabelRef> labels)
+    {
+        if (BaseJson(t) is not { } o) return t with { Labels = labels };
+        var array = new JsonArray();
+        foreach (var l in labels) array.Add((JsonNode)new JsonObject { ["id"] = l.Id, ["title"] = l.Title, ["hex_color"] = l.HexColor });
+        o["labels"] = array;
+        return t with { Labels = labels, Raw = o.ToJsonString() };
+    }
+
     /// <summary>
     /// Request body for create/update. Fields Taskunja does not edit are taken over from the last
     /// server state so they are never reset.

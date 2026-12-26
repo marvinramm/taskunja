@@ -1,5 +1,8 @@
 package io.github.marvinramm.taskunja.data
 
+import android.content.Context
+import androidx.room.withTransaction
+import io.github.marvinramm.taskunja.R
 import io.github.marvinramm.taskunja.data.local.AppDatabase
 import io.github.marvinramm.taskunja.data.local.LabelRef
 import io.github.marvinramm.taskunja.data.local.TaskEntity
@@ -27,8 +30,17 @@ object IdRemap {
     fun resolve(id: Long): Long? = map[id]
 }
 
-/** Two-way sync: pushes local changes (last write wins), then pulls projects, labels and open tasks. */
+/**
+ * The server refused some changes; [message] says which. Everything else was synced, the refused ones stay
+ * stored and are tried again.
+ */
+class SyncRejectedException(message: String) : Exception(message)
+
+/**
+ * Two-way sync: pushes local changes (field by field, the last write wins), then pulls projects, labels and open tasks.
+ */
 class SyncManager(
+    private val context: Context,
     private val db: AppDatabase,
     private val apiProvider: ApiProvider,
     private val settings: SettingsRepository,
@@ -47,11 +59,13 @@ class SyncManager(
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val api = apiProvider.api()
-                    push(api)
+                    val rejected = push(api)
                     pull(api)
+                    rejected
                 }
-            }
-            settings.setSyncResult(System.currentTimeMillis(), result.exceptionOrNull()?.userMessage())
+            }.fold({ rejected -> if (rejected == null) Result.success(Unit) else Result.failure(rejected) }, { Result.failure(it) })
+            val error = result.exceptionOrNull()
+            settings.setSyncResult(System.currentTimeMillis(), error?.userMessage(), synced = error == null || error is SyncRejectedException)
             afterSync()
             result
         } finally {
@@ -61,58 +75,88 @@ class SyncManager(
 
     // ---- Push ----------------------------------------------------------------------------
 
-    private suspend fun push(api: VikunjaApi) {
-        val dao = db.tasks()
+    /** Sends all local changes. What the server refuses stays stored and is reported at the end. */
+    private suspend fun push(api: VikunjaApi): SyncRejectedException? {
         val labelCache = mutableMapOf<String, LabelRef>()
-        for (task in dao.pending()) {
-            when {
-                task.pendingDelete -> {
-                    if (task.id > 0) {
-                        try {
-                            api.deleteTask(task.id)
-                        } catch (e: HttpException) {
-                            if (e.code() != 404 && e.code() != 403) throw e
-                        }
-                    }
-                    dao.delete(task.id)
-                }
-                task.isLocalOnly -> {
-                    val created = api.createTask(task.projectId, task.toJson(base = null)).toTaskEntity(task.syncStamp)
-                    val labels = resolveLabels(api, task.labels, labelCache)
-                    if (labels.isNotEmpty()) api.setTaskLabels(created.id, LabelBulkRequest(labels.map { it.toDto() })).close()
-                    // Server-side reminders/positions are now authoritative; keep our labels.
-                    // Edits made while the create request was running are carried over and pushed next round.
-                    val latest = dao.get(task.id)
-                    val merged = if (latest != null && latest != task) {
-                        latest.copy(id = created.id, raw = created.raw, identifier = created.identifier, taskIndex = created.taskIndex)
-                    } else {
-                        created.copy(labels = labels)
-                    }
-                    IdRemap.put(task.id, created.id)
-                    dao.replace(task.id, merged)
-                }
-                else -> {
-                    var current = task
-                    if (task.dirty) {
-                        val base = task.baseJson() ?: api.task(task.id)
-                        val updated = try {
-                            api.updateTask(task.id, task.toJson(base)).toTaskEntity(task.syncStamp)
-                        } catch (e: HttpException) {
-                            if (e.code() == 404) { dao.delete(task.id); continue } else throw e
-                        }
-                        current = updated.copy(labels = task.labels, labelsDirty = task.labelsDirty)
-                    }
-                    if (task.labelsDirty) {
-                        val labels = resolveLabels(api, task.labels, labelCache)
-                        api.setTaskLabels(task.id, LabelBulkRequest(labels.map { it.toDto() })).close()
-                        current = current.copy(labels = labels, labelsDirty = false)
-                    }
-                    // Only clear the flags if nothing changed locally while we were talking to the server.
-                    val latest = dao.get(task.id)
-                    if (latest == null || latest == task) dao.upsert(current.copy(dirty = false, labelsDirty = false))
+        var rejected = 0
+        var title = ""
+        var reason = ""
+        for (task in db.tasks().pending()) {
+            try {
+                pushTask(api, task, labelCache)
+            } catch (e: HttpException) {
+                if (!isRejection(e.code())) throw e
+                if (rejected++ == 0) {
+                    title = task.title
+                    reason = e.userMessage()
                 }
             }
         }
+        return when (rejected) {
+            0 -> null
+            1 -> SyncRejectedException(context.getString(R.string.sync_rejected, title, reason))
+            else -> SyncRejectedException(context.getString(R.string.sync_rejected_more, title, rejected - 1, reason))
+        }
+    }
+
+    /** True if the server refuses this one change, false if it would refuse every request at the moment. */
+    private fun isRejection(code: Int) = code == 500 || (code in 400..499 && code !in listOf(401, 408, 429))
+
+    private suspend fun pushTask(api: VikunjaApi, pending: TaskEntity, labelCache: MutableMap<String, LabelRef>) {
+        var task = pending
+        if (task.pendingDelete) {
+            if (task.id > 0) {
+                try {
+                    api.deleteTask(task.id)
+                } catch (e: HttpException) {
+                    if (e.code() != 404 && e.code() != 403) throw e
+                }
+            }
+            db.tasks().delete(task.id)
+            return
+        }
+
+        if (task.isLocalOnly) {
+            val created = api.createTask(task.projectId, task.toJson(base = null)).toTaskEntity(task.syncStamp)
+            // Store the server id first: if the labels fail, the task must not be created again.
+            val stored = store(task, created.copy(labels = task.labels, labelsDirty = task.labels.isNotEmpty()))
+            IdRemap.put(task.id, created.id)
+            task = stored
+            if (!task.labelsDirty || task.dirty) return
+        }
+
+        val fresh = try {
+            api.task(task.id)
+        } catch (e: HttpException) {
+            if (e.code() == 404) {
+                db.tasks().delete(task.id) // deleted on another device
+                return
+            }
+            // API tokens may lack the permission to read single tasks: use the version of the last sync.
+            task.baseJson().takeIf { e.code() == 401 || e.code() == 403 } ?: throw e
+        }
+
+        // Send only what changed here, on top of the current server version.
+        val remote = fresh.toTaskEntity(task.syncStamp)
+        val merged = task.serverVersion()?.let { TaskMerge.apply(it, task, remote) }
+            ?: task.copy(raw = remote.raw, labels = if (task.labelsDirty) task.labels else remote.labels)
+        var current = remote
+        if (merged.toJson(fresh) != remote.toJson(fresh)) {
+            current = api.updateTask(task.id, merged.toJson(fresh)).toTaskEntity(task.syncStamp).withServerLabels(remote.labels)
+        }
+        if (merged.labels != remote.labels) {
+            val labels = resolveLabels(api, merged.labels, labelCache)
+            api.setTaskLabels(task.id, LabelBulkRequest(labels.map { it.toDto() })).close()
+            current = current.withServerLabels(labels)
+        }
+        store(task, current)
+    }
+
+    /** Stores the server version [pushed] of [before] and keeps edits made while the request was running. */
+    private suspend fun store(before: TaskEntity, pushed: TaskEntity): TaskEntity = db.withTransaction {
+        val result = TaskMerge.rebase(before, db.tasks().get(before.id), pushed)
+        db.tasks().replace(before.id, result)
+        result
     }
 
     /** Labels with id 0 were typed in Quick Add and do not exist yet: create them. */

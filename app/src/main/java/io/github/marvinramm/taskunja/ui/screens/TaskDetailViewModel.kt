@@ -31,6 +31,9 @@ class TaskDetailViewModel(app: Application, handle: SavedStateHandle) : AndroidV
     private val _draft = MutableStateFlow<TaskEntity?>(null)
     val draft: StateFlow<TaskEntity?> = _draft
 
+    /** The draft without the edits that are not saved yet. */
+    private var base: TaskEntity? = null
+
     private val _missing = MutableStateFlow(false)
     val missing: StateFlow<Boolean> = _missing
 
@@ -51,8 +54,10 @@ class TaskDetailViewModel(app: Application, handle: SavedStateHandle) : AndroidV
                     return@collect
                 }
                 _missing.value = false
-                if (!hasUnsaved) _draft.value = task
-                else _draft.value = _draft.value?.copy(id = task.id, raw = task.raw)
+                if (!hasUnsaved) {
+                    _draft.value = task
+                    base = task
+                } else _draft.value = _draft.value?.copy(id = task.id)
             }
         }
         loadOnline()
@@ -91,7 +96,9 @@ class TaskDetailViewModel(app: Application, handle: SavedStateHandle) : AndroidV
         if (!hasUnsaved) return
         hasUnsaved = false
         saveJob?.cancel()
-        c.appScope.launch { repo.update(d) }
+        val before = base ?: d
+        base = d
+        c.appScope.launch { repo.edit(before, d) }
     }
 
     fun addComment(text: String) = viewModelScope.launch {

@@ -170,6 +170,8 @@
  "sync_now": "Sincronizar ahora",
  "syncing": "Sincronizando…",
  "last_sync": "Última sincronización: {0}",
+ "sync_rejected": "El servidor rechazó el cambio en «{0}»: {1}",
+ "sync_rejected_more": "El servidor rechazó cambios en «{0}» y {1} más: {2}",
  "never_synced": "Aún no sincronizado",
  "pending_changes": "{0} cambios pendientes de subir",
  "about": "Acerca de",
