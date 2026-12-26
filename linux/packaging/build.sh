@@ -6,7 +6,8 @@ set -euo pipefail
 
 arch=${1:?x64 or arm64}
 version=${2:?version, e.g. 0.8.0}
-root=$(cd "$(dirname "$0")/../.." && pwd)
+# Real path: with a symlink in it, the build silently leaves out libraries of the shared core.
+root=$(cd "$(dirname "$0")/../.." && pwd -P)
 out=$(mkdir -p "${3:-$root/dist}" && cd "${3:-$root/dist}" && pwd)
 id=io.github.marvinramm.taskunja
 
