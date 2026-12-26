@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia;
 using Taskunja.App.Services;
@@ -55,11 +54,13 @@ public static class Program
         }
         Command = args.Contains("--quick-add") ? "quick-add" : args.Contains("--quit") ? "quit" : StartInBackground ? "none" : "show";
 
+        // Before the single instance lock: while the start at login waits here, the user can open the app.
+        if (Command != "quit") CursorSetup.Prepare(StartInBackground);
+
         // Single instance: a second start only passes its command on.
         Instance = SingleInstance.Acquire(Demo ? "taskunja-demo" : "taskunja", Command);
         if (Instance is null || Command == "quit") return 0;
 
-        LoadCursorLibrary();
         try { return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown); }
         catch (Exception e)
         {
@@ -69,13 +70,6 @@ public static class Program
         }
         finally { Instance.Dispose(); }
     }
-
-    /// <summary>
-    /// libX11 loads libXcursor on its own and tries that only once. On NixOS it does not find the library
-    /// and falls back to the tiny X11 cursor without theme and size. Once the library is loaded, libX11 finds it.
-    /// Must run before Avalonia opens the display.
-    /// </summary>
-    internal static bool LoadCursorLibrary() => NativeLibrary.TryLoad("libXcursor.so.1", typeof(Program).Assembly, null, out _);
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
         .UsePlatformDetect()

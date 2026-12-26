@@ -69,6 +69,25 @@ public partial class ServiceTests
         Assert.True(UpdateService.ParseVersion("v0.10.0") > UpdateService.ParseVersion("v0.9.9"));
     }
 
+    [Theory]
+    [InlineData("GNOME", null, null, true)]
+    [InlineData("ubuntu:GNOME", null, "24", true)]
+    [InlineData("GNOME", "Adwaita", "24", false)] // the environment wins over the settings
+    [InlineData("KDE", null, null, false)]
+    [InlineData(null, null, null, false)]
+    public void Only_GNOME_is_asked_for_the_cursor(string? desktop, string? theme, string? size, bool expected) =>
+        Assert.Equal(expected, CursorSetup.NeedsSettings(desktop, theme, size));
+
+    [Fact]
+    public void Start_waits_for_the_cursor_settings_of_the_desktop()
+    {
+        var answers = new Queue<string?>(["", "Xft.dpi:\t192\n", "Xft.dpi:\t192\nXcursor.size:\t48\nXcursor.theme:\tAdwaita\n"]);
+        Assert.True(CursorSetup.WaitForSettings(answers.Dequeue, TimeSpan.FromSeconds(10), TimeSpan.Zero));
+        Assert.Empty(answers);
+        Assert.False(CursorSetup.WaitForSettings(() => "", TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(5)));
+        Assert.False(CursorSetup.WaitForSettings(() => null, TimeSpan.FromMinutes(1), TimeSpan.Zero)); // no display
+    }
+
     [Fact]
     public void Autostart_entry_is_written_and_removed()
     {
