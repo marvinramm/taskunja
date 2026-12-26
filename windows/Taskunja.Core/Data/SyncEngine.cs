@@ -154,9 +154,12 @@ public sealed class SyncEngine(TaskRepository repo, Func<VikunjaClient?> client)
         return result.DistinctBy(x => x.Id).ToList();
     }
 
+    /// <summary>Marks what the latest pull has seen; must differ even between two syncs in the same millisecond.</summary>
+    private long _lastStamp;
+
     private async Task PullAsync(VikunjaClient api, CancellationToken ct)
     {
-        var stamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var stamp = _lastStamp = Math.Max(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), _lastStamp + 1);
         var projectsTask = api.ProjectsAsync(ct);
         var labelsTask = api.LabelsAsync(ct);
         var tasksTask = api.TasksAsync("done = false", ct);

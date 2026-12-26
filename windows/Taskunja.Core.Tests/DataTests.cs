@@ -173,6 +173,19 @@ public sealed class SyncTests : IDisposable
         Assert.Empty(_repo.Tasks());
     }
 
+    [Fact] public async Task SyncsInTheSameMillisecondAreToldApart()
+    {
+        await _sync.SyncAsync();
+        for (var id = 1; id <= 300; id++)
+        {
+            _server.AddTask(id, "Short visit");
+            await _sync.SyncAsync();
+            _server.Tasks.Remove(id);
+            await _sync.SyncAsync();
+            Assert.Empty(_repo.Tasks());
+        }
+    }
+
     [Fact] public async Task DeleteIsPushed()
     {
         _server.AddTask(1, "Delete me");
